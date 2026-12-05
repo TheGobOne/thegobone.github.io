@@ -86,6 +86,51 @@
   .tab.active { background: var(--surface-2); color: var(--gold); border-color: var(--border-hi); }
   .tab .cnt { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--surface-3); color: var(--muted); }
   .tab.active .cnt { background: rgba(255,215,0,0.16); color: var(--gold); }
+  .tab.unread {
+    color: var(--gold); border-color: rgba(255,215,0,0.75);
+    background: linear-gradient(135deg, rgba(255,215,0,0.14), rgba(96,190,32,0.12));
+    animation: clGlow 1.8s ease-in-out infinite alternate;
+  }
+  .tab.unread .new-pill {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.06em; padding: 2px 6px; border-radius: 999px;
+    background: var(--gold); color: #0B0B0B; box-shadow: 0 0 8px rgba(255,215,0,0.65);
+  }
+  @keyframes clGlow {
+    from { box-shadow: 0 0 8px rgba(255,215,0,0.28), inset 0 0 8px rgba(255,215,0,0.08); border-color: rgba(255,215,0,0.65); }
+    to   { box-shadow: 0 0 18px rgba(255,215,0,0.62), 0 0 6px rgba(96,190,32,0.4), inset 0 0 12px rgba(255,215,0,0.16); border-color: var(--gold); }
+  }
+  .cl-list { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+  .cl-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.32);
+  }
+  .cl-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 14px;
+    padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .cl-date {
+    font-family: 'VT323', monospace; font-size: 28px; line-height: 1; color: var(--gold);
+    letter-spacing: 0.04em;
+  }
+  .cl-tag {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 3px 9px; border-radius: 999px; background: rgba(96,190,32,0.14);
+    border: 1px solid rgba(96,190,32,0.45); color: var(--green);
+  }
+  .cl-sec { margin-top: 14px; }
+  .cl-sec:first-of-type { margin-top: 0; }
+  .cl-sec h4 {
+    margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--green); font-weight: 700;
+  }
+  .cl-sec ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+  .cl-sec li b { color: var(--text); }
+  .cl-sec li code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+    background: var(--surface-3); color: var(--gold); padding: 1px 6px; border-radius: 5px;
+    border: 1px solid var(--border);
+  }
+  .cl-sub { margin-top: 5px !important; padding-left: 16px !important; gap: 3px !important; font-size: 12.5px !important; }
 
   /* Controls */
   .controls {
@@ -313,6 +358,7 @@
     <button class="tab active" data-tab="heroes">Hall of Heroes <span class="cnt" id="cntHeroes">0</span></button>
     <button class="tab" data-tab="codex">Items &amp; Oaths Codex <span class="cnt" id="cntCodex">0</span></button>
     <button class="tab" data-tab="battles">Recent Battles <span class="cnt" id="cntBattles">0</span></button>
+    <button class="tab" data-tab="changelog" id="tabBtnChangelog">Changelog <span class="cnt" id="cntChangelog">1</span></button>
   </nav>
 
   <!-- TAB 1: HEROES -->
@@ -351,6 +397,11 @@
   <!-- TAB 3: RECENT BATTLES -->
   <section id="tab-battles" class="hidden">
     <div id="battleList" class="battle-list"></div>
+  </section>
+
+  <!-- TAB 4: CHANGELOG -->
+  <section id="tab-changelog" class="hidden">
+    <div id="changelogList" class="cl-list"></div>
   </section>
 </div>
 
@@ -412,6 +463,55 @@ const forgedKeysOf = h => {
   return h.mystic === "forge" ? ["hammer", "fire"] : [];
 };
 const DEFAULT_COLORS = ["#FF6B6B", "#40C8FF", "#9ACD32", "#FFD700", "#FF69B4", "#00FF7F", "#FF9A1F", "#B66DFF", "#7CE0D3", "#FF7F50", "#87CEFA", "#F0A3FF"];
+
+const CHANGELOG_KEY = "tgoChangelogSeen";
+const CHANGELOG = [
+  {
+    id: "2026-12-05",
+    date: "Dec 5, 2026",
+    tag: "Latest",
+    sections: [
+      {
+        title: "Items",
+        items: [
+          "<b>Legendaries:</b> Replaced an undiscovered Legendary item with a mysterious new Legendary (<code>???</code>), and rebalanced an undiscovered Legendary's trigger condition.",
+          "<b>Shield:</b> Restored to blocking Rounds <b>1 / 1–2 / 1–3</b> (for ×1 / ×2 / ×3).",
+          "<b>Life:</b> Retired from the item pool."
+        ]
+      },
+      {
+        title: "Mystic Oaths & Balance",
+        items: [
+          "<b>The Forbidden Flame:</b> Now forges <b>2 truly random</b> permanent items from your inventory (excludes Triforce pieces), with 6 rebalanced relic traits:",
+          {
+            sub: [
+              "<b>Shield:</b> −15% enemy KO odds <i>(off for Minus Door)</i>",
+              "<b>Magic Key:</b> +15% loot drop odds",
+              "<b>Bow:</b> +1 damage (+2 vs guards)",
+              "<b>Thunder:</b> +8 AoE shock damage",
+              "<b>Wood Sword:</b> +5 Round 1 opening damage",
+              "<b>Ocarina:</b> Rounds 1–2, every ally hits +1"
+            ]
+          },
+          "<b>The Martyr's Flame:</b> Explosion now scales with rank (<b>8 + rank</b>, up from flat 8 — up to 48 AoE at Dragonlord II!).",
+          "<b>The Grave Pact:</b> Downed Liches now display their haunt damage (<code>☠N</code>) live beside their name each round.",
+          "<b>The Shadow's Blade:</b> Bomb, Silver Arrow, and Round 1 Power Bracelet now fire properly while attached to an ally.",
+          "<b>The Shady Coin:</b> Rename your Evil Twin with <code>!twin &lt;name&gt;</code> (<code>!twin reset</code>), or use the 1-click helper on your hero card here!",
+          "<b>Auto-Join for <code>!oath</code>:</b> Heroes queued for The Mystic now auto-join the next battle. <i>(Use <code>!oath</code> — <code>!prestige</code> has been retired.)</i>"
+        ]
+      },
+      {
+        title: "Battles, UI & Site",
+        items: [
+          "<b>Palace Bosses:</b> Always fight solo now (never inside guards/squad formations); natural boss rate tuned to <b>10%</b> (plus Rafts).",
+          "<b>Damage Meter:</b> <b>Ocarina</b> and <b>Forged Ocarina</b> now credit their party +1 bonus damage on the <code>DAMAGE DEALT</code> meter alongside Echoing Horn and Shadow's Blade.",
+          "<b>Cleaner Battle Screen:</b> Busy rounds wrap cleanly across multiple lines, <b>WANTED</b> targets (including leaders) stand out with a pulsing red/gold highlight, passive buff spam was trimmed from the round feed, and special heroes/oath banners stay prioritized in big parties.",
+          "<b>Short Links & Hero Viewer:</b> <code>!rank</code>, <code>!items</code>, and <code>!heroes</code> now link straight to your card at <b>thegobone.github.io</b> (with an updated Codex and 1-click <code>!name</code> / <code>!twin</code> copy editor)."
+        ]
+      }
+    ]
+  }
+];
 
 let DATA = null, curTab = "heroes", curFilter = "all", curSort = "xp", curSearch = "", curCodex = "items";
 
@@ -820,12 +920,62 @@ function closeModal() {
   if (location.hash.length > 1) history.replaceState(null, "", location.pathname + location.search);
 }
 
+function latestChangelogId() { return CHANGELOG.length ? CHANGELOG[0].id : ""; }
+function updateChangelogBadge() {
+  const btn = document.getElementById("tabBtnChangelog");
+  const latest = latestChangelogId();
+  let seen = "";
+  try { seen = localStorage.getItem(CHANGELOG_KEY) || ""; } catch {}
+  const unread = !!latest && seen !== latest;
+  btn.classList.toggle("unread", unread);
+  const existingPill = btn.querySelector(".new-pill");
+  if (unread && !existingPill) {
+    const p = document.createElement("span"); p.className = "new-pill"; p.textContent = "NEW";
+    btn.appendChild(p);
+  } else if (!unread && existingPill) {
+    existingPill.remove();
+  }
+  const cnt = document.getElementById("cntChangelog");
+  if (cnt) { cnt.textContent = String(CHANGELOG.length); cnt.classList.toggle("hidden", unread); }
+}
+function markChangelogSeen() {
+  const latest = latestChangelogId();
+  if (!latest) return;
+  try { localStorage.setItem(CHANGELOG_KEY, latest); } catch {}
+  updateChangelogBadge();
+}
+function renderChangelog() {
+  const host = document.getElementById("changelogList");
+  host.innerHTML = CHANGELOG.map((entry, idx) => `
+    <article class="cl-card">
+      <div class="cl-head">
+        <div class="cl-date">${esc(entry.date)}</div>
+        ${entry.tag ? `<span class="cl-tag">${esc(entry.tag)}</span>` : ""}
+      </div>
+      ${entry.sections.map(sec => {
+        let html = "";
+        for (let i = 0; i < sec.items.length; i++) {
+          const it = sec.items[i], next = sec.items[i + 1];
+          if (typeof it === "string") {
+            const subHtml = next && typeof next === "object" && Array.isArray(next.sub)
+              ? `<ul class="cl-sub">${next.sub.map(s => `<li>${s}</li>`).join("")}</ul>` : "";
+            if (subHtml) i++;
+            html += `<li>${it}${subHtml}</li>`;
+          }
+        }
+        return `<div class="cl-sec"><h4>${esc(sec.title)}</h4><ul>${html}</ul></div>`;
+      }).join("")}
+    </article>
+  `).join("");
+}
+
 function switchTab(tab) {
   curTab = tab;
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  ["heroes", "codex", "battles"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
+  ["heroes", "codex", "battles", "changelog"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
   if (tab === "codex") renderCodex();
   if (tab === "battles") renderBattles();
+  if (tab === "changelog") { renderChangelog(); markChangelogSeen(); }
 }
 
 function syncFromHash() {
@@ -834,6 +984,7 @@ function syncFromHash() {
   if (!m) { document.getElementById("modalBg").classList.remove("open"); return; }
   let k = "";
   try { k = decodeURIComponent(m[1]).toLowerCase(); } catch { return; }
+  if (k === "changelog") { document.getElementById("modalBg").classList.remove("open"); switchTab("changelog"); return; }
   if ((DATA.heroes || []).some(x => x.key === k)) openHero(k, false);
 }
 
@@ -889,6 +1040,7 @@ document.getElementById("modalBg").onclick = e => { if (e.target.id === "modalBg
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 document.getElementById("refreshBtn").onclick = () => loadData(true);
 window.addEventListener("hashchange", syncFromHash);
+updateChangelogBadge();
 loadData();
 </script>
 </body>
