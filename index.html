@@ -244,6 +244,37 @@
   }
   .inv-item .in { font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; gap: 6px; }
   .inv-item .id { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+  .rename-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .rename-row { display: flex; flex-direction: column; gap: 6px; }
+  .rename-row + .rename-row { padding-top: 10px; border-top: 1px solid var(--border); }
+  .rename-lbl { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .rename-lbl .cnt { font-variant-numeric: tabular-nums; color: var(--dim); font-weight: 500; }
+  .rename-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .rename-input {
+    flex: 1; min-width: 150px; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 11px; font-size: 14px; font-weight: 600; outline: none; transition: border-color .15s;
+  }
+  .rename-input:focus { border-color: var(--green); }
+  .rename-input.twin:focus { border-color: var(--orange); }
+  .rename-input.bad { border-color: var(--red); }
+  .rename-btn {
+    background: var(--green); color: #061004; border: none; border-radius: 8px;
+    padding: 8px 13px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: opacity .15s;
+  }
+  .rename-btn:hover { opacity: 0.9; }
+  .rename-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .rename-btn.twin { background: var(--orange); color: #120900; }
+  .rename-btn.ghost { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+  .rename-btn.ghost:hover { border-color: var(--border-hi); color: var(--text); opacity: 1; }
+  .rename-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--dim); }
+  .rename-cmd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; color: var(--text);
+  }
+  .rename-err { color: #FF6B5E; font-size: 12px; }
   .empty { text-align: center; padding: 36px 16px; color: var(--dim); font-size: 14px; }
   .hidden { display: none !important; }
   .toast {
@@ -364,7 +395,7 @@ const rankIdx = xp => Math.max(0, RANKS.filter(r => (+xp || 0) >= r[0]).length -
 const rankLabel = h => { const i = rankIdx(h.xp); return h.mystic === "minus" ? `World -${i + 1}` : RANKS[i][1]; };
 const rankNum = h => { const i = rankIdx(h.xp); return h.mystic === "minus" ? `-${i + 1}` : `${i + 1}`; };
 const heroColor = h => {
-  const c = h.color && h.color.toLowerCase() !== "#f2f7ee" ? h.color : "";
+  const c = typeof h.color === "string" && /^#[0-9a-f]{6}$/i.test(h.color) && h.color.toLowerCase() !== "#f2f7ee" ? h.color : "";
   if (c) return c;
   let n = 0; for (const ch of String(h.key || "")) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
   return DEFAULT_COLORS[n % DEFAULT_COLORS.length];
@@ -417,17 +448,22 @@ function renderStats() {
 }
 
 function renderHeroes() {
-  const q = curSearch.trim().toLowerCase();
+  const rawQ = curSearch.trim().toLowerCase();
+  const itemMatch = /^item:([a-z0-9_]+)$/.exec(rawQ);
+  const q = rawQ.replace(/^@+/, "");
   let list = (DATA.heroes || []).slice();
   if (curFilter === "oath") list = list.filter(h => !!h.mystic);
   else if (curFilter === "top") list = list.filter(h => (+h.xp || 0) >= 10000);
   else if (curFilter === "starred") list = list.filter(h => (+h.prestige || 0) > 0);
 
-  if (q) {
+  if (itemMatch) {
+    const ik = itemMatch[1];
+    list = list.filter(h => h.items && +h.items[ik] > 0);
+  } else if (q) {
     list = list.filter(h => {
       const mp = h.mystic && PATH_BY_ID[h.mystic];
       const itemNames = itemEntries(h).map(([k]) => (ITEM_NAMES[k] || k).toLowerCase()).join(" ");
-      return h.key.includes(q) || (h.name || "").toLowerCase().includes(q) || (h.alias || "").toLowerCase().includes(q)
+      return h.key.includes(q) || (h.name || "").toLowerCase().includes(q) || (h.alias || "").toLowerCase().includes(q) || (h.twinName || "").toLowerCase().includes(q)
         || rankLabel(h).toLowerCase().includes(q) || (mp && mp.name.toLowerCase().includes(q)) || itemNames.includes(q);
     });
   }
@@ -442,7 +478,7 @@ function renderHeroes() {
   list.sort(cmp);
 
   const el = document.getElementById("heroList");
-  if (!list.length) { el.innerHTML = `<div class="empty">No heroes match "${esc(curSearch)}".</div>`; return; }
+  if (!list.length) { el.innerHTML = `<div class="empty">${curSearch.trim() ? `No heroes match "${esc(curSearch.trim())}".` : "No heroes match this filter."}</div>`; return; }
 
   el.innerHTML = list.map((h, i) => {
     const idx = rankIdx(h.xp), curFloor = RANKS[idx][0], next = RANKS[idx + 1];
@@ -453,6 +489,7 @@ function renderHeroes() {
     const tiers = RARITY_ORDER.filter(r => inv.some(([k]) => ITEM_RARITY[k] === r));
     const col = heroColor(h);
     const showHandle = h.alias && h.alias.toLowerCase() !== h.key;
+    const maxRank = h.mystic === "minus" ? "-40" : "40";
     return `
       <div class="hero-row" data-key="${esc(h.key)}">
         <div class="pos ${i === 0 ? "p1" : i === 1 ? "p2" : i === 2 ? "p3" : ""}">${i + 1}</div>
@@ -462,7 +499,7 @@ function renderHeroes() {
         </div>
         <div class="h-rank-col">
           <div class="h-rank-top">
-            <span>${esc(rankLabel(h))} <span style="color:var(--dim);font-weight:500">(${rankNum(h)}/40)</span></span>
+            <span>${esc(rankLabel(h))} <span style="color:var(--dim);font-weight:500">(${rankNum(h)}/${maxRank})</span></span>
             <span class="h-xp-txt">${(+h.xp || 0).toLocaleString()} XP</span>
           </div>
           <div class="xp-bar ${next ? "" : "max"}"><i style="width:${pct}%"></i></div>
@@ -505,7 +542,7 @@ function renderCodex() {
               <div class="c-desc">${esc(ITEM_INFO[k] || "")}</div>
               <div class="c-foot">
                 <span>Held by <b>${holders.length}</b> hero${holders.length === 1 ? "" : "es"}</span>
-                ${holders.length ? `<button class="holder-btn" data-find-item="${esc(ITEM_NAMES[k] || k)}">View holders</button>` : ""}
+                ${holders.length ? `<button class="holder-btn" data-find-item="item:${esc(k)}">View holders</button>` : ""}
               </div>
             </div>`;
           }).join("")}
@@ -513,7 +550,7 @@ function renderCodex() {
     }).join("");
   } else {
     const seen = new Set(DATA.seenOaths || []);
-    hs.forEach(h => { if (h.mystic) seen.add(h.mystic); (h.oaths || []).forEach(o => seen.add(o)); });
+    hs.forEach(h => { if (h.mystic) seen.add(h.mystic); if (h.forged) seen.add("forge"); (h.oaths || []).forEach(o => seen.add(o)); });
     wrap.innerHTML = `<div class="codex-grid" style="margin-top:12px">
       ${MYSTIC_PATHS.map(p => {
         const unlocked = seen.has(p.id);
@@ -593,6 +630,10 @@ function openHero(key, pushHash = true) {
   if (h.prophecies > 0) tallies.push(`<span class="tally-pill" style="color:var(--gold)">✦ ${h.prophecies} Prophec${h.prophecies === 1 ? "y" : "ies"}</span>`);
   if (h.bounties > 0) tallies.push(`<span class="tally-pill" style="color:#FF7070">☠ ${h.bounties} Bount${h.bounties === 1 ? "y" : "ies"}</span>`);
   if ((h.betWins || 0) + (h.betLosses || 0) > 0) tallies.push(`<span class="tally-pill" style="color:var(--gold)">♦ Bets ${h.betWins || 0}W–${h.betLosses || 0}L</span>`);
+  if (h.mystic === "clone") {
+    const tName = h.twinName || `Evil ${h.name || h.key}`;
+    tallies.push(`<span class="tally-pill" style="color:var(--orange);border-color:rgba(255,154,31,0.45)">◈ Evil Twin: ${esc(tName)}</span>`);
+  }
   if (h.forged || h.mystic === "forge") {
     const fg = h.forged && Array.isArray(h.forged.from) && h.forged.from.length === 2 ? h.forged.from : ["Hammer", "Fire"];
     tallies.push(`<span class="tally-pill" style="color:var(--orange)">🔥 Mystic Relic (${esc(fg[0])} + ${esc(fg[1])})</span>`);
@@ -615,12 +656,12 @@ function openHero(key, pushHash = true) {
     <div class="m-sec">
       <h3>Rank &amp; Experience</h3>
       <div class="h-rank-top" style="font-size:15px">
-        <span>${esc(rankLabel(h))} <span style="color:var(--dim)">(Rank ${rankNum(h)}/40)</span></span>
+        <span>${esc(rankLabel(h))} <span style="color:var(--dim)">(Rank ${rankNum(h)}/${h.mystic === "minus" ? "-40" : "40"})</span></span>
         <span style="color:var(--gold);font-weight:700">${(+h.xp || 0).toLocaleString()} XP</span>
       </div>
       <div class="xp-bar ${next ? "" : "max"}" style="height:10px;margin-top:7px"><i style="width:${pct}%"></i></div>
       <div style="font-size:12px;color:var(--muted);margin-top:6px">
-        ${next ? `${(next[0] - h.xp).toLocaleString()} XP to <b>${esc(next[1])}</b> (${pct}%)` : `<span style="color:var(--gold)">★ Top Rank Reached! Type <b>!oath</b> in chat to visit The Mystic.</span>`}
+        ${next ? `${(next[0] - h.xp).toLocaleString()} XP to <b>${esc(h.mystic === "minus" ? `World -${idx + 2}` : next[1])}</b> (${pct}%)` : `<span style="color:var(--gold)">★ Top Rank Reached! Type <b>!oath</b> in chat to visit The Mystic.</span>`}
       </div>
     </div>
 
@@ -638,6 +679,43 @@ function openHero(key, pushHash = true) {
         ${passed.map(([k, c]) => `<span class="tally-pill" style="color:${RARITY_COLOR[ITEM_RARITY[k]] || "#60BE20"};border-color:${(RARITY_COLOR[ITEM_RARITY[k]] || "#60BE20")}55">◆ ${esc(ITEM_NAMES[k] || k)}${c > 1 ? ` ×${c}` : ""}</span>`).join("")}
       </div>
     </div>` : ""}
+
+    <div class="m-sec">
+      <h3>Customize Name${h.mystic === "clone" ? " &amp; Evil Twin" : ""}</h3>
+      <div class="rename-box">
+        <div class="rename-row">
+          <div class="rename-lbl">
+            <span>Hero Name <span style="color:var(--dim);font-weight:400">(shown in battles)</span></span>
+            <span class="cnt" id="rnHeroCnt">0/14</span>
+          </div>
+          <div class="rename-ctrl">
+            <input class="rename-input" id="rnHeroIn" type="text" maxlength="14" value="${esc(h.alias || h.name || h.key)}" placeholder="Enter hero name…">
+            <button class="rename-btn" id="rnHeroCopy">📋 Copy for Chat</button>
+            ${h.alias ? `<button class="rename-btn ghost" id="rnHeroReset" title="Copy !name reset">Reset</button>` : ""}
+          </div>
+          <div class="rename-foot">
+            <span id="rnHeroMsg">Paste in Twitch chat to save</span>
+            <code class="rename-cmd" id="rnHeroCmd">!name ${esc(h.alias || h.name || h.key)}</code>
+          </div>
+        </div>
+        ${h.mystic === "clone" ? `
+        <div class="rename-row">
+          <div class="rename-lbl">
+            <span style="color:var(--orange)">◈ Evil Twin Name <span style="color:var(--dim);font-weight:400">(The Shady Coin)</span></span>
+            <span class="cnt" id="rnTwinCnt">0/14</span>
+          </div>
+          <div class="rename-ctrl">
+            <input class="rename-input twin" id="rnTwinIn" type="text" maxlength="14" value="${esc(h.twinName || "")}" placeholder="Evil ${esc(h.name || h.key)}">
+            <button class="rename-btn twin" id="rnTwinCopy">📋 Copy for Chat</button>
+            ${h.twinName ? `<button class="rename-btn ghost" id="rnTwinReset" title="Copy !twin reset">Reset</button>` : ""}
+          </div>
+          <div class="rename-foot">
+            <span id="rnTwinMsg">Paste in Twitch chat to rename your Evil Twin</span>
+            <code class="rename-cmd" id="rnTwinCmd">!twin ${esc(h.twinName || "DarkLink")}</code>
+          </div>
+        </div>` : ""}
+      </div>
+    </div>
 
     <div class="m-sec">
       <h3>Inventory (${inv.reduce((t, [, v]) => t + (+v), 0)} Items)</h3>
@@ -667,6 +745,44 @@ function openHero(key, pushHash = true) {
     const url = `${location.origin}${location.pathname}#${encodeURIComponent(key)}`;
     navigator.clipboard?.writeText(url).then(() => showToast("Hero link copied!")).catch(() => showToast(url));
   };
+
+  const wireRename = (prefix, cmdWord, defMsg) => {
+    const inp = document.getElementById(prefix + "In");
+    const cnt = document.getElementById(prefix + "Cnt");
+    const btn = document.getElementById(prefix + "Copy");
+    const rst = document.getElementById(prefix + "Reset");
+    const msg = document.getElementById(prefix + "Msg");
+    const cmd = document.getElementById(prefix + "Cmd");
+    if (!inp) return;
+    const validate = () => {
+      const clean = inp.value.trim().replace(/\s+/g, " ");
+      cnt.textContent = `${clean.length}/14`;
+      let err = "";
+      if (!clean) err = "Type a name (1–14 chars)";
+      else if (clean.length > 14) err = "Max 14 characters";
+      else if (clean.toLowerCase() !== "reset" && !/^[A-Za-z0-9][A-Za-z0-9 _'.-]*$/.test(clean)) err = "Letters, numbers, spaces & _ ' . - only";
+      else if (clean.toLowerCase() !== "reset" && (DATA.heroes || []).some(o => o.key !== h.key && (o.key === clean.toLowerCase() || String(o.alias || "").toLowerCase() === clean.toLowerCase()))) err = "Already taken by another hero";
+      inp.classList.toggle("bad", !!err);
+      btn.disabled = !!err;
+      msg.className = err ? "rename-err" : "";
+      msg.textContent = err || defMsg;
+      cmd.textContent = `${cmdWord} ${clean || "..."}`;
+      return err ? "" : `${cmdWord} ${clean}`;
+    };
+    inp.oninput = validate;
+    validate();
+    btn.onclick = () => {
+      const full = validate();
+      if (!full) return;
+      navigator.clipboard?.writeText(full).then(() => showToast(`Copied "${full}" — paste in Twitch chat!`)).catch(() => showToast(full));
+    };
+    if (rst) rst.onclick = () => {
+      const full = `${cmdWord} reset`;
+      navigator.clipboard?.writeText(full).then(() => showToast(`Copied "${full}" — paste in Twitch chat!`)).catch(() => showToast(full));
+    };
+  };
+  wireRename("rnHero", "!name", "Paste in Twitch chat to save (10m cooldown)");
+  if (h.mystic === "clone") wireRename("rnTwin", "!twin", "Paste in Twitch chat to rename your Evil Twin");
 }
 
 function closeModal() {
@@ -682,6 +798,15 @@ function switchTab(tab) {
   if (tab === "battles") renderBattles();
 }
 
+function syncFromHash() {
+  if (!DATA) return;
+  const m = /^#(?:hero=)?(.+)$/.exec(location.hash);
+  if (!m) { document.getElementById("modalBg").classList.remove("open"); return; }
+  let k = "";
+  try { k = decodeURIComponent(m[1]).toLowerCase(); } catch { return; }
+  if ((DATA.heroes || []).some(x => x.key === k)) openHero(k, false);
+}
+
 async function loadData(notify = false) {
   try {
     const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
@@ -691,10 +816,10 @@ async function loadData(notify = false) {
     renderHeroes();
     if (curTab === "codex") renderCodex();
     if (curTab === "battles") renderBattles();
-    const m = /^#(?:hero=)?(.+)$/.exec(location.hash);
-    if (m) openHero(decodeURIComponent(m[1]).toLowerCase(), false);
+    syncFromHash();
     if (notify) showToast("Roster refreshed!");
   } catch (e) {
+    if (DATA) { showToast("Refresh failed — keeping current data"); return; }
     document.getElementById("updatedTxt").textContent = "Couldn't load roster data yet";
     document.getElementById("heroList").innerHTML = `<div class="empty">Waiting for first roster sync (${esc(e.message)}).</div>`;
   }
@@ -733,6 +858,7 @@ document.getElementById("codexContent").onclick = e => {
 document.getElementById("modalBg").onclick = e => { if (e.target.id === "modalBg") closeModal(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 document.getElementById("refreshBtn").onclick = () => loadData(true);
+window.addEventListener("hashchange", syncFromHash);
 loadData();
 </script>
 </body>
