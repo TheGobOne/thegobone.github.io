@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TheGobOne !battle — Hall of Heroes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=VT323&display=swap">
+<style>
+  :root {
+    --bg: #070B08;
+    --surface: #0E1510;
+    --surface-2: #141F16;
+    --surface-3: #1B2A1E;
+    --border: #233827;
+    --border-hi: #3B6441;
+    --text: #F2F7EE;
+    --muted: #A9C4A0;
+    --dim: #738C6D;
+    --green: #60BE20;
+    --gold: #FFD700;
+    --red: #E83020;
+    --pink: #FF69B4;
+    --blue: #40A0FF;
+    --purple: #B66DFF;
+    --orange: #FF9A1F;
+    --legend: #FFF4B8;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, -apple-system, sans-serif; min-height: 100vh; }
+  body {
+    background-image:
+      radial-gradient(ellipse 80% 40% at 50% -10%, rgba(96, 190, 32, 0.14), transparent 70%),
+      radial-gradient(ellipse 50% 30% at 85% 0%, rgba(255, 215, 0, 0.06), transparent 60%);
+  }
+  a { color: var(--green); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .shell { max-width: 1120px; margin: 0 auto; padding: 20px 16px 64px; }
+
+  /* Header */
+  .hero-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 20px 22px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  .brand h1 {
+    margin: 0; font-family: 'VT323', monospace; font-size: clamp(32px, 5vw, 46px); line-height: 0.95;
+    letter-spacing: 0.04em; color: var(--gold); text-shadow: 0 0 18px rgba(255,215,0,0.22);
+  }
+  .brand h1 span { color: var(--green); }
+  .brand .sub { margin-top: 6px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); margin-right: 6px; }
+  .refresh-btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border-hi);
+    border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; transition: background .15s, border-color .15s;
+  }
+  .refresh-btn:hover { background: var(--surface-3); border-color: var(--green); }
+
+  /* Stat strip */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .stat-card .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); font-weight: 600; }
+  .stat-card .v { font-family: 'VT323', monospace; font-size: 32px; line-height: 1; color: var(--text); }
+  .stat-card .v.gold { color: var(--gold); }
+  .stat-card .v.green { color: var(--green); }
+
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 8px; margin-top: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    overflow-x: auto;
+  }
+  .tab {
+    background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 8px;
+    padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: all .15s; display: inline-flex; align-items: center; gap: 7px;
+  }
+  .tab:hover { background: var(--surface); color: var(--text); }
+  .tab.active { background: var(--surface-2); color: var(--gold); border-color: var(--border-hi); }
+  .tab .cnt { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--surface-3); color: var(--muted); }
+  .tab.active .cnt { background: rgba(255,215,0,0.16); color: var(--gold); }
+
+  /* Controls */
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 16px 0 12px;
+  }
+  .search-wrap { position: relative; flex: 1; min-width: 220px; max-width: 420px; }
+  .search-wrap input {
+    width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 9px; padding: 10px 14px 10px 36px; font-size: 14px; outline: none; transition: border-color .15s;
+  }
+  .search-wrap input:focus { border-color: var(--green); }
+  .search-wrap .ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--dim); pointer-events: none; font-size: 14px; }
+  .ctrl-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip {
+    background: var(--surface); color: var(--muted); border: 1px solid var(--border); border-radius: 999px;
+    padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s;
+  }
+  .chip:hover { border-color: var(--border-hi); color: var(--text); }
+  .chip.active { background: rgba(96,190,32,0.16); color: var(--green); border-color: var(--green); }
+  select.sort-sel {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; font-size: 13px; font-weight: 500; outline: none; cursor: pointer;
+  }
+
+  /* Star badge (matches OBS battle.html) */
+  .star-badge {
+    display: inline-flex; align-items: center; justify-content: center; position: relative;
+    width: 1.25em; height: 1.25em; margin-left: 0.25em; vertical-align: -0.22em; flex: none;
+  }
+  .star-badge svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 3px rgba(255,215,0,0.45)); }
+  .star-badge b {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding-top: 0.08em; font-family: 'Inter', system-ui, sans-serif; font-weight: 900;
+    font-size: 0.56em; line-height: 1; color: #0B0B0B;
+  }
+  .star-badge.d2 b { font-size: 0.44em; letter-spacing: -0.04em; }
+
+  /* Hero rows */
+  .hero-list { display: flex; flex-direction: column; gap: 8px; }
+  .hero-row {
+    display: grid; grid-template-columns: 44px minmax(170px, 1.4fr) minmax(160px, 1.2fr) minmax(130px, 1fr) 90px;
+    gap: 12px; align-items: center; padding: 12px 14px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer;
+    transition: transform .12s, border-color .15s, background .15s;
+  }
+  .hero-row:hover { background: var(--surface-2); border-color: var(--border-hi); transform: translateY(-1px); }
+  .pos { font-family: 'VT323', monospace; font-size: 26px; text-align: center; color: var(--dim); line-height: 1; }
+  .pos.p1 { color: var(--gold); text-shadow: 0 0 10px rgba(255,215,0,0.35); }
+  .pos.p2 { color: #DCE6F0; }
+  .pos.p3 { color: #E09A58; }
+  .h-name-col { min-width: 0; }
+  .h-name { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; }
+  .h-handle { font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .h-rank-col { min-width: 0; }
+  .h-rank-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 600; }
+  .h-xp-txt { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .xp-bar { height: 6px; background: #070B08; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .xp-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #3D8B16, #60BE20); border-radius: 999px; }
+  .xp-bar.max > i { background: linear-gradient(90deg, #D4A000, #FFD700); }
+  .oath-pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700;
+    padding: 4px 9px; border-radius: 999px; border: 1px solid currentColor;
+    background: rgba(255,255,255,0.04); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  }
+  .h-meta { text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .h-meta b { color: var(--text); font-weight: 700; }
+  .rarity-dots { display: inline-flex; gap: 3px; justify-content: flex-end; margin-top: 4px; }
+  .rdot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+  /* Codex */
+  .subtabs { display: flex; gap: 8px; margin: 14px 0; }
+  .section-head {
+    font-family: 'VT323', monospace; font-size: 26px; letter-spacing: 0.05em; margin: 18px 0 10px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .codex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .c-card {
+    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--cc, var(--border));
+    border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .c-card.locked { opacity: 0.55; border-style: dashed; border-left-style: solid; }
+  .c-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .c-name { font-weight: 700; font-size: 15px; }
+  .c-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.06); }
+  .c-desc { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .c-foot { font-size: 11px; color: var(--dim); margin-top: auto; padding-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .holder-btn {
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); border-radius: 6px;
+    padding: 2px 7px; font-size: 11px; cursor: pointer; font-weight: 600;
+  }
+  .holder-btn:hover { border-color: var(--green); color: var(--text); }
+
+  /* Recent Battles */
+  .battle-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .b-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .b-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .b-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .b-res {
+    font-family: 'VT323', monospace; font-size: 20px; padding: 1px 10px; border-radius: 6px; letter-spacing: 0.05em;
+  }
+  .b-res.win { background: rgba(96,190,32,0.18); color: var(--green); border: 1px solid rgba(96,190,32,0.45); }
+  .b-res.wipe { background: rgba(232,48,32,0.18); color: #FF5A4E; border: 1px solid rgba(232,48,32,0.45); }
+  .b-res.flute { background: rgba(255,105,180,0.18); color: var(--pink); border: 1px solid rgba(255,105,180,0.45); }
+  .b-foe { font-weight: 700; font-size: 16px; }
+  .b-foe.boss { color: #FF6B5E; }
+  .b-tags { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .b-time { font-size: 12px; color: var(--dim); }
+  .b-notes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .b-chip {
+    font-size: 12px; padding: 3px 9px; border-radius: 6px; background: var(--surface-2);
+    border: 1px solid var(--border); color: var(--text);
+  }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border-hi); border-radius: 14px;
+    width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; padding: 22px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.7);
+  }
+  .m-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .m-name { font-size: 26px; font-weight: 800; line-height: 1.15; display: flex; align-items: center; flex-wrap: wrap; }
+  .m-sub { font-size: 13px; color: var(--dim); margin-top: 3px; }
+  .m-actions { display: flex; gap: 8px; flex: none; }
+  .icon-btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .icon-btn:hover { border-color: var(--green); }
+  .m-sec { margin-top: 18px; }
+  .m-sec h3 {
+    margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--dim);
+  }
+  .oath-box {
+    padding: 12px 14px; border-radius: var(--radius); background: var(--surface-2);
+    border: 1px solid var(--border); border-left: 4px solid var(--oc, var(--gold));
+  }
+  .oath-box .ot { font-family: 'VT323', monospace; font-size: 24px; line-height: 1; }
+  .oath-box .or { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  .tallies { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .tally-pill {
+    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+  }
+  .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .inv-item {
+    background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--rc, #F2F7EE);
+    border-radius: 8px; padding: 9px 11px;
+  }
+  .inv-item .in { font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; gap: 6px; }
+  .inv-item .id { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+  .empty { text-align: center; padding: 36px 16px; color: var(--dim); font-size: 14px; }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: #061004; font-weight: 700; font-size: 13px;
+    padding: 9px 16px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 80;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 760px) {
+    .hero-row { grid-template-columns: 34px 1fr auto; gap: 8px 10px; }
+    .h-rank-col { grid-column: 2 / 4; }
+    .h-oath-col { grid-column: 2 / 4; }
+    .h-meta { grid-row: 1; grid-column: 3; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="hero-header">
+    <div class="brand">
+      <h1><span>THEGOBONE</span> !BATTLE — HALL OF HEROES</h1>
+      <div class="sub">
+        <span><i class="live-dot"></i><span id="updatedTxt">Loading roster…</span></span>
+        <span id="seasonTxt"></span>
+        <span>Type <b>!battle</b> on Twitch to join the next raid</span>
+      </div>
+    </div>
+    <button class="refresh-btn" id="refreshBtn" title="Fetch latest roster">↻ Refresh</button>
+  </header>
+
+  <section class="stats-grid" id="statsGrid"></section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="heroes">Hall of Heroes <span class="cnt" id="cntHeroes">0</span></button>
+    <button class="tab" data-tab="codex">Items &amp; Oaths Codex <span class="cnt" id="cntCodex">0</span></button>
+    <button class="tab" data-tab="battles">Recent Battles <span class="cnt" id="cntBattles">0</span></button>
+  </nav>
+
+  <!-- TAB 1: HEROES -->
+  <section id="tab-heroes">
+    <div class="controls">
+      <div class="search-wrap">
+        <span class="ic">🔍</span>
+        <input id="searchInput" type="search" placeholder="Search hero, @twitch, rank, oath, or item…">
+      </div>
+      <div class="ctrl-right">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="oath">Oath Holders</button>
+        <button class="chip" data-filter="top">Dragonlord II</button>
+        <button class="chip" data-filter="starred">Starred ★</button>
+        <select class="sort-sel" id="sortSel" aria-label="Sort heroes">
+          <option value="xp">Sort: Rank &amp; XP</option>
+          <option value="prestige">Sort: Prestige ★</option>
+          <option value="battles">Sort: Battles</option>
+          <option value="items">Sort: Items Held</option>
+          <option value="name">Sort: Name A–Z</option>
+        </select>
+      </div>
+    </div>
+    <div id="heroList" class="hero-list"></div>
+  </section>
+
+  <!-- TAB 2: CODEX -->
+  <section id="tab-codex" class="hidden">
+    <div class="subtabs">
+      <button class="chip active" data-codex="items" id="codexItemsBtn">Items</button>
+      <button class="chip" data-codex="oaths" id="codexOathsBtn">Mystic Oaths</button>
+    </div>
+    <div id="codexContent"></div>
+  </section>
+
+  <!-- TAB 3: RECENT BATTLES -->
+  <section id="tab-battles" class="hidden">
+    <div id="battleList" class="battle-list"></div>
+  </section>
+</div>
+
+<!-- Hero Profile Modal -->
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true">
+  <div class="modal" id="modalBody"></div>
+</div>
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+const RANKS = [[0,"Slime"],[30,"Red Slime"],[90,"Drakee"],[170,"Ghost"],[260,"Magician"],[370,"Magidrakee"],[500,"Scorpion"],[640,"Druin"],[790,"Poltergeist"],[960,"Droll"],[1130,"Skeleton"],[1320,"Warlock"],[1520,"Metal Scorpion"],[1720,"Wolf"],[1940,"Wraith"],[2170,"Metal Slime"],[2400,"Drakeema"],[2650,"Druinlord"],[2900,"Drollmagi"],[3160,"Wolflord"],[3440,"Wraith Knight"],[3710,"Rogue Scorpion"],[4000,"Specter"],[4300,"Wyvern"],[4600,"Demon Knight"],[4910,"Werewolf"],[5230,"Magiwyvern"],[5550,"Goldman"],[5890,"Knight"],[6220,"Starwyvern"],[6570,"Wizard"],[6930,"Green Dragon"],[7290,"Axe Knight"],[7650,"Blue Dragon"],[8030,"Golem"],[8410,"Armored Knight"],[8800,"Stoneman"],[9190,"Red Dragon"],[9590,"Dragonlord I"],[10000,"Dragonlord II"]];
+const RARITY_ORDER = ["legendary", "epic", "rare", "uncommon", "common"];
+const RARITY_COLOR = { common: "#F2F7EE", uncommon: "#40A0FF", rare: "#B66DFF", epic: "#FF9A1F", legendary: "#FFF4B8" };
+const RARITY_NAME = { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
+const ITEM_RARITY = {"fairy":"common","doll":"common","potion":"common","pbag":"common","bomb":"common","woodsword":"common","cross":"uncommon","hammer":"uncommon","whitesword":"uncommon","glove":"uncommon","fire":"uncommon","thunder":"uncommon","reflect":"uncommon","life":"uncommon","magicalsword":"rare","trophy":"rare","raft":"rare","power":"rare","clock":"rare","silverarrow":"rare","tri_wisdom":"rare","tri_power":"rare","tri_courage":"rare","mastersword":"epic","flute":"epic","bow":"epic","magickey":"epic","triforce":"epic","fountain":"legendary","ocarina":"legendary","chest":"legendary"};
+const ITEM_NAMES = {"fairy":"Fairy","doll":"Link Doll","potion":"Red Potion","pbag":"P Bag","bomb":"Bomb","woodsword":"Wood Sword","cross":"Shield","hammer":"Hammer","whitesword":"White Sword","glove":"Glove","fire":"Fire","thunder":"Thunder","reflect":"Reflect","life":"Life","magicalsword":"Magical Sword","trophy":"Trophy","raft":"Raft","power":"Power Bracelet","clock":"Clock","silverarrow":"Silver Arrow","tri_wisdom":"Triforce of Wisdom","tri_power":"Triforce of Power","tri_courage":"Triforce of Courage","mastersword":"Master Sword","flute":"Flute","bow":"Bow","magickey":"Magic Key","triforce":"Triforce","fountain":"Fairy Fountain","ocarina":"Ocarina","chest":"Golden Chest"};
+const ITEM_INFO = {"bow":"Hits always target the weakest enemy.","bomb":"Round 1: hits every enemy for 4 damage (1 use).","woodsword":"Round 1: +1 damage forever.","whitesword":"+1 damage forever.","magicalsword":"+1 damage & 20% beam splashes to a 2nd enemy.","mastersword":"+2 damage (+4 vs bosses) forever.","fire":"Hits can splash onto a 2nd enemy (stacks to 3).","thunder":"Once a fight, strikes all enemies when an ally falls (stacks to 3).","reflect":"Chance to bounce a knockout blow back for double damage (stacks to 3).","life":"Last hero standing revives a downed ally once per fight.","doll":"Revives a downed hero mid-fight (1 use).","clock":"Next battle starts sooner (used immediately on drop).","hammer":"Chance to strike for double damage (stacks to 3).","cross":"Protected from knockouts in early rounds (stacks to 3).","flute":"Next battle Larry visits and everyone ranks up (1 use).","trophy":"+10% XP forever.","raft":"Sails the next battle straight to a palace boss (1 use).","power":"First strike deals +(rank + 10) bonus damage (1 use).","silverarrow":"When 3+ non-swarm enemies stand, auto-slays the weakest guard (1 use).","potion":"Heals the first knockout blow (1 use).","pbag":"+50% XP on your next survived win (1 use).","glove":"+1 damage forever.","tri_wisdom":"+5% XP (combine all 3 pieces into the Triforce).","tri_power":"+5% XP (combine all 3 pieces into the Triforce).","tri_courage":"+5% XP (combine all 3 pieces into the Triforce).","triforce":"+25% XP forever (forged from all 3 pieces).","fountain":"On a Thunderbird or Dark Link wipe, stands the whole party back up (1 use).","ocarina":"While its holder joins, everyone in the party hits +1.","chest":"On a win, opens so every hero gets a Rare or better item (1 use).","magickey":"Rolls loot twice and keeps the rarer item.","fairy":"Saves a fallen hero's full XP on a win (1 use)."};
+const MYSTIC_PATHS = [
+  { id:"minus", name:"THE MINUS DOOR", color:"#B66DFF", hint:"Step past the edge of the map.", rule:"Ranks count down (World -1 to -40). 2× KO chance; all shields, potions, reflect & revives disabled. Die for 2× XP + 10% per fallen hero." },
+  { id:"scavenger", name:"THE SCAVENGER'S SACK", color:"#60BE20", hint:"Leave the glory. Take the spoils.", rule:"-35% XP. Roll loot twice, +50% Rare/Epic odds, and capped duplicate Common, Uncommon & Rare/Epic drops pass off to teammates." },
+  { id:"grave", name:"THE GRAVE PACT", color:"#7CE0D3", hint:"Only the fallen truly strike.", rule:"Downed after Round 1, then haunt a random enemy each round & cut enemy KO odds against living allies by 15%. Full XP on wins." },
+  { id:"coats", name:"THE THREE COATS", color:"#60BE20", hint:"Small alone. Annoying together.", rule:"Split each attack into 3 mini-hits; takes 2 KOs to down you (Shield & Red Potion disabled)." },
+  { id:"dice", name:"THE CURSED DICE", color:"#FF69B4", hint:"Feast on gold, or choke on dust.", rule:"Damage multiplies by 0×, 0.5×, 1×, or 2.5× each round. On wins, loot flips: nothing or bumped up 1 rarity tier." },
+  { id:"blade", name:"THE SHADOW'S BLADE", color:"#FF69B4", hint:"Be the sword in another's hand.", rule:"Untargetable; equip onto a random ally each fight, adding your full strike to theirs. Jumps to a new ally if your bearer falls." },
+  { id:"martyr", name:"THE MARTYR'S FLAME", color:"#FF9A1F", hint:"In your fall, the tyrant burns.", rule:"The first time you are knocked out each fight, detonate for 8 AoE damage to every living enemy." },
+  { id:"anchor", name:"THE GOLDEN ANCHOR", color:"#FFD700", hint:"Stand in front so the weak may live.", rule:"3× enemy target weight, -25% KO odds, +1 Shield safe round, +5 XP per soaked hit (max +30 XP/fight)." },
+  { id:"echo", name:"THE ECHOING HORN", color:"#40A0FF", hint:"Your blade dulls; theirs grow bright.", rule:"Deal 65% own damage; on odd rounds every other standing ally hits +1 while you stand (and +1 on Slow Fuse blasts)." },
+  { id:"forge", name:"THE FORBIDDEN FLAME", color:"#FF9A1F", hint:"Two relics enter. One leaves.", rule:"Forges a permanent Mystic Relic (kept across future oaths): +15% double-hit, +15% splash to a 2nd foe, and weakest-foe aim." },
+  { id:"clone", name:"THE SHADY COIN", color:"#FF9A1F", hint:"Buy somethin', will ya?", rule:"Every raid, an Evil Twin fights alongside you in the hero list with your rank and permanent gear." },
+  { id:"ledger", name:"THE PROPHET'S LEDGER", color:"#FFD700", hint:"Name the hour.", rule:"Before FIGHT!, type !call <1-20> to call the winning round. Exact hit adds to your tally & grants everyone a bonus loot roll." },
+  { id:"fuse", name:"THE SLOW FUSE", color:"#FF9A1F", hint:"Patience breaks the mountain.", rule:"Charge 3 rounds (0 own dmg), then detonate for 4× every 4th round (R4, R8, R12; 8× with Hammer!). Bracelet & Wood Sword wait for R4." },
+  { id:"wager", name:"THE HIGH ROLLER", color:"#FFD700", hint:"Push the stack to the center.", rule:"Optional !bet during join: survive a win for 2× XP + bonus drop (no Fairy); fall or wipe to lose 5× enemy XP (never drops rank)." },
+  { id:"bounty", name:"THE BOUNTY BOARD", color:"#FF5252", hint:"One name. One mark.", rule:"Marks 1 foe WANTED each fight (1.5× own dmg; 1.25× solo). Kill or top-damage it on a win for +50% XP, bonus drop & bounty tally." }
+];
+const PATH_BY_ID = Object.fromEntries(MYSTIC_PATHS.map(p => [p.id, p]));
+const DEFAULT_COLORS = ["#FF6B6B", "#40C8FF", "#9ACD32", "#FFD700", "#FF69B4", "#00FF7F", "#FF9A1F", "#B66DFF", "#7CE0D3", "#FF7F50", "#87CEFA", "#F0A3FF"];
+
+let DATA = null, curTab = "heroes", curFilter = "all", curSort = "xp", curSearch = "", curCodex = "items";
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const rankIdx = xp => Math.max(0, RANKS.filter(r => (+xp || 0) >= r[0]).length - 1);
+const rankLabel = h => { const i = rankIdx(h.xp); return h.mystic === "minus" ? `World -${i + 1}` : RANKS[i][1]; };
+const rankNum = h => { const i = rankIdx(h.xp); return h.mystic === "minus" ? `-${i + 1}` : `${i + 1}`; };
+const heroColor = h => {
+  const c = h.color && h.color.toLowerCase() !== "#f2f7ee" ? h.color : "";
+  if (c) return c;
+  let n = 0; for (const ch of String(h.key || "")) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+  return DEFAULT_COLORS[n % DEFAULT_COLORS.length];
+};
+const starHtml = p => {
+  const n = Math.max(0, +p || 0);
+  if (!n) return "";
+  return `<span class="star-badge${n >= 10 ? " d2" : ""}" title="${n} Mystic Oath${n === 1 ? "" : "s"} sworn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.2 L15.4 7.7 L22.6 8.8 L17.4 13.9 L18.6 21.1 L12 17.7 L5.4 21.1 L6.6 13.9 L1.4 8.8 L8.6 7.7 Z" fill="#FFD700" stroke="#B88000" stroke-width="1.2" stroke-linejoin="round"/></svg><b>${n}</b></span>`;
+};
+const itemEntries = h => Object.entries(h.items || {}).filter(([k, v]) => +v > 0 && ITEM_RARITY[k]);
+const relTime = isoOrMs => {
+  const ms = typeof isoOrMs === "number" ? isoOrMs : Date.parse(isoOrMs);
+  if (!Number.isFinite(ms)) return "";
+  const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  return `${Math.floor(s / 86400)}d ago`;
+};
+const showToast = msg => {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove("show"), 1800);
+};
+
+function renderStats() {
+  const st = DATA.stats || {};
+  const hs = DATA.heroes || [];
+  const totalStars = hs.reduce((a, h) => a + (+h.prestige || 0), 0);
+  const itemsFound = (DATA.seenItems || []).filter(k => ITEM_RARITY[k]).length;
+  const oathsFound = (DATA.seenOaths || []).filter(id => PATH_BY_ID[id]).length;
+  document.getElementById("updatedTxt").textContent = `Updated ${relTime(DATA.updatedAt)}`;
+  document.getElementById("seasonTxt").textContent = DATA.season ? `Season ${DATA.season}` : "";
+  document.getElementById("cntHeroes").textContent = hs.length;
+  document.getElementById("cntCodex").textContent = `${itemsFound + oathsFound}/${Object.keys(ITEM_RARITY).length + MYSTIC_PATHS.length}`;
+  document.getElementById("cntBattles").textContent = (DATA.recentBattles || []).length;
+  document.getElementById("codexItemsBtn").textContent = `Items (${itemsFound}/${Object.keys(ITEM_RARITY).length})`;
+  document.getElementById("codexOathsBtn").textContent = `Mystic Oaths (${oathsFound}/${MYSTIC_PATHS.length})`;
+
+  const cards = [
+    ["Heroes", hs.length, ""],
+    ["Battles Logged", st.totalBattles || 0, ""],
+    ["Win Rate", st.totalBattles ? `${st.winRate}%` : "—", "green"],
+    ["Oaths Sworn ★", totalStars, "gold"],
+    ["Items Unlocked", `${itemsFound}/${Object.keys(ITEM_RARITY).length}`, ""]
+  ];
+  document.getElementById("statsGrid").innerHTML = cards.map(([k, v, cls]) =>
+    `<div class="stat-card"><span class="k">${k}</span><span class="v ${cls}">${v}</span></div>`
+  ).join("");
+}
+
+function renderHeroes() {
+  const q = curSearch.trim().toLowerCase();
+  let list = (DATA.heroes || []).slice();
+  if (curFilter === "oath") list = list.filter(h => !!h.mystic);
+  else if (curFilter === "top") list = list.filter(h => (+h.xp || 0) >= 10000);
+  else if (curFilter === "starred") list = list.filter(h => (+h.prestige || 0) > 0);
+
+  if (q) {
+    list = list.filter(h => {
+      const mp = h.mystic && PATH_BY_ID[h.mystic];
+      const itemNames = itemEntries(h).map(([k]) => (ITEM_NAMES[k] || k).toLowerCase()).join(" ");
+      return h.key.includes(q) || (h.name || "").toLowerCase().includes(q) || (h.alias || "").toLowerCase().includes(q)
+        || rankLabel(h).toLowerCase().includes(q) || (mp && mp.name.toLowerCase().includes(q)) || itemNames.includes(q);
+    });
+  }
+
+  const cmp = {
+    xp: (a, b) => (b.xp || 0) - (a.xp || 0) || (b.prestige || 0) - (a.prestige || 0) || (b.battles || 0) - (a.battles || 0),
+    prestige: (a, b) => (b.prestige || 0) - (a.prestige || 0) || (b.xp || 0) - (a.xp || 0),
+    battles: (a, b) => (b.battles || 0) - (a.battles || 0) || (b.xp || 0) - (a.xp || 0),
+    items: (a, b) => itemEntries(b).reduce((t, [, v]) => t + (+v), 0) - itemEntries(a).reduce((t, [, v]) => t + (+v), 0) || (b.xp || 0) - (a.xp || 0),
+    name: (a, b) => (a.name || a.key).localeCompare(b.name || b.key)
+  }[curSort];
+  list.sort(cmp);
+
+  const el = document.getElementById("heroList");
+  if (!list.length) { el.innerHTML = `<div class="empty">No heroes match "${esc(curSearch)}".</div>`; return; }
+
+  el.innerHTML = list.map((h, i) => {
+    const idx = rankIdx(h.xp), curFloor = RANKS[idx][0], next = RANKS[idx + 1];
+    const pct = next ? Math.min(100, Math.max(0, Math.round(((h.xp - curFloor) / (next[0] - curFloor)) * 100))) : 100;
+    const mp = h.mystic && PATH_BY_ID[h.mystic];
+    const inv = itemEntries(h);
+    const totalGear = inv.reduce((t, [, v]) => t + (+v), 0);
+    const tiers = RARITY_ORDER.filter(r => inv.some(([k]) => ITEM_RARITY[k] === r));
+    const col = heroColor(h);
+    const showHandle = h.alias && h.alias.toLowerCase() !== h.key;
+    return `
+      <div class="hero-row" data-key="${esc(h.key)}">
+        <div class="pos ${i === 0 ? "p1" : i === 1 ? "p2" : i === 2 ? "p3" : ""}">${i + 1}</div>
+        <div class="h-name-col">
+          <div class="h-name" style="color:${esc(col)}">${esc(h.name || h.key)}${starHtml(h.prestige)}</div>
+          ${showHandle ? `<div class="h-handle">@${esc(h.key)}</div>` : ""}
+        </div>
+        <div class="h-rank-col">
+          <div class="h-rank-top">
+            <span>${esc(rankLabel(h))} <span style="color:var(--dim);font-weight:500">(${rankNum(h)}/40)</span></span>
+            <span class="h-xp-txt">${(+h.xp || 0).toLocaleString()} XP</span>
+          </div>
+          <div class="xp-bar ${next ? "" : "max"}"><i style="width:${pct}%"></i></div>
+        </div>
+        <div class="h-oath-col">
+          ${mp ? `<span class="oath-pill" style="color:${mp.color}">${esc(mp.name.replace(/^THE /, ""))}</span>` : `<span style="font-size:12px;color:var(--dim)">—</span>`}
+        </div>
+        <div class="h-meta">
+          <div><b>${totalGear}</b> item${totalGear === 1 ? "" : "s"}</div>
+          <div>${h.battles || 0} raid${(h.battles || 0) === 1 ? "" : "s"}</div>
+          ${tiers.length ? `<div class="rarity-dots">${tiers.map(t => `<i class="rdot" style="background:${RARITY_COLOR[t]}" title="${RARITY_NAME[t]}"></i>`).join("")}</div>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function renderCodex() {
+  const wrap = document.getElementById("codexContent");
+  const hs = DATA.heroes || [];
+  if (curCodex === "items") {
+    const seen = new Set(DATA.seenItems || []);
+    hs.forEach(h => itemEntries(h).forEach(([k]) => seen.add(k)));
+    wrap.innerHTML = RARITY_ORDER.map(tier => {
+      const keys = Object.keys(ITEM_RARITY).filter(k => ITEM_RARITY[k] === tier);
+      const foundN = keys.filter(k => seen.has(k)).length;
+      return `
+        <h2 class="section-head" style="color:${RARITY_COLOR[tier]}">${RARITY_NAME[tier].toUpperCase()} <span style="font-size:18px;color:var(--dim)">${foundN}/${keys.length}</span></h2>
+        <div class="codex-grid">
+          ${keys.map(k => {
+            const unlocked = seen.has(k);
+            const holders = hs.filter(h => (h.items && +h.items[k] > 0));
+            if (!unlocked) {
+              return `<div class="c-card locked" style="--cc:${RARITY_COLOR[tier]}">
+                <div class="c-top"><span class="c-name">???</span><span class="c-badge" style="color:${RARITY_COLOR[tier]}">${RARITY_NAME[tier]}</span></div>
+                <div class="c-desc">Undiscovered — win raids in Twitch chat to unlock!</div>
+              </div>`;
+            }
+            return `<div class="c-card" style="--cc:${RARITY_COLOR[tier]}">
+              <div class="c-top"><span class="c-name" style="color:${RARITY_COLOR[tier]}">${esc(ITEM_NAMES[k] || k)}</span><span class="c-badge" style="color:${RARITY_COLOR[tier]}">${RARITY_NAME[tier]}</span></div>
+              <div class="c-desc">${esc(ITEM_INFO[k] || "")}</div>
+              <div class="c-foot">
+                <span>Held by <b>${holders.length}</b> hero${holders.length === 1 ? "" : "es"}</span>
+                ${holders.length ? `<button class="holder-btn" data-find-item="${esc(ITEM_NAMES[k] || k)}">View holders</button>` : ""}
+              </div>
+            </div>`;
+          }).join("")}
+        </div>`;
+    }).join("");
+  } else {
+    const seen = new Set(DATA.seenOaths || []);
+    hs.forEach(h => { if (h.mystic) seen.add(h.mystic); (h.oaths || []).forEach(o => seen.add(o)); });
+    wrap.innerHTML = `<div class="codex-grid" style="margin-top:12px">
+      ${MYSTIC_PATHS.map(p => {
+        const unlocked = seen.has(p.id);
+        const holders = hs.filter(h => h.mystic === p.id);
+        if (!unlocked) {
+          return `<div class="c-card locked" style="--cc:${p.color}">
+            <div class="c-top"><span class="c-name" style="color:${p.color}">${esc(p.name)}</span><span class="c-badge">LOCKED</span></div>
+            <div class="c-desc" style="font-style:italic">"${esc(p.hint)}"</div>
+            <div class="c-foot">Swear this oath at The Mystic to reveal its rule.</div>
+          </div>`;
+        }
+        return `<div class="c-card" style="--cc:${p.color}">
+          <div class="c-top"><span class="c-name" style="color:${p.color}">${esc(p.name)}</span><span class="c-badge" style="color:${p.color}">${holders.length} active</span></div>
+          <div class="c-desc">${esc(p.rule)}</div>
+          <div class="c-foot">
+            ${holders.length ? holders.map(h => `<button class="holder-btn" data-open-hero="${esc(h.key)}" style="color:${esc(heroColor(h))}">${esc(h.name || h.key)}</button>`).join("") : `<span>No active holders right now</span>`}
+          </div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }
+}
+
+function renderBattles() {
+  const list = DATA.recentBattles || [];
+  const wrap = document.getElementById("battleList");
+  if (!list.length) { wrap.innerHTML = `<div class="empty">No battles logged yet.</div>`; return; }
+  const nameOf = k => { const h = (DATA.heroes || []).find(x => x.key === k); return h ? (h.name || k) : k; };
+  wrap.innerHTML = list.map(b => {
+    if (b.event === "flute") {
+      return `<div class="b-card">
+        <div class="b-top">
+          <div class="b-left">
+            <span class="b-res flute">♪ LARRY!</span>
+            <span class="b-foe" style="color:var(--pink)">Friendly Flute Visit</span>
+            <span class="b-tags">Played by <b>${esc(nameOf(b.by))}</b> · ${b.party} heroes ranked up</span>
+          </div>
+          <span class="b-time">${relTime(b.t)}</span>
+        </div>
+      </div>`;
+    }
+    const notes = [];
+    if (b.chest) notes.push(`<span class="b-chip" style="border-color:rgba(255,244,184,0.5);color:var(--legend)">✦ ${esc(nameOf(b.chest))}'s Golden Chest</span>`);
+    if (b.prophecyHit && b.prophecyHit.length) notes.push(`<span class="b-chip" style="border-color:rgba(255,215,0,0.5);color:var(--gold)">✦ Prophecy Hit: ${b.prophecyHit.map(k => esc(nameOf(k))).join(", ")} (R${b.rounds})</span>`);
+    if (b.bounties && b.bounties.length) notes.push(`<span class="b-chip" style="border-color:rgba(255,82,82,0.5);color:#FF7070">☠ Bounty: ${b.bounties.map(k => esc(nameOf(k))).join(", ")}</span>`);
+    (b.rares || []).forEach(r => {
+      const col = RARITY_COLOR[ITEM_RARITY[r.k]] || "#B66DFF";
+      notes.push(`<span class="b-chip" style="border-color:${col}66;color:${col}">◆ ${esc(nameOf(r.h))}: ${esc(ITEM_NAMES[r.k] || r.k)}</span>`);
+    });
+    return `<div class="b-card">
+      <div class="b-top">
+        <div class="b-left">
+          <span class="b-res ${b.won ? "win" : "wipe"}">${b.won ? "VICTORY" : "WIPED"}</span>
+          <span class="b-foe ${b.boss ? "boss" : ""}">${esc(b.foe)}${b.boss ? " ★ BOSS" : ""}</span>
+          <span class="b-tags">LV ${b.level} · Round ${b.rounds} · ${b.party} heroes${b.formation ? ` · ${esc(b.formation)}` : ""}${b.drops ? ` · ${b.drops} drop${b.drops === 1 ? "" : "s"}` : ""}</span>
+        </div>
+        <span class="b-time">${relTime(b.t)}</span>
+      </div>
+      ${notes.length ? `<div class="b-notes">${notes.join("")}</div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+function openHero(key, pushHash = true) {
+  const h = (DATA.heroes || []).find(x => x.key === key);
+  if (!h) return;
+  if (pushHash) history.replaceState(null, "", `#hero=${encodeURIComponent(key)}`);
+  const idx = rankIdx(h.xp), curFloor = RANKS[idx][0], next = RANKS[idx + 1];
+  const pct = next ? Math.min(100, Math.max(0, Math.round(((h.xp - curFloor) / (next[0] - curFloor)) * 100))) : 100;
+  const mp = h.mystic && PATH_BY_ID[h.mystic];
+  const col = heroColor(h);
+  const inv = itemEntries(h).sort((a, b) => RARITY_ORDER.indexOf(ITEM_RARITY[a[0]]) - RARITY_ORDER.indexOf(ITEM_RARITY[b[0]]));
+  const passed = h.scavGifted && typeof h.scavGifted === "object" ? Object.entries(h.scavGifted).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]) : [];
+  const passedTotal = passed.reduce((a, [, c]) => a + c, 0);
+
+  const tallies = [];
+  if (h.prophecies > 0) tallies.push(`<span class="tally-pill" style="color:var(--gold)">✦ ${h.prophecies} Prophec${h.prophecies === 1 ? "y" : "ies"}</span>`);
+  if (h.bounties > 0) tallies.push(`<span class="tally-pill" style="color:#FF7070">☠ ${h.bounties} Bount${h.bounties === 1 ? "y" : "ies"}</span>`);
+  if ((h.betWins || 0) + (h.betLosses || 0) > 0) tallies.push(`<span class="tally-pill" style="color:var(--gold)">♦ Bets ${h.betWins || 0}W–${h.betLosses || 0}L</span>`);
+  if (h.forged || h.mystic === "forge") {
+    const fg = h.forged && Array.isArray(h.forged.from) && h.forged.from.length === 2 ? h.forged.from : ["Hammer", "Fire"];
+    tallies.push(`<span class="tally-pill" style="color:var(--orange)">🔥 Mystic Relic (${esc(fg[0])} + ${esc(fg[1])})</span>`);
+  }
+
+  const heroBattles = (DATA.recentBattles || []).filter(b => Array.isArray(b.heroes) && b.heroes.includes(h.key)).slice(0, 6);
+
+  document.getElementById("modalBody").innerHTML = `
+    <div class="m-head">
+      <div>
+        <div class="m-name" style="color:${esc(col)}">${esc(h.name || h.key)}${starHtml(h.prestige)}</div>
+        <div class="m-sub">@${esc(h.key)} · ${h.battles || 0} battle${(h.battles || 0) === 1 ? "" : "s"} played</div>
+      </div>
+      <div class="m-actions">
+        <button class="icon-btn" id="copyLinkBtn">🔗 Copy Link</button>
+        <button class="icon-btn" id="closeModalBtn">✕</button>
+      </div>
+    </div>
+
+    <div class="m-sec">
+      <h3>Rank &amp; Experience</h3>
+      <div class="h-rank-top" style="font-size:15px">
+        <span>${esc(rankLabel(h))} <span style="color:var(--dim)">(Rank ${rankNum(h)}/40)</span></span>
+        <span style="color:var(--gold);font-weight:700">${(+h.xp || 0).toLocaleString()} XP</span>
+      </div>
+      <div class="xp-bar ${next ? "" : "max"}" style="height:10px;margin-top:7px"><i style="width:${pct}%"></i></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">
+        ${next ? `${(next[0] - h.xp).toLocaleString()} XP to <b>${esc(next[1])}</b> (${pct}%)` : `<span style="color:var(--gold)">★ Top Rank Reached! Type <b>!oath</b> in chat to visit The Mystic.</span>`}
+      </div>
+    </div>
+
+    ${mp || tallies.length ? `
+    <div class="m-sec">
+      <h3>Mystic Oath${tallies.length ? " &amp; Tallies" : ""}</h3>
+      ${mp ? `<div class="oath-box" style="--oc:${mp.color}"><div class="ot" style="color:${mp.color}">✦ ${esc(mp.name)}</div><div class="or">${esc(mp.rule)}</div></div>` : ""}
+      ${tallies.length ? `<div class="tallies">${tallies.join("")}</div>` : ""}
+    </div>` : ""}
+
+    ${passed.length ? `
+    <div class="m-sec">
+      <h3>Scavenger Pass-Offs (${passedTotal} Gifted to Teammates)</h3>
+      <div class="tallies">
+        ${passed.map(([k, c]) => `<span class="tally-pill" style="color:${RARITY_COLOR[ITEM_RARITY[k]] || "#60BE20"};border-color:${(RARITY_COLOR[ITEM_RARITY[k]] || "#60BE20")}55">◆ ${esc(ITEM_NAMES[k] || k)}${c > 1 ? ` ×${c}` : ""}</span>`).join("")}
+      </div>
+    </div>` : ""}
+
+    <div class="m-sec">
+      <h3>Inventory (${inv.reduce((t, [, v]) => t + (+v), 0)} Items)</h3>
+      ${inv.length ? `<div class="inv-grid">${inv.map(([k, v]) => {
+        const rc = RARITY_COLOR[ITEM_RARITY[k]] || "#F2F7EE";
+        return `<div class="inv-item" style="--rc:${rc}">
+          <div class="in"><span style="color:${rc}">${esc(ITEM_NAMES[k] || k)}</span>${+v > 1 ? `<span style="color:var(--gold)">×${v}</span>` : ""}</div>
+          <div class="id">${esc(ITEM_INFO[k] || "")}</div>
+        </div>`;
+      }).join("")}</div>` : `<div style="font-size:13px;color:var(--dim)">No items held right now.</div>`}
+    </div>
+
+    ${heroBattles.length ? `
+    <div class="m-sec">
+      <h3>Recent Raids</h3>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        ${heroBattles.map(b => b.event === "flute"
+          ? `<div style="font-size:13px;color:var(--pink)">♪ Friendly Larry visit · <span style="color:var(--dim)">${relTime(b.t)}</span></div>`
+          : `<div style="font-size:13px"><span style="color:${b.won ? "var(--green)" : "#FF5A4E"};font-weight:700">${b.won ? "WIN" : "WIPE"}</span> vs <b>${esc(b.foe)}</b> (R${b.rounds}) · <span style="color:var(--dim)">${relTime(b.t)}</span></div>`
+        ).join("")}
+      </div>
+    </div>` : ""}
+  `;
+  document.getElementById("modalBg").classList.add("open");
+  document.getElementById("closeModalBtn").onclick = closeModal;
+  document.getElementById("copyLinkBtn").onclick = () => {
+    const url = `${location.origin}${location.pathname}#hero=${encodeURIComponent(key)}`;
+    navigator.clipboard?.writeText(url).then(() => showToast("Hero link copied!")).catch(() => showToast(url));
+  };
+}
+
+function closeModal() {
+  document.getElementById("modalBg").classList.remove("open");
+  if (location.hash.startsWith("#hero=")) history.replaceState(null, "", location.pathname + location.search);
+}
+
+function switchTab(tab) {
+  curTab = tab;
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  ["heroes", "codex", "battles"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
+  if (tab === "codex") renderCodex();
+  if (tab === "battles") renderBattles();
+}
+
+async function loadData(notify = false) {
+  try {
+    const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    DATA = await res.json();
+    renderStats();
+    renderHeroes();
+    if (curTab === "codex") renderCodex();
+    if (curTab === "battles") renderBattles();
+    const m = /^#hero=(.+)$/.exec(location.hash);
+    if (m) openHero(decodeURIComponent(m[1]).toLowerCase(), false);
+    if (notify) showToast("Roster refreshed!");
+  } catch (e) {
+    document.getElementById("updatedTxt").textContent = "Couldn't load roster data yet";
+    document.getElementById("heroList").innerHTML = `<div class="empty">Waiting for first roster sync (${esc(e.message)}).</div>`;
+  }
+}
+
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+document.getElementById("searchInput").oninput = e => { curSearch = e.target.value; renderHeroes(); };
+document.getElementById("sortSel").onchange = e => { curSort = e.target.value; renderHeroes(); };
+document.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => {
+  curFilter = b.dataset.filter;
+  document.querySelectorAll("[data-filter]").forEach(x => x.classList.toggle("active", x === b));
+  renderHeroes();
+});
+document.querySelectorAll("[data-codex]").forEach(b => b.onclick = () => {
+  curCodex = b.dataset.codex;
+  document.querySelectorAll("[data-codex]").forEach(x => x.classList.toggle("active", x === b));
+  renderCodex();
+});
+document.getElementById("heroList").onclick = e => {
+  const row = e.target.closest(".hero-row");
+  if (row) openHero(row.dataset.key);
+};
+document.getElementById("codexContent").onclick = e => {
+  const hb = e.target.closest("[data-open-hero]");
+  if (hb) return openHero(hb.dataset.openHero);
+  const ib = e.target.closest("[data-find-item]");
+  if (ib) {
+    curSearch = ib.dataset.findItem;
+    document.getElementById("searchInput").value = curSearch;
+    curFilter = "all";
+    document.querySelectorAll("[data-filter]").forEach(x => x.classList.toggle("active", x.dataset.filter === "all"));
+    switchTab("heroes");
+    renderHeroes();
+  }
+};
+document.getElementById("modalBg").onclick = e => { if (e.target.id === "modalBg") closeModal(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+document.getElementById("refreshBtn").onclick = () => loadData(true);
+loadData();
+</script>
+</body>
+</html>
