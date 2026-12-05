@@ -643,6 +643,7 @@ function renderHeroes() {
 }
 
 function renderCodex() {
+  if (!DATA) return;
   const wrap = document.getElementById("codexContent");
   const hs = DATA.heroes || [];
   if (curCodex === "items") {
@@ -701,6 +702,7 @@ function renderCodex() {
 }
 
 function renderBattles() {
+  if (!DATA) return;
   const list = DATA.recentBattles || [];
   const wrap = document.getElementById("battleList");
   if (!list.length) { wrap.innerHTML = `<div class="empty">No battles logged yet.</div>`; return; }
@@ -970,6 +972,7 @@ function renderChangelog() {
 
 function switchTab(tab) {
   curTab = tab;
+  if (tab !== "changelog" && location.hash.toLowerCase() === "#changelog") history.replaceState(null, "", location.pathname + location.search);
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   ["heroes", "codex", "battles", "changelog"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
   if (tab === "codex") renderCodex();
@@ -978,12 +981,12 @@ function switchTab(tab) {
 }
 
 function syncFromHash() {
-  if (!DATA) return;
   const m = /^#(?:hero=)?(.+)$/.exec(location.hash);
   if (!m) { document.getElementById("modalBg").classList.remove("open"); return; }
   let k = "";
   try { k = decodeURIComponent(m[1]).toLowerCase(); } catch { return; }
   if (k === "changelog") { document.getElementById("modalBg").classList.remove("open"); switchTab("changelog"); return; }
+  if (!DATA) return;
   if ((DATA.heroes || []).some(x => x.key === k)) openHero(k, false);
 }
 
@@ -1040,6 +1043,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal()
 document.getElementById("refreshBtn").onclick = () => loadData(true);
 window.addEventListener("hashchange", syncFromHash);
 updateChangelogBadge();
+syncFromHash();
 loadData();
 </script>
 </body>
