@@ -580,7 +580,7 @@ function renderBattles() {
 function openHero(key, pushHash = true) {
   const h = (DATA.heroes || []).find(x => x.key === key);
   if (!h) return;
-  if (pushHash) history.replaceState(null, "", `#hero=${encodeURIComponent(key)}`);
+  if (pushHash) history.replaceState(null, "", `#${encodeURIComponent(key)}`);
   const idx = rankIdx(h.xp), curFloor = RANKS[idx][0], next = RANKS[idx + 1];
   const pct = next ? Math.min(100, Math.max(0, Math.round(((h.xp - curFloor) / (next[0] - curFloor)) * 100))) : 100;
   const mp = h.mystic && PATH_BY_ID[h.mystic];
@@ -664,14 +664,14 @@ function openHero(key, pushHash = true) {
   document.getElementById("modalBg").classList.add("open");
   document.getElementById("closeModalBtn").onclick = closeModal;
   document.getElementById("copyLinkBtn").onclick = () => {
-    const url = `${location.origin}${location.pathname}#hero=${encodeURIComponent(key)}`;
+    const url = `${location.origin}${location.pathname}#${encodeURIComponent(key)}`;
     navigator.clipboard?.writeText(url).then(() => showToast("Hero link copied!")).catch(() => showToast(url));
   };
 }
 
 function closeModal() {
   document.getElementById("modalBg").classList.remove("open");
-  if (location.hash.startsWith("#hero=")) history.replaceState(null, "", location.pathname + location.search);
+  if (location.hash.length > 1) history.replaceState(null, "", location.pathname + location.search);
 }
 
 function switchTab(tab) {
@@ -691,7 +691,7 @@ async function loadData(notify = false) {
     renderHeroes();
     if (curTab === "codex") renderCodex();
     if (curTab === "battles") renderBattles();
-    const m = /^#hero=(.+)$/.exec(location.hash);
+    const m = /^#(?:hero=)?(.+)$/.exec(location.hash);
     if (m) openHero(decodeURIComponent(m[1]).toLowerCase(), false);
     if (notify) showToast("Roster refreshed!");
   } catch (e) {
