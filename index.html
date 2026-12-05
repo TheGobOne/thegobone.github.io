@@ -270,7 +270,7 @@
       <div class="sub">
         <span><i class="live-dot"></i><span id="updatedTxt">Loading roster…</span></span>
         <span id="seasonTxt"></span>
-        <span>Type <b>!battle</b> on Twitch to join the next raid</span>
+        <span>Type <b>!battle</b> on Twitch to join the next battle</span>
       </div>
     </div>
     <button class="refresh-btn" id="refreshBtn" title="Fetch latest roster">↻ Refresh</button>
@@ -348,7 +348,7 @@ const MYSTIC_PATHS = [
   { id:"anchor", name:"THE GOLDEN ANCHOR", color:"#FFD700", hint:"Stand in front so the weak may live.", rule:"3× enemy target weight, -25% KO odds, +1 Shield safe round, +5 XP per soaked hit (max +30 XP/fight)." },
   { id:"echo", name:"THE ECHOING HORN", color:"#40A0FF", hint:"Your blade dulls; theirs grow bright.", rule:"Deal 65% own damage; on odd rounds every other standing ally hits +1 while you stand (and +1 on Slow Fuse blasts)." },
   { id:"forge", name:"THE FORBIDDEN FLAME", color:"#FF9A1F", hint:"Two relics enter. One leaves.", rule:"Forges a permanent Mystic Relic (kept across future oaths): +15% double-hit, +15% splash to a 2nd foe, and weakest-foe aim." },
-  { id:"clone", name:"THE SHADY COIN", color:"#FF9A1F", hint:"Buy somethin', will ya?", rule:"Every raid, an Evil Twin fights alongside you in the hero list with your rank and permanent gear." },
+  { id:"clone", name:"THE SHADY COIN", color:"#FF9A1F", hint:"Buy somethin', will ya?", rule:"Every battle, an Evil Twin fights alongside you in the hero list with your rank and permanent gear." },
   { id:"ledger", name:"THE PROPHET'S LEDGER", color:"#FFD700", hint:"Name the hour.", rule:"Before FIGHT!, type !call <1-20> to call the winning round. Exact hit adds to your tally & grants everyone a bonus loot roll." },
   { id:"fuse", name:"THE SLOW FUSE", color:"#FF9A1F", hint:"Patience breaks the mountain.", rule:"Charge 3 rounds (0 own dmg), then detonate for 4× every 4th round (R4, R8, R12; 8× with Hammer!). Bracelet & Wood Sword wait for R4." },
   { id:"wager", name:"THE HIGH ROLLER", color:"#FFD700", hint:"Push the stack to the center.", rule:"Optional !bet during join: survive a win for 2× XP + bonus drop (no Fairy); fall or wipe to lose 5× enemy XP (never drops rank)." },
@@ -472,7 +472,7 @@ function renderHeroes() {
         </div>
         <div class="h-meta">
           <div><b>${totalGear}</b> item${totalGear === 1 ? "" : "s"}</div>
-          <div>${h.battles || 0} raid${(h.battles || 0) === 1 ? "" : "s"}</div>
+          <div>${h.battles || 0} battle${(h.battles || 0) === 1 ? "" : "s"}</div>
           ${tiers.length ? `<div class="rarity-dots">${tiers.map(t => `<i class="rdot" style="background:${RARITY_COLOR[t]}" title="${RARITY_NAME[t]}"></i>`).join("")}</div>` : ""}
         </div>
       </div>`;
@@ -497,7 +497,7 @@ function renderCodex() {
             if (!unlocked) {
               return `<div class="c-card locked" style="--cc:${RARITY_COLOR[tier]}">
                 <div class="c-top"><span class="c-name">???</span><span class="c-badge" style="color:${RARITY_COLOR[tier]}">${RARITY_NAME[tier]}</span></div>
-                <div class="c-desc">Undiscovered — win raids in Twitch chat to unlock!</div>
+                <div class="c-desc">Undiscovered — win battles in Twitch chat to unlock!</div>
               </div>`;
             }
             return `<div class="c-card" style="--cc:${RARITY_COLOR[tier]}">
@@ -652,7 +652,7 @@ function openHero(key, pushHash = true) {
 
     ${heroBattles.length ? `
     <div class="m-sec">
-      <h3>Recent Raids</h3>
+      <h3>Recent Battles</h3>
       <div style="display:flex;flex-direction:column;gap:6px">
         ${heroBattles.map(b => b.event === "flute"
           ? `<div style="font-size:13px;color:var(--pink)">♪ Friendly Larry visit · <span style="color:var(--dim)">${relTime(b.t)}</span></div>`
