@@ -426,7 +426,9 @@ function renderStats() {
   const hs = DATA.heroes || [];
   const totalStars = hs.reduce((a, h) => a + (+h.prestige || 0), 0);
   const itemsFound = (DATA.seenItems || []).filter(k => ITEM_RARITY[k]).length;
-  const oathsFound = (DATA.seenOaths || []).filter(id => PATH_BY_ID[id]).length;
+  const oathsSet = new Set([...(DATA.seenOaths || []), "forge", "minus"]);
+  hs.forEach(h => { if (h.mystic) oathsSet.add(h.mystic); if (h.forged) oathsSet.add("forge"); (h.oaths || []).forEach(o => o && oathsSet.add(o)); });
+  const oathsFound = [...oathsSet].filter(id => PATH_BY_ID[id]).length;
   document.getElementById("updatedTxt").textContent = `Updated ${relTime(DATA.updatedAt)}`;
   document.getElementById("seasonTxt").textContent = DATA.season ? `Season ${DATA.season}` : "";
   document.getElementById("cntHeroes").textContent = hs.length;
@@ -549,7 +551,7 @@ function renderCodex() {
         </div>`;
     }).join("");
   } else {
-    const seen = new Set(DATA.seenOaths || []);
+    const seen = new Set([...(DATA.seenOaths || []), "forge", "minus"]);
     hs.forEach(h => { if (h.mystic) seen.add(h.mystic); if (h.forged) seen.add("forge"); (h.oaths || []).forEach(o => seen.add(o)); });
     wrap.innerHTML = `<div class="codex-grid" style="margin-top:12px">
       ${MYSTIC_PATHS.map(p => {
