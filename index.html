@@ -25,7 +25,7 @@
     --blue: #40A0FF;
     --purple: #B66DFF;
     --orange: #FF9A1F;
-    --legend: #FFF4B8;
+    --legend: #FF9A1F;
     --radius: 10px;
   }
   * { box-sizing: border-box; }
@@ -332,7 +332,7 @@
 <script>
 const RANKS = [[0,"Slime"],[30,"Red Slime"],[90,"Drakee"],[170,"Ghost"],[260,"Magician"],[370,"Magidrakee"],[500,"Scorpion"],[640,"Druin"],[790,"Poltergeist"],[960,"Droll"],[1130,"Skeleton"],[1320,"Warlock"],[1520,"Metal Scorpion"],[1720,"Wolf"],[1940,"Wraith"],[2170,"Metal Slime"],[2400,"Drakeema"],[2650,"Druinlord"],[2900,"Drollmagi"],[3160,"Wolflord"],[3440,"Wraith Knight"],[3710,"Rogue Scorpion"],[4000,"Specter"],[4300,"Wyvern"],[4600,"Demon Knight"],[4910,"Werewolf"],[5230,"Magiwyvern"],[5550,"Goldman"],[5890,"Knight"],[6220,"Starwyvern"],[6570,"Wizard"],[6930,"Green Dragon"],[7290,"Axe Knight"],[7650,"Blue Dragon"],[8030,"Golem"],[8410,"Armored Knight"],[8800,"Stoneman"],[9190,"Red Dragon"],[9590,"Dragonlord I"],[10000,"Dragonlord II"]];
 const RARITY_ORDER = ["legendary", "epic", "rare", "uncommon", "common"];
-const RARITY_COLOR = { common: "#F2F7EE", uncommon: "#40A0FF", rare: "#B66DFF", epic: "#FF9A1F", legendary: "#FFF4B8" };
+const RARITY_COLOR = { common: "#F2F7EE", uncommon: "#60BE20", rare: "#40A0FF", epic: "#FF69B4", legendary: "#FF9A1F" };
 const RARITY_NAME = { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
 const ITEM_RARITY = {"fairy":"common","doll":"common","potion":"common","pbag":"common","bomb":"common","woodsword":"common","cross":"uncommon","hammer":"uncommon","whitesword":"uncommon","glove":"uncommon","fire":"uncommon","thunder":"uncommon","reflect":"uncommon","life":"uncommon","magicalsword":"rare","trophy":"rare","raft":"rare","power":"rare","clock":"rare","silverarrow":"rare","tri_wisdom":"rare","tri_power":"rare","tri_courage":"rare","mastersword":"epic","flute":"epic","bow":"epic","magickey":"epic","triforce":"epic","fountain":"legendary","ocarina":"legendary","chest":"legendary"};
 const ITEM_NAMES = {"fairy":"Fairy","doll":"Link Doll","potion":"Red Potion","pbag":"P Bag","bomb":"Bomb","woodsword":"Wood Sword","cross":"Shield","hammer":"Hammer","whitesword":"White Sword","glove":"Glove","fire":"Fire","thunder":"Thunder","reflect":"Reflect","life":"Life","magicalsword":"Magical Sword","trophy":"Trophy","raft":"Raft","power":"Power Bracelet","clock":"Clock","silverarrow":"Silver Arrow","tri_wisdom":"Triforce of Wisdom","tri_power":"Triforce of Power","tri_courage":"Triforce of Courage","mastersword":"Master Sword","flute":"Flute","bow":"Bow","magickey":"Magic Key","triforce":"Triforce","fountain":"Fairy Fountain","ocarina":"Ocarina","chest":"Golden Chest"};
@@ -556,11 +556,11 @@ function renderBattles() {
       </div>`;
     }
     const notes = [];
-    if (b.chest) notes.push(`<span class="b-chip" style="border-color:rgba(255,244,184,0.5);color:var(--legend)">✦ ${esc(nameOf(b.chest))}'s Golden Chest</span>`);
+    if (b.chest) notes.push(`<span class="b-chip" style="border-color:rgba(255,154,31,0.55);color:var(--legend)">✦ ${esc(nameOf(b.chest))}'s Golden Chest</span>`);
     if (b.prophecyHit && b.prophecyHit.length) notes.push(`<span class="b-chip" style="border-color:rgba(255,215,0,0.5);color:var(--gold)">✦ Prophecy Hit: ${b.prophecyHit.map(k => esc(nameOf(k))).join(", ")} (R${b.rounds})</span>`);
     if (b.bounties && b.bounties.length) notes.push(`<span class="b-chip" style="border-color:rgba(255,82,82,0.5);color:#FF7070">☠ Bounty: ${b.bounties.map(k => esc(nameOf(k))).join(", ")}</span>`);
     (b.rares || []).forEach(r => {
-      const col = RARITY_COLOR[ITEM_RARITY[r.k]] || "#B66DFF";
+      const col = RARITY_COLOR[ITEM_RARITY[r.k]] || "#FF69B4";
       notes.push(`<span class="b-chip" style="border-color:${col}66;color:${col}">◆ ${esc(nameOf(r.h))}: ${esc(ITEM_NAMES[r.k] || r.k)}</span>`);
     });
     return `<div class="b-card">
