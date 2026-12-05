@@ -200,11 +200,21 @@
     font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 999px;
     background: rgba(255,215,0,0.18); border: 1px solid rgba(255,215,0,0.55); color: var(--gold); line-height: 1.2;
   }
-  .marks-mini {
-    display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600;
-    color: var(--dim); padding-left: 2px; white-space: nowrap;
+  .oath-stars {
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px; padding-left: 2px;
   }
-  .marks-mini .mdot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex: none; }
+  .oath-star {
+    display: inline-flex; width: 13px; height: 13px; flex: none;
+    filter: drop-shadow(0 0 3px currentColor);
+  }
+  .oath-star svg { width: 100%; height: 100%; display: block; }
+  .oath-star.dim { opacity: 0.22; filter: none; }
+  .oath-star.lg { width: 18px; height: 18px; }
+  .star-tray {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    padding: 10px 12px; border-radius: var(--radius); background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
   .c-extra {
     font-size: 11.5px; color: var(--dim); line-height: 1.38; padding-top: 6px; margin-top: 2px;
     border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 3px;
@@ -463,6 +473,19 @@ const marksOf = h => {
   s.delete("forge");
   return [...s].filter(id => !!PATH_BY_ID[id]);
 };
+const oathsSwornOf = h => {
+  if (!h) return [];
+  const s = new Set(Array.isArray(h.oaths) ? h.oaths : []);
+  if (h.mystic) s.add(h.mystic);
+  if (h.forged) s.add("forge");
+  marksOf(h).forEach(m => s.add(m));
+  return MYSTIC_PATHS.map(p => p.id).filter(id => s.has(id));
+};
+const oathStarSvg = (color, title, opts = {}) => {
+  const cls = `oath-star${opts.lg ? " lg" : ""}${opts.dim ? " dim" : ""}`;
+  const fill = opts.dim ? "none" : "currentColor";
+  return `<span class="${cls}" style="color:${esc(color)}" title="${esc(title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6 L15.3 8 L22.3 9 L17.2 14 L18.4 21 L12 17.7 L5.6 21 L6.8 14 L1.7 9 L8.7 8 Z" fill="${fill}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`;
+};
 const FORGE_TRAITS = {
   hammer:       { name: "Hammer",              desc: "+15% double-hit" },
   fire:         { name: "Fire",                desc: "+15% splash to a 2nd foe" },
@@ -639,6 +662,7 @@ function renderHeroes() {
     const pct = next ? Math.min(100, Math.max(0, Math.round(((h.xp - curFloor) / (next[0] - curFloor)) * 100))) : 100;
     const mp = h.mystic && PATH_BY_ID[h.mystic];
     const marks = marksOf(h);
+    const sworn = oathsSwornOf(h);
     const tier = mp ? Math.min(3, Math.max(1, +h.oathTier || 1)) : 1;
     const inv = itemEntries(h);
     const totalGear = inv.reduce((t, [, v]) => t + (+v), 0);
@@ -662,7 +686,7 @@ function renderHeroes() {
         </div>
         <div class="h-oath-col">
           ${mp ? `<span class="oath-pill" style="color:${mp.color}">${esc(mp.name.replace(/^THE /, ""))}${tier >= 2 ? `<span class="oath-tier">${romanTier(tier)}</span>` : ""}</span>` : `<span style="font-size:12px;color:var(--dim)">—</span>`}
-          ${marks.length ? `<span class="marks-mini" title="${esc(marks.map(id => `${PATH_BY_ID[id].name.replace(/^THE /, "")}: ${PATH_BY_ID[id].mark}`).join(" · "))}">${marks.slice(0, 6).map(id => `<i class="mdot" style="background:${PATH_BY_ID[id].color}"></i>`).join("")}<span>${marks.length} Mark${marks.length === 1 ? "" : "s"}</span></span>` : ""}
+          ${sworn.length ? `<span class="oath-stars">${sworn.map(id => { const p = PATH_BY_ID[id]; const tip = id === h.mystic ? `${p.name} (Active Oath)` : `${p.name} — Mark: ${p.mark}`; return oathStarSvg(p.color, tip); }).join("")}</span>` : ""}
         </div>
         <div class="h-meta">
           <div><b>${totalGear}</b> item${totalGear === 1 ? "" : "s"}</div>
@@ -786,6 +810,9 @@ function openHero(key, pushHash = true) {
   const pct = next ? Math.min(100, Math.max(0, Math.round(((h.xp - curFloor) / (next[0] - curFloor)) * 100))) : 100;
   const mp = h.mystic && PATH_BY_ID[h.mystic];
   const marks = marksOf(h);
+  const sworn = oathsSwornOf(h);
+  const seenOaths = new Set([...(DATA.seenOaths || []), "forge", "minus"]);
+  (DATA.heroes || []).forEach(x => { if (x.mystic) seenOaths.add(x.mystic); if (x.forged) seenOaths.add("forge"); (x.oaths || []).forEach(o => o && seenOaths.add(o)); });
   const tier = mp ? Math.min(3, Math.max(1, +h.oathTier || 1)) : 1;
   const col = heroColor(h);
   const inv = itemEntries(h).sort((a, b) => RARITY_ORDER.indexOf(ITEM_RARITY[a[0]]) - RARITY_ORDER.indexOf(ITEM_RARITY[b[0]]));
@@ -841,15 +868,24 @@ function openHero(key, pushHash = true) {
       ${tallies.length ? `<div class="tallies">${tallies.join("")}</div>` : ""}
     </div>` : ""}
 
-    ${marks.length ? `
+    ${sworn.length ? `
     <div class="m-sec">
-      <h3>Permanent Oath Marks (${marks.length}/14)</h3>
-      <div class="tallies">
+      <h3>Oath Stars (${sworn.length}/${MYSTIC_PATHS.length})</h3>
+      <div class="star-tray">
+        ${MYSTIC_PATHS.map(p => {
+          const has = sworn.includes(p.id);
+          const tip = has
+            ? (p.id === h.mystic ? `${p.name} (Active Oath)` : `${p.name} — Mark: ${p.mark}`)
+            : (seenOaths.has(p.id) ? `${p.name} (Not yet sworn)` : "Undiscovered Oath");
+          return oathStarSvg(has ? p.color : "#8AA382", tip, { lg: true, dim: !has });
+        }).join("")}
+      </div>
+      ${marks.length ? `<div class="tallies">
         ${marks.map(id => {
           const p = PATH_BY_ID[id], same = id === h.mystic;
           return `<span class="tally-pill mark-pill${same ? " muted" : ""}" style="color:${p.color};border-color:${p.color}66">★ ${esc(p.name.replace(/^THE /, ""))}: ${esc(p.mark)}${same ? " (paused while active)" : ""}</span>`;
         }).join("")}
-      </div>
+      </div>` : ""}
     </div>` : ""}
 
     ${passed.length ? `
