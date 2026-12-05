@@ -378,7 +378,7 @@ const MYSTIC_PATHS = [
   { id:"martyr", name:"THE MARTYR'S FLAME", color:"#FF9A1F", hint:"In your fall, the tyrant burns.", rule:"The first time you are knocked out each fight, detonate for 8 AoE damage to every living enemy." },
   { id:"anchor", name:"THE GOLDEN ANCHOR", color:"#FFD700", hint:"Stand in front so the weak may live.", rule:"3× enemy target weight, -25% KO odds, +1 Shield safe round, +5 XP per soaked hit (max +30 XP/fight)." },
   { id:"echo", name:"THE ECHOING HORN", color:"#40A0FF", hint:"Your blade dulls; theirs grow bright.", rule:"Deal 65% own damage; on odd rounds every other standing ally hits +1 while you stand (and +1 on Slow Fuse blasts)." },
-  { id:"forge", name:"THE FORBIDDEN FLAME", color:"#FF9A1F", hint:"Two relics enter. One leaves.", rule:"Forges a permanent Mystic Relic (kept across future oaths): +15% double-hit, +15% splash to a 2nd foe, and weakest-foe aim." },
+  { id:"forge", name:"THE FORBIDDEN FLAME", color:"#FF9A1F", hint:"Two relics enter. One leaves.", rule:"Fuses 2 random permanent items you hold into a permanent Mystic Relic (kept across future oaths), inheriting a bonus from each." },
   { id:"clone", name:"THE SHADY COIN", color:"#FF9A1F", hint:"Buy somethin', will ya?", rule:"Every battle, an Evil Twin fights alongside you in the hero list with your rank and permanent gear." },
   { id:"ledger", name:"THE PROPHET'S LEDGER", color:"#FFD700", hint:"Name the hour.", rule:"Before FIGHT!, type !call <1-20> to call the winning round. Exact hit adds to your tally & grants everyone a bonus loot roll." },
   { id:"fuse", name:"THE SLOW FUSE", color:"#FF9A1F", hint:"Patience breaks the mountain.", rule:"Charge 3 rounds (0 own dmg), then detonate for 4× every 4th round (R4, R8, R12; 8× with Hammer!). Bracelet & Wood Sword wait for R4." },
@@ -386,6 +386,35 @@ const MYSTIC_PATHS = [
   { id:"bounty", name:"THE BOUNTY BOARD", color:"#FF5252", hint:"One name. One mark.", rule:"Marks 1 foe WANTED each fight (1.5× own dmg; 1.25× solo). Kill or top-damage it on a win for +50% XP, bonus drop & bounty tally." }
 ];
 const PATH_BY_ID = Object.fromEntries(MYSTIC_PATHS.map(p => [p.id, p]));
+const FORGE_TRAITS = {
+  hammer:       { name: "Hammer",              desc: "+15% double-hit" },
+  fire:         { name: "Fire",                desc: "+15% splash to a 2nd foe" },
+  bow:          { name: "Bow",                 desc: "weakest-foe aim & +1 dmg to guards" },
+  cross:        { name: "Shield",              desc: "+1 safe Shield round" },
+  thunder:      { name: "Thunder",             desc: "+4 AoE shock dmg on ally fall" },
+  reflect:      { name: "Reflect",             desc: "+15% KO reflect chance" },
+  glove:        { name: "Glove",               desc: "+1 permanent dmg" },
+  woodsword:    { name: "Wood Sword",          desc: "+2 Round 1 opening dmg" },
+  whitesword:   { name: "White Sword",         desc: "+1 permanent dmg" },
+  magicalsword: { name: "Magical Sword",       desc: "+1 dmg & +10% splash beam" },
+  mastersword:  { name: "Master Sword",        desc: "+1 dmg (+2 vs bosses)" },
+  trophy:       { name: "Trophy",              desc: "+10% XP forever" },
+  triforce:     { name: "Triforce",            desc: "+15% XP forever" },
+  tri_wisdom:   { name: "Triforce of Wisdom",  desc: "+8% XP forever" },
+  tri_power:    { name: "Triforce of Power",   desc: "+8% XP forever" },
+  tri_courage:  { name: "Triforce of Courage", desc: "+8% XP forever" },
+  magickey:     { name: "Magic Key",           desc: "+25% loot drop odds" },
+  ocarina:      { name: "Ocarina",             desc: "Round 1: every ally hits +1" },
+  life:         { name: "Life",                desc: "-10% enemy KO odds" },
+};
+const FORGE_NAME_TO_KEY = Object.fromEntries(Object.entries(FORGE_TRAITS).map(([k, v]) => [v.name.toLowerCase(), k]));
+const forgedKeysOf = h => {
+  if (!h) return [];
+  const f = h.forged;
+  if (f && Array.isArray(f.keys) && f.keys.length) return f.keys.filter(k => FORGE_TRAITS[k]);
+  if (f && Array.isArray(f.from) && f.from.length) return f.from.map(n => FORGE_TRAITS[n] ? n : FORGE_NAME_TO_KEY[String(n || "").toLowerCase()]).filter(Boolean);
+  return h.mystic === "forge" ? ["hammer", "fire"] : [];
+};
 const DEFAULT_COLORS = ["#FF6B6B", "#40C8FF", "#9ACD32", "#FFD700", "#FF69B4", "#00FF7F", "#FF9A1F", "#B66DFF", "#7CE0D3", "#FF7F50", "#87CEFA", "#F0A3FF"];
 
 let DATA = null, curTab = "heroes", curFilter = "all", curSort = "xp", curSearch = "", curCodex = "items";
@@ -637,8 +666,10 @@ function openHero(key, pushHash = true) {
     tallies.push(`<span class="tally-pill" style="color:var(--orange);border-color:rgba(255,154,31,0.45)">◈ Evil Twin: ${esc(tName)}</span>`);
   }
   if (h.forged || h.mystic === "forge") {
-    const fg = h.forged && Array.isArray(h.forged.from) && h.forged.from.length === 2 ? h.forged.from : ["Hammer", "Fire"];
-    tallies.push(`<span class="tally-pill" style="color:var(--orange)">🔥 Mystic Relic (${esc(fg[0])} + ${esc(fg[1])})</span>`);
+    const fks = forgedKeysOf(h);
+    const fNames = fks.map(k => FORGE_TRAITS[k].name).join(" + ");
+    const fDescs = fks.map(k => FORGE_TRAITS[k].desc).join(" · ");
+    tallies.push(`<span class="tally-pill" style="color:var(--orange);border-color:rgba(255,154,31,0.45)">🔥 Mystic Relic (${esc(fNames)}): ${esc(fDescs)}</span>`);
   }
 
   const heroBattles = (DATA.recentBattles || []).filter(b => Array.isArray(b.heroes) && b.heroes.includes(h.key)).slice(0, 6);
