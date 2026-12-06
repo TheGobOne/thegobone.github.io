@@ -860,27 +860,51 @@ const showToast = msg => {
 };
 
 function renderStats() {
-  const st = DATA.stats || {};
-  const hs = DATA.heroes || [];
-  const totalStars = hs.reduce((a, h) => a + (+h.prestige || 0), 0);
-  const itemsFound = (DATA.seenItems || []).filter(k => ITEM_RARITY[k]).length;
-  const oathsSet = new Set([...(DATA.seenOaths || []), "forge", "minus"]);
-  hs.forEach(h => { if (h.mystic) oathsSet.add(h.mystic); if (h.forged) oathsSet.add("forge"); (h.oaths || []).forEach(o => o && oathsSet.add(o)); });
+  const isArch = curSeason === "beta" && !!BETA_DATA;
+  const src = isArch ? BETA_DATA : DATA;
+  if (!src) return;
+  const st = src.stats || {};
+  const hs = src.heroes || [];
+  const liveHs = (DATA && DATA.heroes) || [];
+  const liveItemsFound = DATA ? (DATA.seenItems || []).filter(k => ITEM_RARITY[k]).length : 0;
+  const oathsSet = new Set([...((DATA && DATA.seenOaths) || []), "forge", "minus"]);
+  liveHs.forEach(h => { if (h.mystic) oathsSet.add(h.mystic); if (h.forged) oathsSet.add("forge"); (h.oaths || []).forEach(o => o && oathsSet.add(o)); });
   const oathsFound = [...oathsSet].filter(id => PATH_BY_ID[id]).length;
-  document.getElementById("updatedTxt").textContent = `Updated ${relTime(DATA.updatedAt)}`;
-  document.getElementById("seasonTxt").textContent = DATA.season ? `Season 1 · Started ${DATA.season}` : "Season 1";
+  if (isArch) {
+    document.getElementById("updatedTxt").textContent = "Frozen archive · Nov 17, 2026";
+    document.getElementById("seasonTxt").textContent = "Beta Season (Oct 29 – Nov 17)";
+  } else {
+    document.getElementById("updatedTxt").textContent = `Updated ${relTime(src.updatedAt)}`;
+    document.getElementById("seasonTxt").textContent = src.season ? `Season 1 · Started ${src.season}` : "Season 1";
+  }
   document.getElementById("cntHeroes").textContent = hs.length;
-  document.getElementById("cntItems").textContent = `${itemsFound}/${Object.keys(ITEM_RARITY).length}`;
-  document.getElementById("cntOaths").textContent = `${oathsFound}/${MYSTIC_PATHS.length}`;
-  document.getElementById("cntBattles").textContent = (DATA.recentBattles || []).length;
+  if (DATA) {
+    document.getElementById("cntItems").textContent = `${liveItemsFound}/${Object.keys(ITEM_RARITY).length}`;
+    document.getElementById("cntOaths").textContent = `${oathsFound}/${MYSTIC_PATHS.length}`;
+    document.getElementById("cntBattles").textContent = (DATA.recentBattles || []).length;
+  }
 
-  const cards = [
-    ["Heroes", hs.length, ""],
-    ["Battles Logged", st.totalBattles || 0, ""],
-    ["Win Rate", st.totalBattles ? `${st.winRate}%` : "—", "green"],
-    ["Oaths Sworn ★", totalStars, "gold"],
-    ["Items Unlocked", `${itemsFound}/${Object.keys(ITEM_RARITY).length}`, ""]
-  ];
+  let cards;
+  if (isArch) {
+    const betaItems = new Set();
+    hs.forEach(h => itemEntries(h, true).forEach(([k]) => betaItems.add(k)));
+    cards = [
+      ["Beta Heroes", hs.length, ""],
+      ["Battles Logged", st.totalBattles || 0, ""],
+      ["Win Rate", st.totalBattles ? `${st.winRate}%` : "—", "green"],
+      ["Oaths Sworn ★", "—", "gold"],
+      ["Unique Items Held", betaItems.size, ""]
+    ];
+  } else {
+    const totalStars = hs.reduce((a, h) => a + (+h.prestige || 0), 0);
+    cards = [
+      ["Heroes", hs.length, ""],
+      ["Battles Logged", st.totalBattles || 0, ""],
+      ["Win Rate", st.totalBattles ? `${st.winRate}%` : "—", "green"],
+      ["Oaths Sworn ★", totalStars, "gold"],
+      ["Items Unlocked", `${liveItemsFound}/${Object.keys(ITEM_RARITY).length}`, ""]
+    ];
+  }
   document.getElementById("statsGrid").innerHTML = cards.map(([k, v, cls]) =>
     `<div class="stat-card"><span class="k">${k}</span><span class="v ${cls}">${v}</span></div>`
   ).join("");
@@ -913,6 +937,7 @@ async function setSeason(season, updateHash = true) {
     const target = curSeason === "beta" ? "#beta" : "";
     if (location.hash.toLowerCase() !== target) history.replaceState(null, "", location.pathname + location.search + target);
   }
+  renderStats();
   renderHeroes();
 }
 
@@ -1823,6 +1848,7 @@ const handleCodexClick = e => {
     curFilter = "all";
     document.querySelectorAll("[data-filter]").forEach(x => x.classList.toggle("active", x.dataset.filter === "all"));
     switchTab("heroes");
+    renderStats();
     renderHeroes();
   }
 };
