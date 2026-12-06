@@ -566,9 +566,12 @@
     <div class="ideas-bar">
       <div>
         <h2>COMMUNITY ITEM IDEAS</h2>
-        <p>Browse viewer item designs, give your favorites a <b>👍</b>, or pitch your own for <b>!battle</b>!</p>
+        <p>Browse viewer item designs, give your favorites a <b>👍</b>, or pitch your own for <b>!battle</b>! <span style="color:var(--dim)">· Auto-updates live</span></p>
       </div>
-      <button type="button" class="btn-primary" id="toggleWorkshopBtn">✦ Design &amp; Submit an Item</button>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <button type="button" class="btn-ghost" id="refreshIdeasBtn" title="Check for new item ideas now">↻ Refresh</button>
+        <button type="button" class="btn-primary" id="toggleWorkshopBtn">✦ Design &amp; Submit an Item</button>
+      </div>
     </div>
 
     <div class="ideas-workshop hidden" id="ideasWorkshop">
@@ -1244,9 +1247,11 @@ function openHero(key, pushHash = true) {
   if (h.mystic === "clone") wireRename("rnTwin", "!twin", "Paste in Twitch chat to rename your Evil Twin");
 }
 
+const TAB_HASH = { heroes: "", items: "#items", oaths: "#oaths", battles: "#battles", changelog: "#changelog", submit: "#ideas" };
 function closeModal() {
   document.getElementById("modalBg").classList.remove("open");
-  if (location.hash.length > 1) history.replaceState(null, "", location.pathname + location.search);
+  const target = TAB_HASH[curTab] || "";
+  if (location.hash !== target) history.replaceState(null, "", location.pathname + location.search + target);
 }
 
 function latestChangelogId() { return CHANGELOG.length ? CHANGELOG[0].id : ""; }
@@ -1527,6 +1532,7 @@ function initSubmitForm() {
     if (saved) document.getElementById("sfCreator").value = saved;
   } catch {}
   document.getElementById("toggleWorkshopBtn").onclick = () => setWorkshopOpen(!workshopOpen);
+  document.getElementById("refreshIdeasBtn").onclick = () => loadIdeas(true);
   document.getElementById("ideasSearchInput").oninput = e => { ideasSearch = e.target.value; renderIdeas(); };
   document.getElementById("ideasSortSel").onchange = e => { ideasSort = e.target.value; renderIdeas(); };
   document.querySelectorAll("[data-idea-rarity]").forEach(b => b.onclick = () => {
@@ -1614,14 +1620,24 @@ function initSubmitForm() {
   renderSubmitPreview();
 }
 
-function switchTab(tab) {
+let ideasPollTimer = null;
+function syncIdeasPolling() {
+  if (ideasPollTimer) { clearInterval(ideasPollTimer); ideasPollTimer = null; }
+  if (curTab === "submit" && IDEAS_API) {
+    ideasPollTimer = setInterval(() => {
+      if (curTab === "submit" && document.visibilityState === "visible" && !ideasLoading && votingIds.size === 0) loadIdeas(false);
+    }, 15000);
+  }
+}
+
+function switchTab(tab, updateHash = true) {
   curTab = tab;
-  const hLow = location.hash.toLowerCase();
-  if ((tab !== "changelog" && hLow === "#changelog")
-    || (tab !== "items" && hLow === "#items")
-    || (tab !== "oaths" && hLow === "#oaths")
-    || (tab !== "submit" && (hLow === "#submit" || hLow === "#ideas"))) {
-    history.replaceState(null, "", location.pathname + location.search);
+  if (updateHash) {
+    const target = TAB_HASH[tab] || "";
+    const cur = location.hash.toLowerCase();
+    if (!(tab === "submit" && (cur === "#submit" || cur === "#ideas")) && cur !== target) {
+      history.replaceState(null, "", location.pathname + location.search + target);
+    }
   }
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   ["heroes", "items", "oaths", "battles", "changelog", "submit"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
@@ -1629,7 +1645,8 @@ function switchTab(tab) {
   if (tab === "oaths") renderOaths();
   if (tab === "battles") renderBattles();
   if (tab === "changelog") { renderChangelog(); markChangelogSeen(); }
-  if (tab === "submit") { initSubmitForm(); if (!ideasLoaded && !ideasLoading) loadIdeas(); else renderIdeas(); }
+  if (tab === "submit") { initSubmitForm(); if (!ideasLoading) loadIdeas(false); else renderIdeas(); }
+  syncIdeasPolling();
 }
 
 function syncFromHash() {
@@ -1637,10 +1654,11 @@ function syncFromHash() {
   if (!m) { document.getElementById("modalBg").classList.remove("open"); return; }
   let k = "";
   try { k = decodeURIComponent(m[1]).toLowerCase(); } catch { return; }
-  if (k === "changelog") { document.getElementById("modalBg").classList.remove("open"); switchTab("changelog"); return; }
-  if (k === "items") { document.getElementById("modalBg").classList.remove("open"); switchTab("items"); return; }
-  if (k === "oaths") { document.getElementById("modalBg").classList.remove("open"); switchTab("oaths"); return; }
-  if (k === "submit" || k === "ideas") { document.getElementById("modalBg").classList.remove("open"); switchTab("submit"); return; }
+  if (k === "changelog") { document.getElementById("modalBg").classList.remove("open"); switchTab("changelog", false); return; }
+  if (k === "items") { document.getElementById("modalBg").classList.remove("open"); switchTab("items", false); return; }
+  if (k === "oaths") { document.getElementById("modalBg").classList.remove("open"); switchTab("oaths", false); return; }
+  if (k === "battles") { document.getElementById("modalBg").classList.remove("open"); switchTab("battles", false); return; }
+  if (k === "submit" || k === "ideas") { document.getElementById("modalBg").classList.remove("open"); switchTab("submit", false); return; }
   if (!DATA) return;
   if ((DATA.heroes || []).some(x => x.key === k)) openHero(k, false);
 }
@@ -1695,6 +1713,9 @@ document.getElementById("modalBg").onclick = e => { if (e.target.id === "modalBg
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 document.getElementById("refreshBtn").onclick = () => { loadData(true); if (IDEAS_API) loadIdeas(curTab === "submit"); };
 window.addEventListener("hashchange", syncFromHash);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && curTab === "submit" && IDEAS_API && !ideasLoading && votingIds.size === 0) loadIdeas(false);
+});
 updateChangelogBadge();
 syncFromHash();
 loadData();
