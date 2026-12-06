@@ -357,6 +357,133 @@
   }
   .toast.show { opacity: 1; }
 
+  /* Submit Item Workshop */
+  .submit-wrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.95fr); gap: 18px; margin-top: 16px; align-items: start; }
+  .submit-card, .submit-side-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px 22px; box-shadow: 0 8px 24px rgba(0,0,0,0.32);
+  }
+  .submit-head { padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .submit-head h2 { margin: 0; font-family: 'VT323', monospace; font-size: 32px; line-height: 1; letter-spacing: 0.04em; color: var(--gold); }
+  .submit-head p { margin: 6px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .f-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .f-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .f-row:last-child { margin-bottom: 0; }
+  .f-label { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .f-label .req { color: var(--gold); margin-left: 3px; }
+  .f-label .cnt { font-size: 11px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .f-input, .f-textarea {
+    width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 9px; padding: 10px 12px; font-family: inherit; font-size: 14px; outline: none;
+    transition: border-color .15s, background .15s;
+  }
+  .f-textarea { min-height: 88px; resize: vertical; line-height: 1.45; }
+  .f-input:focus, .f-textarea:focus { border-color: var(--green); background: var(--surface-3); }
+  .f-input::placeholder, .f-textarea::placeholder { color: var(--dim); }
+  .pick-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .pick-btn {
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all .15s;
+  }
+  .pick-btn:hover { border-color: var(--border-hi); color: var(--text); }
+  .pick-btn.active {
+    color: var(--rc, var(--green)); border-color: var(--rc, var(--green));
+    background: color-mix(in srgb, var(--rc, #60BE20) 16%, transparent);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--rc, #60BE20) 24%, transparent);
+  }
+  .submit-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+  .btn-primary {
+    background: var(--green); color: #061004; border: none; border-radius: 9px;
+    padding: 11px 18px; font-size: 14px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; transition: opacity .15s, transform .1s;
+  }
+  .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .btn-ghost {
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--border-hi);
+    border-radius: 9px; padding: 10px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; transition: all .15s;
+  }
+  .btn-ghost:hover { background: var(--surface-3); color: var(--text); border-color: var(--green); }
+  .submit-status {
+    margin-top: 14px; padding: 12px 14px; border-radius: 9px; font-size: 13px; line-height: 1.45;
+    display: none;
+  }
+  .submit-status.show { display: block; }
+  .submit-status.ok { background: rgba(96,190,32,0.14); border: 1px solid rgba(96,190,32,0.55); color: #C9F5A8; }
+  .submit-status.err { background: rgba(232,48,32,0.14); border: 1px solid rgba(232,48,32,0.55); color: #FFB3AB; }
+  .submit-status.info { background: rgba(255,215,0,0.10); border: 1px solid rgba(255,215,0,0.45); color: #FFE88A; }
+  .submit-side { display: flex; flex-direction: column; gap: 14px; }
+  .side-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); font-weight: 700; margin: 0 0 10px; }
+  .preview-card {
+    background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--cc, var(--green));
+    border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+    box-shadow: 0 0 20px color-mix(in srgb, var(--cc, #60BE20) 14%, transparent);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .preview-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .preview-name { font-family: 'VT323', monospace; font-size: 28px; line-height: 1; letter-spacing: 0.03em; color: var(--cc, var(--text)); word-break: break-word; }
+  .preview-badge { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .preview-tag { display: inline-flex; align-self: flex-start; font-size: 11px; font-weight: 600; color: var(--muted); background: var(--surface-3); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; }
+  .preview-desc { font-size: 13.5px; line-height: 1.5; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+  .preview-notes { font-size: 12px; line-height: 1.45; color: var(--muted); font-style: italic; padding-top: 6px; border-top: 1px dashed var(--border); white-space: pre-wrap; word-break: break-word; }
+  .preview-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); padding-top: 6px; border-top: 1px solid var(--border); }
+  .guide-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+  .guide-list li { display: flex; gap: 8px; align-items: baseline; }
+  .guide-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; margin-top: 4px; }
+  .guide-list b { color: var(--text); }
+
+  /* Community Item Ideas Gallery + Upvoting */
+  .ideas-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px;
+    margin-top: 16px; padding: 16px 20px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .ideas-bar h2 { margin: 0; font-family: 'VT323', monospace; font-size: 32px; line-height: 1; letter-spacing: 0.04em; color: var(--gold); }
+  .ideas-bar p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .ideas-workshop { margin-top: 14px; }
+  .ideas-workshop .submit-wrap { margin-top: 0; }
+  .ideas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; margin-top: 12px; }
+  .idea-card {
+    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--cc, var(--green));
+    border-radius: 11px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+    transition: border-color .15s, transform .12s, background .15s;
+  }
+  .idea-card:hover { background: var(--surface-2); border-color: var(--border-hi); border-left-color: var(--cc, var(--green)); transform: translateY(-1px); }
+  .idea-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .idea-title-wrap { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .idea-name { font-family: 'VT323', monospace; font-size: 27px; line-height: 1; letter-spacing: 0.03em; color: var(--cc, var(--text)); word-break: break-word; }
+  .idea-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .added-pill {
+    font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 2px 7px; border-radius: 999px; background: rgba(255,215,0,0.18);
+    border: 1px solid rgba(255,215,0,0.6); color: var(--gold);
+  }
+  .upvote-btn {
+    flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-width: 54px; padding: 7px 10px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border-hi); color: var(--muted);
+    cursor: pointer; transition: all .15s; font-family: inherit;
+  }
+  .upvote-btn:hover { border-color: var(--green); color: var(--text); background: var(--surface-3); transform: translateY(-1px); }
+  .upvote-btn .th { font-size: 16px; line-height: 1; }
+  .upvote-btn .vc { font-family: 'VT323', monospace; font-size: 22px; line-height: 0.95; font-variant-numeric: tabular-nums; }
+  .upvote-btn.voted {
+    background: rgba(96,190,32,0.18); border-color: var(--green); color: var(--gold);
+    box-shadow: 0 0 14px rgba(96,190,32,0.28);
+  }
+  .upvote-btn:disabled { opacity: 0.6; cursor: wait; }
+  .idea-foot {
+    margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--dim);
+  }
+
+  @media (max-width: 820px) {
+    .submit-wrap { grid-template-columns: 1fr; }
+    .f-grid { grid-template-columns: 1fr; }
+  }
   @media (max-width: 760px) {
     .hero-row { grid-template-columns: 34px 1fr auto; gap: 8px 10px; }
     .h-rank-col { grid-column: 2 / 4; }
@@ -383,9 +510,11 @@
 
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="heroes">Hall of Heroes <span class="cnt" id="cntHeroes">0</span></button>
-    <button class="tab" data-tab="codex">Items &amp; Oaths Codex <span class="cnt" id="cntCodex">0</span></button>
+    <button class="tab" data-tab="items">Items <span class="cnt" id="cntItems">0</span></button>
+    <button class="tab" data-tab="oaths">Mystic Oaths <span class="cnt" id="cntOaths">0</span></button>
     <button class="tab" data-tab="battles">Recent Battles <span class="cnt" id="cntBattles">0</span></button>
     <button class="tab" data-tab="changelog" id="tabBtnChangelog">Changelog <span class="cnt" id="cntChangelog">1</span></button>
+    <button class="tab" data-tab="submit" id="tabBtnSubmit">✦ Item Ideas <span class="cnt" id="cntIdeas">0</span></button>
   </nav>
 
   <!-- TAB 1: HEROES -->
@@ -412,13 +541,14 @@
     <div id="heroList" class="hero-list"></div>
   </section>
 
-  <!-- TAB 2: CODEX -->
-  <section id="tab-codex" class="hidden">
-    <div class="subtabs">
-      <button class="chip active" data-codex="items" id="codexItemsBtn">Items</button>
-      <button class="chip" data-codex="oaths" id="codexOathsBtn">Mystic Oaths</button>
-    </div>
-    <div id="codexContent"></div>
+  <!-- TAB 2: ITEMS -->
+  <section id="tab-items" class="hidden">
+    <div id="itemsContent"></div>
+  </section>
+
+  <!-- TAB 3: MYSTIC OATHS -->
+  <section id="tab-oaths" class="hidden">
+    <div id="oathsContent"></div>
   </section>
 
   <!-- TAB 3: RECENT BATTLES -->
@@ -429,6 +559,115 @@
   <!-- TAB 4: CHANGELOG -->
   <section id="tab-changelog" class="hidden">
     <div id="changelogList" class="cl-list"></div>
+  </section>
+
+  <!-- TAB 5: COMMUNITY ITEM IDEAS & SUBMISSION WORKSHOP -->
+  <section id="tab-submit" class="hidden">
+    <div class="ideas-bar">
+      <div>
+        <h2>COMMUNITY ITEM IDEAS</h2>
+        <p>Browse viewer item designs, give your favorites a <b>👍</b>, or pitch your own for <b>!battle</b>!</p>
+      </div>
+      <button type="button" class="btn-primary" id="toggleWorkshopBtn">✦ Design &amp; Submit an Item</button>
+    </div>
+
+    <div class="ideas-workshop hidden" id="ideasWorkshop">
+      <div class="submit-wrap">
+        <form class="submit-card" id="itemSubmitForm" novalidate>
+          <div class="submit-head">
+            <h2>DESIGN A NEW !BATTLE ITEM</h2>
+            <p>No account needed — your card appears right in the live community gallery below!</p>
+          </div>
+
+        <input type="checkbox" name="botcheck" id="sfBotcheck" style="display:none" tabindex="-1" autocomplete="off">
+
+        <div class="f-grid">
+          <div class="f-row">
+            <label class="f-label" for="sfCreator"><span>Twitch Username<span class="req">*</span></span></label>
+            <input class="f-input" id="sfCreator" name="creator" type="text" maxlength="40" placeholder="e.g. TheGobOne" autocomplete="username" required>
+          </div>
+          <div class="f-row">
+            <label class="f-label" for="sfName"><span>Item Name<span class="req">*</span></span><span class="cnt" id="sfNameCnt">0/36</span></label>
+            <input class="f-input" id="sfName" name="item_name" type="text" maxlength="36" placeholder="e.g. Hookshot, Mirror Shield…" required>
+          </div>
+        </div>
+
+        <div class="f-row">
+          <span class="f-label"><span>Suggested Rarity<span class="req">*</span></span></span>
+          <div class="pick-row" id="sfRarityRow" role="radiogroup" aria-label="Item rarity">
+            <button type="button" class="pick-btn" data-rarity="common" style="--rc:#F2F7EE">Common</button>
+            <button type="button" class="pick-btn active" data-rarity="uncommon" style="--rc:#60BE20">Uncommon</button>
+            <button type="button" class="pick-btn" data-rarity="rare" style="--rc:#40A0FF">Rare</button>
+            <button type="button" class="pick-btn" data-rarity="epic" style="--rc:#FF69B4">Epic</button>
+            <button type="button" class="pick-btn" data-rarity="legendary" style="--rc:#FF9A1F">Legendary</button>
+          </div>
+        </div>
+
+        <div class="f-row">
+          <span class="f-label"><span>Item Type<span class="req">*</span></span></span>
+          <div class="pick-row" id="sfTypeRow" role="radiogroup" aria-label="Item type">
+            <button type="button" class="pick-btn active" data-itype="1-Use Consumable">1-Use Consumable</button>
+            <button type="button" class="pick-btn" data-itype="Permanent Passive">Permanent Passive</button>
+            <button type="button" class="pick-btn" data-itype="Stackable (×1/×2/×3)">Stackable (×1/×2/×3)</button>
+            <button type="button" class="pick-btn" data-itype="Special / Event">Special / Event</button>
+          </div>
+        </div>
+
+        <div class="f-row">
+          <label class="f-label" for="sfEffect"><span>What Does It Do?<span class="req">*</span></span><span class="cnt" id="sfEffectCnt">0/300</span></label>
+          <textarea class="f-textarea" id="sfEffect" name="effect" maxlength="300" placeholder="Be specific with numbers & triggers! e.g. 'R1: pull a random guard in front and deal +6 dmg to it (1 use).'" required></textarea>
+        </div>
+
+        <div class="f-row">
+          <label class="f-label" for="sfNotes"><span>Theme / Inspiration &amp; Balance Notes (optional)</span><span class="cnt" id="sfNotesCnt">0/350</span></label>
+          <textarea class="f-textarea" id="sfNotes" name="notes" maxlength="350" style="min-height:70px" placeholder="Classic NES / Zelda / Dragon Warrior reference, fun synergies with Oaths, why it'd be fun in chat…"></textarea>
+        </div>
+
+        <div class="submit-actions">
+          <button type="submit" class="btn-primary" id="sfSubmitBtn">✦ Submit Item Design</button>
+          <button type="button" class="btn-ghost" id="sfCopyBtn">📋 Copy Formatted Card</button>
+        </div>
+        <div class="submit-status" id="sfStatus" role="status" aria-live="polite"></div>
+      </form>
+
+      <aside class="submit-side">
+        <div class="submit-side-card">
+          <div class="side-kicker">Live Codex Card Preview</div>
+          <div class="preview-card" id="sfPreview"></div>
+        </div>
+        <div class="submit-side-card">
+          <div class="side-kicker">Rarity &amp; Balance Guide</div>
+          <ul class="guide-list">
+            <li><i class="guide-dot" style="background:#F2F7EE"></i><span><b>Common:</b> 1-use consumables (Red Potion, Fairy, Bomb, Link Doll).</span></li>
+            <li><i class="guide-dot" style="background:#60BE20"></i><span><b>Uncommon:</b> Stackable ×1/×2/×3 passives (Shield, Hammer, Fire, Reflect).</span></li>
+            <li><i class="guide-dot" style="background:#40A0FF"></i><span><b>Rare:</b> Strong 1-of passives or big 1-use tools (Trophy, Power Bracelet, Raft).</span></li>
+            <li><i class="guide-dot" style="background:#FF69B4"></i><span><b>Epic:</b> Build-defining 1-of gear (Master Sword, Bow, Magic Key, Flute).</span></li>
+            <li><i class="guide-dot" style="background:#FF9A1F"></i><span><b>Legendary:</b> Ultra-rare party-wide or event items (max 3 holders globally).</span></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <span class="ic">🔍</span>
+        <input id="ideasSearchInput" type="search" placeholder="Search item ideas, effects, or @creators…">
+      </div>
+      <div class="ctrl-right">
+        <button class="chip active" data-idea-rarity="all">All</button>
+        <button class="chip" data-idea-rarity="common">Common</button>
+        <button class="chip" data-idea-rarity="uncommon">Uncommon</button>
+        <button class="chip" data-idea-rarity="rare">Rare</button>
+        <button class="chip" data-idea-rarity="epic">Epic</button>
+        <button class="chip" data-idea-rarity="legendary">Legendary</button>
+        <select class="sort-sel" id="ideasSortSel" aria-label="Sort item ideas">
+          <option value="votes">Sort: Most Upvoted 👍</option>
+          <option value="newest">Sort: Newest First</option>
+        </select>
+      </div>
+    </div>
+    <div id="ideasGrid" class="ideas-grid"></div>
   </section>
 </div>
 
@@ -562,7 +801,7 @@ const CHANGELOG = [
   }
 ];
 
-let DATA = null, curTab = "heroes", curFilter = "all", curSort = "xp", curSearch = "", curCodex = "items";
+let DATA = null, curTab = "heroes", curFilter = "all", curSort = "xp", curSearch = "";
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const rankIdx = xp => Math.max(0, RANKS.filter(r => (+xp || 0) >= r[0]).length - 1);
@@ -606,10 +845,9 @@ function renderStats() {
   document.getElementById("updatedTxt").textContent = `Updated ${relTime(DATA.updatedAt)}`;
   document.getElementById("seasonTxt").textContent = DATA.season ? `Season ${DATA.season}` : "";
   document.getElementById("cntHeroes").textContent = hs.length;
-  document.getElementById("cntCodex").textContent = `${itemsFound + oathsFound}/${Object.keys(ITEM_RARITY).length + MYSTIC_PATHS.length}`;
+  document.getElementById("cntItems").textContent = `${itemsFound}/${Object.keys(ITEM_RARITY).length}`;
+  document.getElementById("cntOaths").textContent = `${oathsFound}/${MYSTIC_PATHS.length}`;
   document.getElementById("cntBattles").textContent = (DATA.recentBattles || []).length;
-  document.getElementById("codexItemsBtn").textContent = `Items (${itemsFound}/${Object.keys(ITEM_RARITY).length})`;
-  document.getElementById("codexOathsBtn").textContent = `Mystic Oaths (${oathsFound}/${MYSTIC_PATHS.length})`;
 
   const cards = [
     ["Heroes", hs.length, ""],
@@ -658,8 +896,10 @@ function renderHeroes() {
   if (!list.length) { el.innerHTML = `<div class="empty">${curSearch.trim() ? `No heroes match "${esc(curSearch.trim())}".` : "No heroes match this filter."}</div>`; return; }
 
   el.innerHTML = list.map((h, i) => {
-    const idx = rankIdx(h.xp), curFloor = RANKS[idx][0], next = RANKS[idx + 1];
-    const pct = next ? Math.min(100, Math.max(0, Math.round(((h.xp - curFloor) / (next[0] - curFloor)) * 100))) : 100;
+    const idx = rankIdx(h.xp), next = RANKS[idx + 1], topXp = RANKS[RANKS.length - 1][0];
+    const pct = Math.min(100, Math.max(0, ((+h.xp || 0) / topXp) * 100));
+    const nextLbl = next ? (h.mystic === "minus" ? `World -${idx + 2}` : next[1]) : "";
+    const barTip = `${(+h.xp || 0).toLocaleString()} / ${topXp.toLocaleString()} XP (${Math.round(pct)}%)${next ? ` · ${(next[0] - (+h.xp || 0)).toLocaleString()} XP to ${nextLbl}` : " · Max Rank"}`;
     const mp = h.mystic && PATH_BY_ID[h.mystic];
     const marks = marksOf(h);
     const sworn = oathsSwornOf(h);
@@ -682,7 +922,7 @@ function renderHeroes() {
             <span>${esc(rankLabel(h))} <span style="color:var(--dim);font-weight:500">(${rankNum(h)}/${maxRank})</span></span>
             <span class="h-xp-txt">${(+h.xp || 0).toLocaleString()} XP</span>
           </div>
-          <div class="xp-bar ${next ? "" : "max"}"><i style="width:${pct}%"></i></div>
+          <div class="xp-bar ${next ? "" : "max"}" title="${esc(barTip)}"><i style="width:${pct.toFixed(1)}%"></i></div>
         </div>
         <div class="h-oath-col">
           ${mp ? `<span class="oath-pill" style="color:${mp.color}">${esc(mp.name.replace(/^THE /, ""))}${tier >= 2 ? `<span class="oath-tier">${romanTier(tier)}</span>` : ""}</span>` : `<span style="font-size:12px;color:var(--dim)">—</span>`}
@@ -697,68 +937,71 @@ function renderHeroes() {
   }).join("");
 }
 
-function renderCodex() {
+function renderItems() {
   if (!DATA) return;
-  const wrap = document.getElementById("codexContent");
+  const wrap = document.getElementById("itemsContent");
   const hs = DATA.heroes || [];
-  if (curCodex === "items") {
-    const seen = new Set(DATA.seenItems || []);
-    hs.forEach(h => itemEntries(h).forEach(([k]) => seen.add(k)));
-    wrap.innerHTML = RARITY_ORDER.map(tier => {
-      const keys = Object.keys(ITEM_RARITY).filter(k => ITEM_RARITY[k] === tier);
-      const foundN = keys.filter(k => seen.has(k)).length;
-      return `
-        <h2 class="section-head" style="color:${RARITY_COLOR[tier]}">${RARITY_NAME[tier].toUpperCase()} <span style="font-size:18px;color:var(--dim)">${foundN}/${keys.length}</span></h2>
-        <div class="codex-grid">
-          ${keys.map(k => {
-            const unlocked = seen.has(k);
-            const holders = hs.filter(h => (h.items && +h.items[k] > 0));
-            if (!unlocked) {
-              return `<div class="c-card locked" style="--cc:${RARITY_COLOR[tier]}">
-                <div class="c-top"><span class="c-name">???</span><span class="c-badge" style="color:${RARITY_COLOR[tier]}">${RARITY_NAME[tier]}</span></div>
-                <div class="c-desc">Undiscovered — win battles in Twitch chat to unlock!</div>
-              </div>`;
-            }
-            return `<div class="c-card" style="--cc:${RARITY_COLOR[tier]}">
-              <div class="c-top"><span class="c-name" style="color:${RARITY_COLOR[tier]}">${esc(ITEM_NAMES[k] || k)}</span><span class="c-badge" style="color:${RARITY_COLOR[tier]}">${RARITY_NAME[tier]}</span></div>
-              <div class="c-desc">${esc(ITEM_INFO[k] || "")}</div>
-              <div class="c-foot">
-                <span>Held by <b>${holders.length}</b> hero${holders.length === 1 ? "" : "es"}</span>
-                ${holders.length ? `<button class="holder-btn" data-find-item="item:${esc(k)}">View holders</button>` : ""}
-              </div>
+  const seen = new Set(DATA.seenItems || []);
+  hs.forEach(h => itemEntries(h).forEach(([k]) => seen.add(k)));
+  wrap.innerHTML = RARITY_ORDER.map(tier => {
+    const keys = Object.keys(ITEM_RARITY).filter(k => ITEM_RARITY[k] === tier);
+    const foundN = keys.filter(k => seen.has(k)).length;
+    return `
+      <h2 class="section-head" style="color:${RARITY_COLOR[tier]}">${RARITY_NAME[tier].toUpperCase()} <span style="font-size:18px;color:var(--dim)">${foundN}/${keys.length}</span></h2>
+      <div class="codex-grid">
+        ${keys.map(k => {
+          const unlocked = seen.has(k);
+          const holders = hs.filter(h => (h.items && +h.items[k] > 0));
+          if (!unlocked) {
+            return `<div class="c-card locked" style="--cc:${RARITY_COLOR[tier]}">
+              <div class="c-top"><span class="c-name">???</span><span class="c-badge" style="color:${RARITY_COLOR[tier]}">${RARITY_NAME[tier]}</span></div>
+              <div class="c-desc">Undiscovered — win battles in Twitch chat to unlock!</div>
             </div>`;
-          }).join("")}
-        </div>`;
-    }).join("");
-  } else {
-    const seen = new Set([...(DATA.seenOaths || []), "forge", "minus"]);
-    hs.forEach(h => { if (h.mystic) seen.add(h.mystic); if (h.forged) seen.add("forge"); (h.oaths || []).forEach(o => seen.add(o)); });
-    wrap.innerHTML = `<div class="codex-grid" style="margin-top:12px">
-      ${MYSTIC_PATHS.map(p => {
-        const unlocked = seen.has(p.id);
-        const holders = hs.filter(h => h.mystic === p.id);
-        if (!unlocked) {
-          return `<div class="c-card locked" style="--cc:${p.color}">
-            <div class="c-top"><span class="c-name" style="color:${p.color}">${esc(p.name)}</span><span class="c-badge">LOCKED</span></div>
-            <div class="c-desc" style="font-style:italic">"${esc(p.hint)}"</div>
-            <div class="c-foot">Swear this oath at The Mystic to reveal its rule.</div>
+          }
+          return `<div class="c-card" style="--cc:${RARITY_COLOR[tier]}">
+            <div class="c-top"><span class="c-name" style="color:${RARITY_COLOR[tier]}">${esc(ITEM_NAMES[k] || k)}</span><span class="c-badge" style="color:${RARITY_COLOR[tier]}">${RARITY_NAME[tier]}</span></div>
+            <div class="c-desc">${esc(ITEM_INFO[k] || "")}</div>
+            <div class="c-foot">
+              <span>Held by <b>${holders.length}</b> hero${holders.length === 1 ? "" : "es"}</span>
+              ${holders.length ? `<button class="holder-btn" data-find-item="item:${esc(k)}">View holders</button>` : ""}
+            </div>
           </div>`;
-        }
-        return `<div class="c-card" style="--cc:${p.color}">
-          <div class="c-top"><span class="c-name" style="color:${p.color}">${esc(p.name)}</span><span class="c-badge" style="color:${p.color}">${holders.length} active</span></div>
-          <div class="c-desc">${esc(p.rule)}</div>
-          <div class="c-extra">
-            <div><b>Tier II (Door !6):</b> ${esc(p.t2)}</div>
-            <div><b>Tier III (Door !6):</b> ${esc(p.t3)}</div>
-            <div><b>${p.id === "forge" ? "Permanent Keepsake" : "Permanent Mark"}:</b> ${esc(p.mark)}</div>
-          </div>
-          <div class="c-foot">
-            ${holders.length ? holders.map(h => `<button class="holder-btn" data-open-hero="${esc(h.key)}" style="color:${esc(heroColor(h))}">${esc(h.name || h.key)}${+h.oathTier >= 2 ? " " + romanTier(+h.oathTier) : ""}</button>`).join("") : `<span>No active holders right now</span>`}
-          </div>
+        }).join("")}
+      </div>`;
+  }).join("");
+}
+
+function renderOaths() {
+  if (!DATA) return;
+  const wrap = document.getElementById("oathsContent");
+  const hs = DATA.heroes || [];
+  const seen = new Set([...(DATA.seenOaths || []), "forge", "minus"]);
+  hs.forEach(h => { if (h.mystic) seen.add(h.mystic); if (h.forged) seen.add("forge"); (h.oaths || []).forEach(o => seen.add(o)); });
+  wrap.innerHTML = `<div class="codex-grid" style="margin-top:16px">
+    ${MYSTIC_PATHS.map(p => {
+      const unlocked = seen.has(p.id);
+      const holders = hs.filter(h => h.mystic === p.id);
+      if (!unlocked) {
+        return `<div class="c-card locked" style="--cc:${p.color}">
+          <div class="c-top"><span class="c-name" style="color:${p.color}">${esc(p.name)}</span><span class="c-badge">LOCKED</span></div>
+          <div class="c-desc" style="font-style:italic">"${esc(p.hint)}"</div>
+          <div class="c-foot">Swear this oath at The Mystic to reveal its rule.</div>
         </div>`;
-      }).join("")}
-    </div>`;
-  }
+      }
+      return `<div class="c-card" style="--cc:${p.color}">
+        <div class="c-top"><span class="c-name" style="color:${p.color}">${esc(p.name)}</span><span class="c-badge" style="color:${p.color}">${holders.length} active</span></div>
+        <div class="c-desc">${esc(p.rule)}</div>
+        <div class="c-extra">
+          <div><b>Tier II (Door !6):</b> ${esc(p.t2)}</div>
+          <div><b>Tier III (Door !6):</b> ${esc(p.t3)}</div>
+          <div><b>${p.id === "forge" ? "Permanent Keepsake" : "Permanent Mark"}:</b> ${esc(p.mark)}</div>
+        </div>
+        <div class="c-foot">
+          ${holders.length ? holders.map(h => `<button class="holder-btn" data-open-hero="${esc(h.key)}" style="color:${esc(heroColor(h))}">${esc(h.name || h.key)}${+h.oathTier >= 2 ? " " + romanTier(+h.oathTier) : ""}</button>`).join("") : `<span>No active holders right now</span>`}
+        </div>
+      </div>`;
+    }).join("")}
+  </div>`;
 }
 
 function renderBattles() {
@@ -806,8 +1049,8 @@ function openHero(key, pushHash = true) {
   const h = (DATA.heroes || []).find(x => x.key === key);
   if (!h) return;
   if (pushHash) history.replaceState(null, "", `#${encodeURIComponent(key)}`);
-  const idx = rankIdx(h.xp), curFloor = RANKS[idx][0], next = RANKS[idx + 1];
-  const pct = next ? Math.min(100, Math.max(0, Math.round(((h.xp - curFloor) / (next[0] - curFloor)) * 100))) : 100;
+  const idx = rankIdx(h.xp), next = RANKS[idx + 1], topXp = RANKS[RANKS.length - 1][0];
+  const pct = Math.min(100, Math.max(0, ((+h.xp || 0) / topXp) * 100));
   const mp = h.mystic && PATH_BY_ID[h.mystic];
   const marks = marksOf(h);
   const sworn = oathsSwornOf(h);
@@ -854,9 +1097,9 @@ function openHero(key, pushHash = true) {
         <span>${esc(rankLabel(h))} <span style="color:var(--dim)">(Rank ${rankNum(h)}/${h.mystic === "minus" ? "-40" : "40"})</span></span>
         <span style="color:var(--gold);font-weight:700">${(+h.xp || 0).toLocaleString()} XP</span>
       </div>
-      <div class="xp-bar ${next ? "" : "max"}" style="height:10px;margin-top:7px"><i style="width:${pct}%"></i></div>
+      <div class="xp-bar ${next ? "" : "max"}" style="height:10px;margin-top:7px"><i style="width:${pct.toFixed(1)}%"></i></div>
       <div style="font-size:12px;color:var(--muted);margin-top:6px">
-        ${next ? `${(next[0] - h.xp).toLocaleString()} XP to <b>${esc(h.mystic === "minus" ? `World -${idx + 2}` : next[1])}</b> (${pct}%)` : `<span style="color:var(--gold)">★ Top Rank Reached! Type <b>!oath</b> in chat to visit The Mystic.</span>`}
+        ${next ? `${Math.round(pct)}% to Max Rank · ${(next[0] - (+h.xp || 0)).toLocaleString()} XP to <b>${esc(h.mystic === "minus" ? `World -${idx + 2}` : next[1])}</b>` : `<span style="color:var(--gold)">★ Top Rank Reached! Type <b>!oath</b> in chat to visit The Mystic.</span>`}
         ${+h.bankedXp > 0 ? `<div style="margin-top:5px;color:var(--legend);font-weight:700">✦ +${(+h.bankedXp).toLocaleString()} overflow XP banked for next Mystic Oath</div>` : ""}
       </div>
     </div>
@@ -1055,14 +1298,338 @@ function renderChangelog() {
   `).join("");
 }
 
+// ---- Community Item Ideas Gallery + Upvoting (Google Apps Script Web App) ----
+const IDEAS_API = "https://script.google.com/macros/s/AKfycbzSktcyw49ampKPVehHJsb4VwWDP437ILqtoNdwHhmab3yI7vZz-C6SZUn6e7zXNvxYrA/exec";   // Deployed Google Apps Script Web App URL
+const SUBMIT_CREATOR_KEY = "tgoSubmitCreator";
+const VOTER_ID_KEY = "tgoVoterId";
+const VOTED_ITEMS_KEY = "tgoVotedItems";
+const SUBMIT_COOLDOWN_MS = 30000;
+let IDEAS = [], ideasLoaded = false, ideasLoading = false;
+let ideasSearch = "", ideasRarity = "all", ideasSort = "votes", workshopOpen = false;
+let sfRarity = "uncommon", sfType = "1-Use Consumable", sfLastSentAt = 0;
+
+function getVoterId() {
+  try {
+    let id = localStorage.getItem(VOTER_ID_KEY);
+    if (!id) {
+      id = "v_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem(VOTER_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return "v_anon_" + Math.random().toString(36).slice(2, 10);
+  }
+}
+function getVotedSet() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(VOTED_ITEMS_KEY) || "[]");
+    return new Set(Array.isArray(raw) ? raw : []);
+  } catch { return new Set(); }
+}
+function saveVotedSet(set) {
+  try { localStorage.setItem(VOTED_ITEMS_KEY, JSON.stringify([...set])); } catch {}
+}
+function setWorkshopOpen(open) {
+  workshopOpen = !!open;
+  const wrap = document.getElementById("ideasWorkshop");
+  const btn = document.getElementById("toggleWorkshopBtn");
+  if (wrap) wrap.classList.toggle("hidden", !workshopOpen);
+  if (btn) btn.textContent = workshopOpen ? "✕ Hide Item Workshop" : "✦ Design & Submit an Item";
+  if (workshopOpen) renderSubmitPreview();
+}
+
+function getSubmitDraft() {
+  return {
+    creator: (document.getElementById("sfCreator").value || "").trim().replace(/^@+/, ""),
+    name: (document.getElementById("sfName").value || "").trim(),
+    rarity: sfRarity,
+    type: sfType,
+    effect: (document.getElementById("sfEffect").value || "").trim(),
+    notes: (document.getElementById("sfNotes").value || "").trim()
+  };
+}
+function formatSubmissionText(d) {
+  const rLabel = RARITY_NAME[d.rarity] || "Uncommon";
+  const lines = [
+    `[ITEM DESIGN] ${d.name || "Untitled Item"} (${rLabel} · ${d.type})`,
+    `By: @${d.creator || "anonymous"}`,
+    `Effect: ${d.effect || "(none)"}`
+  ];
+  if (d.notes) lines.push(`Notes: ${d.notes}`);
+  return lines.join("\n");
+}
+function renderSubmitPreview() {
+  const d = getSubmitDraft();
+  const col = RARITY_COLOR[d.rarity] || "#60BE20";
+  const rLabel = RARITY_NAME[d.rarity] || "Uncommon";
+  const pv = document.getElementById("sfPreview");
+  if (!pv) return;
+  pv.style.setProperty("--cc", col);
+  pv.innerHTML = `
+    <div class="preview-top">
+      <span class="preview-name">${esc(d.name || "Your Item Name")}</span>
+      <span class="preview-badge" style="color:${col}">${esc(rLabel)}</span>
+    </div>
+    <span class="preview-tag">${esc(d.type)}</span>
+    <div class="preview-desc">${d.effect ? esc(d.effect) : `<span style="color:var(--dim)">Describe your item's effect, numbers, and trigger…</span>`}</div>
+    ${d.notes ? `<div class="preview-notes">"${esc(d.notes)}"</div>` : ""}
+    <div class="preview-foot">
+      <span>Designed by <b style="color:var(--text)">@${esc(d.creator || "YourTwitchName")}</b></span>
+      <span>!battle Item Pitch</span>
+    </div>`;
+  document.getElementById("sfNameCnt").textContent = `${(document.getElementById("sfName").value || "").length}/36`;
+  document.getElementById("sfEffectCnt").textContent = `${(document.getElementById("sfEffect").value || "").length}/300`;
+  document.getElementById("sfNotesCnt").textContent = `${(document.getElementById("sfNotes").value || "").length}/350`;
+}
+function setSubmitStatus(kind, msg) {
+  const el = document.getElementById("sfStatus");
+  el.className = `submit-status show ${kind}`;
+  el.textContent = msg;
+}
+function renderIdeas() {
+  const cnt = document.getElementById("cntIdeas");
+  if (cnt) cnt.textContent = String(IDEAS.length);
+  const grid = document.getElementById("ideasGrid");
+  if (!grid) return;
+  if (!IDEAS_API) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">Community Item Gallery is getting wired up! Use the workshop above to preview and copy your item card.</div>`;
+    return;
+  }
+  if (ideasLoading && !ideasLoaded) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">Loading community item ideas…</div>`;
+    return;
+  }
+  const votedSet = getVotedSet();
+  const q = ideasSearch.trim().toLowerCase().replace(/^@+/, "");
+  let list = IDEAS.slice();
+  if (ideasRarity !== "all") list = list.filter(x => x.rarity === ideasRarity);
+  if (q) {
+    list = list.filter(x =>
+      (x.name || "").toLowerCase().includes(q) ||
+      (x.creator || "").toLowerCase().includes(q) ||
+      (x.effect || "").toLowerCase().includes(q) ||
+      (x.notes || "").toLowerCase().includes(q)
+    );
+  }
+  if (ideasSort === "newest") {
+    list.sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0) || (b.votes || 0) - (a.votes || 0));
+  } else {
+    list.sort((a, b) => (b.votes || 0) - (a.votes || 0) || Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+  }
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${IDEAS.length ? "No item ideas match that filter." : "No item ideas yet — click <b>✦ Design &amp; Submit an Item</b> above to be the first!"}</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(it => {
+    const col = RARITY_COLOR[it.rarity] || "#60BE20";
+    const rLabel = RARITY_NAME[it.rarity] || "Uncommon";
+    const voted = votedSet.has(it.id);
+    const ago = relTime(it.createdAt);
+    return `
+      <article class="idea-card" style="--cc:${col}">
+        <div class="idea-top">
+          <div class="idea-title-wrap">
+            <div class="idea-name">${esc(it.name)}</div>
+            <div class="idea-badges">
+              <span class="preview-badge" style="color:${col}">${esc(rLabel)}</span>
+              <span class="preview-tag">${esc(it.type || "1-Use Consumable")}</span>
+              ${it.status === "added" ? `<span class="added-pill">★ Added to Game</span>` : ""}
+            </div>
+          </div>
+          <button type="button" class="upvote-btn${voted ? " voted" : ""}" data-vote-id="${esc(it.id)}" title="${voted ? "Remove thumbs up" : "Give a thumbs up"}">
+            <span class="th">👍</span>
+            <span class="vc">${it.votes || 0}</span>
+          </button>
+        </div>
+        <div class="preview-desc">${esc(it.effect)}</div>
+        ${it.notes ? `<div class="preview-notes">"${esc(it.notes)}"</div>` : ""}
+        <div class="idea-foot">
+          <span>by <b style="color:var(--text)">@${esc(it.creator || "anonymous")}</b></span>
+          <span>${ago ? esc(ago) : ""}</span>
+        </div>
+      </article>`;
+  }).join("");
+}
+async function loadIdeas(notify = false) {
+  if (!IDEAS_API) {
+    if (!workshopOpen) setWorkshopOpen(true);
+    renderIdeas();
+    return;
+  }
+  ideasLoading = true;
+  if (curTab === "submit") renderIdeas();
+  try {
+    const res = await fetch(`${IDEAS_API}${IDEAS_API.includes("?") ? "&" : "?"}t=${Date.now()}`, { cache: "no-store" });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+    IDEAS = Array.isArray(data.items) ? data.items : [];
+    ideasLoaded = true;
+    if (!IDEAS.length && curTab === "submit" && !workshopOpen) setWorkshopOpen(true);
+    if (notify) showToast("Item ideas refreshed!");
+  } catch (err) {
+    if (curTab === "submit" && !ideasLoaded) {
+      const grid = document.getElementById("ideasGrid");
+      if (grid) grid.innerHTML = `<div class="empty" style="grid-column:1/-1">Couldn't load item ideas right now (${esc(err.message)}).</div>`;
+      ideasLoading = false;
+      return;
+    }
+  } finally {
+    ideasLoading = false;
+  }
+  renderIdeas();
+}
+const votingIds = new Set();
+async function toggleIdeaVote(id, btn) {
+  if (!IDEAS_API || votingIds.has(id)) return;
+  const item = IDEAS.find(x => x.id === id);
+  if (!item) return;
+  votingIds.add(id);
+  const votedSet = getVotedSet();
+  const wasVoted = votedSet.has(id);
+  const prevVotes = item.votes || 0;
+  // Optimistic update for instant feedback
+  if (wasVoted) { votedSet.delete(id); item.votes = Math.max(0, prevVotes - 1); }
+  else { votedSet.add(id); item.votes = prevVotes + 1; }
+  saveVotedSet(votedSet);
+  if (btn) btn.disabled = true;
+  renderIdeas();
+  try {
+    const res = await fetch(IDEAS_API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "vote", id, voterId: getVoterId() })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    item.votes = Math.max(0, Number(data.votes) || 0);
+    const freshSet = getVotedSet();
+    if (data.voted) freshSet.add(id); else freshSet.delete(id);
+    saveVotedSet(freshSet);
+    renderIdeas();
+  } catch (err) {
+    // Rollback on failure
+    const rb = getVotedSet();
+    if (wasVoted) rb.add(id); else rb.delete(id);
+    saveVotedSet(rb);
+    item.votes = prevVotes;
+    renderIdeas();
+    showToast("Vote failed — try again!");
+  } finally {
+    votingIds.delete(id);
+  }
+}
+function initSubmitForm() {
+  const form = document.getElementById("itemSubmitForm");
+  if (!form || form.dataset.bound) return;
+  form.dataset.bound = "1";
+  try {
+    const saved = localStorage.getItem(SUBMIT_CREATOR_KEY);
+    if (saved) document.getElementById("sfCreator").value = saved;
+  } catch {}
+  document.getElementById("toggleWorkshopBtn").onclick = () => setWorkshopOpen(!workshopOpen);
+  document.getElementById("ideasSearchInput").oninput = e => { ideasSearch = e.target.value; renderIdeas(); };
+  document.getElementById("ideasSortSel").onchange = e => { ideasSort = e.target.value; renderIdeas(); };
+  document.querySelectorAll("[data-idea-rarity]").forEach(b => b.onclick = () => {
+    ideasRarity = b.dataset.ideaRarity;
+    document.querySelectorAll("[data-idea-rarity]").forEach(x => x.classList.toggle("active", x === b));
+    renderIdeas();
+  });
+  document.getElementById("ideasGrid").onclick = e => {
+    const vb = e.target.closest("[data-vote-id]");
+    if (vb) toggleIdeaVote(vb.dataset.voteId, vb);
+  };
+  ["sfCreator", "sfName", "sfEffect", "sfNotes"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderSubmitPreview);
+  });
+  document.getElementById("sfRarityRow").onclick = e => {
+    const b = e.target.closest("[data-rarity]"); if (!b) return;
+    sfRarity = b.dataset.rarity;
+    document.querySelectorAll("#sfRarityRow .pick-btn").forEach(x => x.classList.toggle("active", x === b));
+    renderSubmitPreview();
+  };
+  document.getElementById("sfTypeRow").onclick = e => {
+    const b = e.target.closest("[data-itype]"); if (!b) return;
+    sfType = b.dataset.itype;
+    document.querySelectorAll("#sfTypeRow .pick-btn").forEach(x => x.classList.toggle("active", x === b));
+    renderSubmitPreview();
+  };
+  document.getElementById("sfCopyBtn").onclick = () => {
+    const d = getSubmitDraft();
+    if (!d.name && !d.effect) return setSubmitStatus("err", "Enter at least an item name or effect to copy.");
+    const txt = formatSubmissionText(d);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast("Item design copied!")).catch(() => setSubmitStatus("info", txt));
+    } else {
+      setSubmitStatus("info", txt);
+    }
+  };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (document.getElementById("sfBotcheck").checked) {
+      setSubmitStatus("ok", "Design received — thank you!");
+      return;
+    }
+    const d = getSubmitDraft();
+    if (!d.creator) { setSubmitStatus("err", "Please enter your Twitch username so we know who to credit!"); document.getElementById("sfCreator").focus(); return; }
+    if (!d.name || d.name.length < 2) { setSubmitStatus("err", "Please give your item a name (at least 2 characters)."); document.getElementById("sfName").focus(); return; }
+    if (!d.effect || d.effect.length < 8) { setSubmitStatus("err", "Please describe what your item does (at least 8 characters)."); document.getElementById("sfEffect").focus(); return; }
+    const waitMs = SUBMIT_COOLDOWN_MS - (Date.now() - sfLastSentAt);
+    if (waitMs > 0) { setSubmitStatus("info", `Easy there, adventurer! Wait ${Math.ceil(waitMs / 1000)}s before sending another design.`); return; }
+    try { localStorage.setItem(SUBMIT_CREATOR_KEY, d.creator); } catch {}
+    if (!IDEAS_API) {
+      setSubmitStatus("info", "The live gallery isn't connected yet — use 'Copy Formatted Card' to save or paste your design!");
+      return;
+    }
+    const btn = document.getElementById("sfSubmitBtn");
+    btn.disabled = true; btn.textContent = "Submitting…";
+    try {
+      const res = await fetch(IDEAS_API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "submit", voterId: getVoterId(), botcheck: false, ...d })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      sfLastSentAt = Date.now();
+      if (data.item) {
+        IDEAS.unshift(data.item);
+        if (data.voted) { const vs = getVotedSet(); vs.add(data.item.id); saveVotedSet(vs); }
+      }
+      document.getElementById("sfName").value = "";
+      document.getElementById("sfEffect").value = "";
+      document.getElementById("sfNotes").value = "";
+      renderSubmitPreview();
+      ideasRarity = "all"; ideasSearch = "";
+      document.getElementById("ideasSearchInput").value = "";
+      document.querySelectorAll("[data-idea-rarity]").forEach(x => x.classList.toggle("active", x.dataset.ideaRarity === "all"));
+      setWorkshopOpen(false);
+      renderIdeas();
+      showToast(`✦ "${d.name}" posted to the gallery!`);
+    } catch (err) {
+      setSubmitStatus("err", `Couldn't submit right now (${err.message}). You can hit "Copy Formatted Card" to save your design!`);
+    } finally {
+      btn.disabled = false; btn.textContent = "✦ Submit Item Design";
+    }
+  };
+  renderSubmitPreview();
+}
+
 function switchTab(tab) {
   curTab = tab;
-  if (tab !== "changelog" && location.hash.toLowerCase() === "#changelog") history.replaceState(null, "", location.pathname + location.search);
+  const hLow = location.hash.toLowerCase();
+  if ((tab !== "changelog" && hLow === "#changelog")
+    || (tab !== "items" && hLow === "#items")
+    || (tab !== "oaths" && hLow === "#oaths")
+    || (tab !== "submit" && (hLow === "#submit" || hLow === "#ideas"))) {
+    history.replaceState(null, "", location.pathname + location.search);
+  }
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  ["heroes", "codex", "battles", "changelog"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
-  if (tab === "codex") renderCodex();
+  ["heroes", "items", "oaths", "battles", "changelog", "submit"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
+  if (tab === "items") renderItems();
+  if (tab === "oaths") renderOaths();
   if (tab === "battles") renderBattles();
   if (tab === "changelog") { renderChangelog(); markChangelogSeen(); }
+  if (tab === "submit") { initSubmitForm(); if (!ideasLoaded && !ideasLoading) loadIdeas(); else renderIdeas(); }
 }
 
 function syncFromHash() {
@@ -1071,6 +1638,9 @@ function syncFromHash() {
   let k = "";
   try { k = decodeURIComponent(m[1]).toLowerCase(); } catch { return; }
   if (k === "changelog") { document.getElementById("modalBg").classList.remove("open"); switchTab("changelog"); return; }
+  if (k === "items") { document.getElementById("modalBg").classList.remove("open"); switchTab("items"); return; }
+  if (k === "oaths") { document.getElementById("modalBg").classList.remove("open"); switchTab("oaths"); return; }
+  if (k === "submit" || k === "ideas") { document.getElementById("modalBg").classList.remove("open"); switchTab("submit"); return; }
   if (!DATA) return;
   if ((DATA.heroes || []).some(x => x.key === k)) openHero(k, false);
 }
@@ -1082,7 +1652,8 @@ async function loadData(notify = false) {
     DATA = await res.json();
     renderStats();
     renderHeroes();
-    if (curTab === "codex") renderCodex();
+    if (curTab === "items") renderItems();
+    if (curTab === "oaths") renderOaths();
     if (curTab === "battles") renderBattles();
     syncFromHash();
     if (notify) showToast("Roster refreshed!");
@@ -1101,16 +1672,11 @@ document.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-filter]").forEach(x => x.classList.toggle("active", x === b));
   renderHeroes();
 });
-document.querySelectorAll("[data-codex]").forEach(b => b.onclick = () => {
-  curCodex = b.dataset.codex;
-  document.querySelectorAll("[data-codex]").forEach(x => x.classList.toggle("active", x === b));
-  renderCodex();
-});
 document.getElementById("heroList").onclick = e => {
   const row = e.target.closest(".hero-row");
   if (row) openHero(row.dataset.key);
 };
-document.getElementById("codexContent").onclick = e => {
+const handleCodexClick = e => {
   const hb = e.target.closest("[data-open-hero]");
   if (hb) return openHero(hb.dataset.openHero);
   const ib = e.target.closest("[data-find-item]");
@@ -1123,13 +1689,16 @@ document.getElementById("codexContent").onclick = e => {
     renderHeroes();
   }
 };
+document.getElementById("itemsContent").onclick = handleCodexClick;
+document.getElementById("oathsContent").onclick = handleCodexClick;
 document.getElementById("modalBg").onclick = e => { if (e.target.id === "modalBg") closeModal(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
-document.getElementById("refreshBtn").onclick = () => loadData(true);
+document.getElementById("refreshBtn").onclick = () => { loadData(true); if (IDEAS_API) loadIdeas(curTab === "submit"); };
 window.addEventListener("hashchange", syncFromHash);
 updateChangelogBadge();
 syncFromHash();
 loadData();
+if (IDEAS_API) loadIdeas();
 </script>
 </body>
 </html>
