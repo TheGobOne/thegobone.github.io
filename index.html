@@ -154,6 +154,15 @@
     background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
     padding: 7px 10px; font-size: 13px; font-weight: 500; outline: none; cursor: pointer;
   }
+  select.season-sel {
+    border-color: rgba(255,215,0,0.45); color: var(--gold); font-weight: 700;
+  }
+  .season-banner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px;
+    margin: 0 0 12px; padding: 12px 16px; border-radius: 10px;
+    background: rgba(255,154,31,0.10); border: 1px solid rgba(255,154,31,0.45); color: #FFD9A0; font-size: 13px;
+  }
+  .season-banner b { color: var(--gold); }
 
   /* Star badge (matches OBS battle.html) */
   .star-badge {
@@ -529,6 +538,10 @@
         <input id="searchInput" type="search" placeholder="Search hero, @twitch, rank, oath, or item…">
       </div>
       <div class="ctrl-right">
+        <select class="sort-sel season-sel" id="seasonSel" aria-label="Select season">
+          <option value="live" selected>Season 1 (Live)</option>
+          <option value="beta">Beta Season (Oct 29 – Nov 17)</option>
+        </select>
         <button class="chip active" data-filter="all">All</button>
         <button class="chip" data-filter="oath">Oath Holders</button>
         <button class="chip" data-filter="top">Dragonlord II</button>
@@ -542,6 +555,7 @@
         </select>
       </div>
     </div>
+    <div id="seasonBanner" class="season-banner hidden"></div>
     <div id="heroList" class="hero-list"></div>
   </section>
 
@@ -691,8 +705,10 @@ const RARITY_ORDER = ["legendary", "epic", "rare", "uncommon", "common"];
 const RARITY_COLOR = { common: "#F2F7EE", uncommon: "#60BE20", rare: "#40A0FF", epic: "#FF69B4", legendary: "#FF9A1F" };
 const RARITY_NAME = { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
 const ITEM_RARITY = {"fairy":"common","pbag":"common","bomb":"common","woodsword":"common","cross":"uncommon","hammer":"uncommon","whitesword":"uncommon","glove":"uncommon","fire":"uncommon","thunder":"uncommon","reflect":"uncommon","magicalsword":"rare","trophy":"rare","raft":"rare","power":"rare","clock":"rare","silverarrow":"rare","tri_wisdom":"rare","tri_power":"rare","tri_courage":"rare","mastersword":"epic","flute":"epic","bow":"epic","magickey":"epic","triforce":"epic","corruptedflute":"legendary","ocarina":"legendary","chest":"legendary"};
-const ITEM_NAMES = {"fairy":"Fairy","doll":"Link Doll","potion":"Red Potion","pbag":"P Bag","bomb":"Bomb","woodsword":"Wood Sword","cross":"Shield","hammer":"Hammer","whitesword":"White Sword","glove":"Glove","fire":"Fire","thunder":"Thunder","reflect":"Reflect","magicalsword":"Magical Sword","trophy":"Trophy","raft":"Raft","power":"Power Bracelet","clock":"Clock","silverarrow":"Silver Arrow","tri_wisdom":"Triforce of Wisdom","tri_power":"Triforce of Power","tri_courage":"Triforce of Courage","mastersword":"Master Sword","flute":"Flute","bow":"Bow","magickey":"Magic Key","triforce":"Triforce","corruptedflute":"Corrupted Flute","ocarina":"Ocarina","chest":"Golden Chest"};
-const ITEM_INFO = {"bow":"Always targets the weakest enemy.","bomb":"R1: 4 dmg to all enemies (1 use).","woodsword":"R1: +1 dmg forever.","whitesword":"+1 dmg forever.","magicalsword":"+1 dmg & 20% splash to a 2nd enemy.","mastersword":"+2 dmg (+4 vs bosses) forever.","fire":"10% / 20% / 30% chance to splash a 2nd enemy (×1/2/3).","thunder":"Once/fight: 3 / 5 / 8 dmg to all enemies on 1st ally KO (×1/2/3).","reflect":"15% / 25% / 35% chance to bounce a KO back for 2× dmg (×1/2/3).","doll":"Revives 1 downed ally mid-fight (1 use).","clock":"Next battle starts in 10 min (used on drop).","hammer":"12.5% / 25% / 50% chance for double dmg (×1/2/3).","cross":"KO-safe in R1 / R1–2 / R1–3 (×1/2/3).","flute":"Next battle: Larry visits and ranks everyone up (1 use).","trophy":"+10% XP forever.","raft":"Next battle is a palace boss (1 use).","power":"R1: +(rank + 10) bonus dmg (1 use).","silverarrow":"3+ non-swarm enemies: insta-kills the weakest guard (1 use).","potion":"Blocks your 1st KO blow (1 use).","pbag":"+50% XP if standing on a win (1 use).","glove":"+1 dmg forever.","tri_wisdom":"+5% XP (3 pieces forge Triforce).","tri_power":"+5% XP (3 pieces forge Triforce).","tri_courage":"+5% XP (3 pieces forge Triforce).","triforce":"+25% XP forever (forged from all 3 pieces).","corruptedflute":"???","ocarina":"While you join, everyone in the party hits +1.","chest":"Next boss win: every hero gets a Rare or better item (1 use).","magickey":"Rolls loot 2× and keeps the rarer item.","fairy":"1 downed hero keeps full XP on a win (1 use)."};
+const RETIRED_RARITY = {"doll":"common","potion":"common","water":"common","candle":"uncommon","life":"rare"};
+const itemRarityOf = k => ITEM_RARITY[k] || RETIRED_RARITY[k] || null;
+const ITEM_NAMES = {"fairy":"Fairy","doll":"Link Doll","potion":"Red Potion","water":"Water of Life","candle":"Candle","life":"Life","pbag":"P Bag","bomb":"Bomb","woodsword":"Wood Sword","cross":"Shield","hammer":"Hammer","whitesword":"White Sword","glove":"Glove","fire":"Fire","thunder":"Thunder","reflect":"Reflect","magicalsword":"Magical Sword","trophy":"Trophy","raft":"Raft","power":"Power Bracelet","clock":"Clock","silverarrow":"Silver Arrow","tri_wisdom":"Triforce of Wisdom","tri_power":"Triforce of Power","tri_courage":"Triforce of Courage","mastersword":"Master Sword","flute":"Flute","bow":"Bow","magickey":"Magic Key","triforce":"Triforce","corruptedflute":"Corrupted Flute","ocarina":"Ocarina","chest":"Golden Chest"};
+const ITEM_INFO = {"bow":"Always targets the weakest enemy.","bomb":"R1: 4 dmg to all enemies (1 use).","woodsword":"R1: +1 dmg forever.","whitesword":"+1 dmg forever.","magicalsword":"+1 dmg & 20% splash to a 2nd enemy.","mastersword":"+2 dmg (+4 vs bosses) forever.","fire":"10% / 20% / 30% chance to splash a 2nd enemy (×1/2/3).","thunder":"Once/fight: 3 / 5 / 8 dmg to all enemies on 1st ally KO (×1/2/3).","reflect":"15% / 25% / 35% chance to bounce a KO back for 2× dmg (×1/2/3).","doll":"Revives 1 downed ally mid-fight (1 use · retired).","water":"Beta Season item (retired before Season 1).","candle":"Beta Season item (retired before Season 1).","life":"Last standing hero revives a downed ally once/fight (retired).","clock":"Next battle starts in 10 min (used on drop).","hammer":"12.5% / 25% / 50% chance for double dmg (×1/2/3).","cross":"KO-safe in R1 / R1–2 / R1–3 (×1/2/3).","flute":"Next battle: Larry visits and ranks everyone up (1 use).","trophy":"+10% XP forever.","raft":"Next battle is a palace boss (1 use).","power":"R1: +(rank + 10) bonus dmg (1 use).","silverarrow":"3+ non-swarm enemies: insta-kills the weakest guard (1 use).","potion":"Blocks your 1st KO blow (1 use · retired).","pbag":"+50% XP if standing on a win (1 use).","glove":"+1 dmg forever.","tri_wisdom":"+5% XP (3 pieces forge Triforce).","tri_power":"+5% XP (3 pieces forge Triforce).","tri_courage":"+5% XP (3 pieces forge Triforce).","triforce":"+25% XP forever (forged from all 3 pieces).","corruptedflute":"???","ocarina":"While you join, everyone in the party hits +1.","chest":"Next boss win: every hero gets a Rare or better item (1 use).","magickey":"Rolls loot 2× and keeps the rarer item.","fairy":"1 downed hero keeps full XP on a win (1 use)."};
 const MYSTIC_PATHS = [
   { id:"minus", name:"THE MINUS DOOR", color:"#B66DFF", hint:"Step past the edge of the map.", rule:"Ranks count down (World -1 to -40). 2× KO chance; all shields & reflect disabled. Die for 2× XP + 10% per fallen hero.", t2:"2.1× base fallen XP (+10%/dead hero).", t3:"2.2× base fallen XP (+10%/dead hero).", mark:"+3% XP when you fall." },
   { id:"scavenger", name:"THE SCAVENGER'S SACK", color:"#60BE20", hint:"Leave the glory. Take the spoils.", rule:"-35% XP. Roll loot twice, +50% Rare/Epic odds, and capped duplicate Common, Uncommon & Rare/Epic drops pass off to teammates.", t2:"XP cut softens to -32%.", t3:"XP cut softens to -30%.", mark:"+2% item drop odds." },
@@ -809,7 +825,8 @@ const CHANGELOG = [
   }
 ];
 
-let DATA = null, curTab = "heroes", curFilter = "all", curSort = "xp", curSearch = "";
+let DATA = null, BETA_DATA = null, curSeason = "live", curTab = "heroes", curFilter = "all", curSort = "xp", curSearch = "";
+const activeSeasonData = () => (curSeason === "beta" && BETA_DATA) ? BETA_DATA : DATA;
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const rankIdx = xp => Math.max(0, RANKS.filter(r => (+xp || 0) >= r[0]).length - 1);
@@ -826,7 +843,7 @@ const starHtml = p => {
   if (!n) return "";
   return `<span class="star-badge${n >= 10 ? " d2" : ""}" title="${n} Mystic Oath${n === 1 ? "" : "s"} sworn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.2 L15.4 7.7 L22.6 8.8 L17.4 13.9 L18.6 21.1 L12 17.7 L5.4 21.1 L6.6 13.9 L1.4 8.8 L8.6 7.7 Z" fill="#FFD700" stroke="#B88000" stroke-width="1.2" stroke-linejoin="round"/></svg><b>${n}</b></span>`;
 };
-const itemEntries = h => Object.entries(h.items || {}).filter(([k, v]) => +v > 0 && ITEM_RARITY[k]);
+const itemEntries = (h, includeRetired = false) => Object.entries(h.items || {}).filter(([k, v]) => +v > 0 && (includeRetired ? !!itemRarityOf(k) : !!ITEM_RARITY[k]));
 const relTime = isoOrMs => {
   const ms = typeof isoOrMs === "number" ? isoOrMs : Date.parse(isoOrMs);
   if (!Number.isFinite(ms)) return "";
@@ -851,7 +868,7 @@ function renderStats() {
   hs.forEach(h => { if (h.mystic) oathsSet.add(h.mystic); if (h.forged) oathsSet.add("forge"); (h.oaths || []).forEach(o => o && oathsSet.add(o)); });
   const oathsFound = [...oathsSet].filter(id => PATH_BY_ID[id]).length;
   document.getElementById("updatedTxt").textContent = `Updated ${relTime(DATA.updatedAt)}`;
-  document.getElementById("seasonTxt").textContent = DATA.season ? `Season ${DATA.season}` : "";
+  document.getElementById("seasonTxt").textContent = DATA.season ? `Season 1 · Started ${DATA.season}` : "Season 1";
   document.getElementById("cntHeroes").textContent = hs.length;
   document.getElementById("cntItems").textContent = `${itemsFound}/${Object.keys(ITEM_RARITY).length}`;
   document.getElementById("cntOaths").textContent = `${oathsFound}/${MYSTIC_PATHS.length}`;
@@ -869,11 +886,50 @@ function renderStats() {
   ).join("");
 }
 
+async function setSeason(season, updateHash = true) {
+  curSeason = season === "beta" ? "beta" : "live";
+  const sel = document.getElementById("seasonSel");
+  if (sel) sel.value = curSeason;
+  if (curSeason === "beta" && !BETA_DATA) {
+    document.getElementById("heroList").innerHTML = `<div class="empty">Loading Beta Season archive…</div>`;
+    try {
+      const res = await fetch(`./beta-season.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      BETA_DATA = await res.json();
+    } catch (e) {
+      curSeason = "live";
+      if (sel) sel.value = "live";
+      showToast(`Couldn't load Beta archive (${e.message})`);
+      renderHeroes();
+      return;
+    }
+  }
+  if (updateHash && curTab === "heroes") {
+    const target = curSeason === "beta" ? "#beta" : "";
+    if (location.hash.toLowerCase() !== target) history.replaceState(null, "", location.pathname + location.search + target);
+  }
+  renderHeroes();
+}
+
 function renderHeroes() {
+  const src = activeSeasonData();
+  const isArch = curSeason === "beta" && !!BETA_DATA;
+  const banner = document.getElementById("seasonBanner");
+  if (banner) {
+    if (isArch) {
+      banner.classList.remove("hidden");
+      banner.innerHTML = `<span><b>★ BETA SEASON ARCHIVE (Oct 29 – Nov 17, 2026)</b> — Frozen final standings from before the Nov 17 reset (${(src.heroes || []).length} heroes).</span><button type="button" class="btn-ghost" id="backToLiveBtn" style="padding:5px 11px;font-size:12px">← Back to Season 1</button>`;
+      document.getElementById("backToLiveBtn").onclick = () => setSeason("live");
+    } else {
+      banner.classList.add("hidden");
+      banner.innerHTML = "";
+    }
+  }
+  if (!src) return;
   const rawQ = curSearch.trim().toLowerCase();
   const itemMatch = /^item:([a-z0-9_]+)$/.exec(rawQ);
   const q = rawQ.replace(/^@+/, "");
-  let list = (DATA.heroes || []).slice();
+  let list = (src.heroes || []).slice();
   if (curFilter === "oath") list = list.filter(h => !!h.mystic);
   else if (curFilter === "top") list = list.filter(h => (+h.xp || 0) >= 10000);
   else if (curFilter === "starred") list = list.filter(h => (+h.prestige || 0) > 0);
@@ -885,7 +941,7 @@ function renderHeroes() {
     list = list.filter(h => {
       const mp = h.mystic && PATH_BY_ID[h.mystic];
       const markNames = marksOf(h).map(id => PATH_BY_ID[id].name.toLowerCase()).join(" ");
-      const itemNames = itemEntries(h).map(([k]) => (ITEM_NAMES[k] || k).toLowerCase()).join(" ");
+      const itemNames = itemEntries(h, isArch).map(([k]) => (ITEM_NAMES[k] || k).toLowerCase()).join(" ");
       return h.key.includes(q) || (h.name || "").toLowerCase().includes(q) || (h.alias || "").toLowerCase().includes(q) || (h.twinName || "").toLowerCase().includes(q)
         || rankLabel(h).toLowerCase().includes(q) || (mp && mp.name.toLowerCase().includes(q)) || markNames.includes(q) || itemNames.includes(q);
     });
@@ -895,7 +951,7 @@ function renderHeroes() {
     xp: (a, b) => (b.xp || 0) - (a.xp || 0) || (b.prestige || 0) - (a.prestige || 0) || (b.battles || 0) - (a.battles || 0),
     prestige: (a, b) => (b.prestige || 0) - (a.prestige || 0) || (b.xp || 0) - (a.xp || 0),
     battles: (a, b) => (b.battles || 0) - (a.battles || 0) || (b.xp || 0) - (a.xp || 0),
-    items: (a, b) => itemEntries(b).reduce((t, [, v]) => t + (+v), 0) - itemEntries(a).reduce((t, [, v]) => t + (+v), 0) || (b.xp || 0) - (a.xp || 0),
+    items: (a, b) => itemEntries(b, isArch).reduce((t, [, v]) => t + (+v), 0) - itemEntries(a, isArch).reduce((t, [, v]) => t + (+v), 0) || (b.xp || 0) - (a.xp || 0),
     name: (a, b) => (a.name || a.key).localeCompare(b.name || b.key)
   }[curSort];
   list.sort(cmp);
@@ -912,9 +968,9 @@ function renderHeroes() {
     const marks = marksOf(h);
     const sworn = oathsSwornOf(h);
     const tier = mp ? Math.min(3, Math.max(1, +h.oathTier || 1)) : 1;
-    const inv = itemEntries(h);
+    const inv = itemEntries(h, isArch);
     const totalGear = inv.reduce((t, [, v]) => t + (+v), 0);
-    const tiers = RARITY_ORDER.filter(r => inv.some(([k]) => ITEM_RARITY[k] === r));
+    const tiers = RARITY_ORDER.filter(r => inv.some(([k]) => itemRarityOf(k) === r));
     const col = heroColor(h);
     const showHandle = h.alias && h.alias.toLowerCase() !== h.key;
     const maxRank = h.mystic === "minus" ? "-40" : "40";
@@ -1053,20 +1109,22 @@ function renderBattles() {
   }).join("");
 }
 
-function openHero(key, pushHash = true) {
-  const h = (DATA.heroes || []).find(x => x.key === key);
+function openHero(key, pushHash = true, forceLive = false) {
+  const isArch = !forceLive && curSeason === "beta" && !!BETA_DATA;
+  const src = isArch ? BETA_DATA : DATA;
+  const h = ((src && src.heroes) || []).find(x => x.key === key);
   if (!h) return;
-  if (pushHash) history.replaceState(null, "", `#${encodeURIComponent(key)}`);
+  if (pushHash && !isArch) history.replaceState(null, "", `#${encodeURIComponent(key)}`);
   const idx = rankIdx(h.xp), next = RANKS[idx + 1], topXp = RANKS[RANKS.length - 1][0];
   const pct = Math.min(100, Math.max(0, ((+h.xp || 0) / topXp) * 100));
   const mp = h.mystic && PATH_BY_ID[h.mystic];
   const marks = marksOf(h);
   const sworn = oathsSwornOf(h);
-  const seenOaths = new Set([...(DATA.seenOaths || []), "forge", "minus"]);
-  (DATA.heroes || []).forEach(x => { if (x.mystic) seenOaths.add(x.mystic); if (x.forged) seenOaths.add("forge"); (x.oaths || []).forEach(o => o && seenOaths.add(o)); });
+  const seenOaths = new Set([...((DATA && DATA.seenOaths) || []), "forge", "minus"]);
+  ((DATA && DATA.heroes) || []).forEach(x => { if (x.mystic) seenOaths.add(x.mystic); if (x.forged) seenOaths.add("forge"); (x.oaths || []).forEach(o => o && seenOaths.add(o)); });
   const tier = mp ? Math.min(3, Math.max(1, +h.oathTier || 1)) : 1;
   const col = heroColor(h);
-  const inv = itemEntries(h).sort((a, b) => RARITY_ORDER.indexOf(ITEM_RARITY[a[0]]) - RARITY_ORDER.indexOf(ITEM_RARITY[b[0]]));
+  const inv = itemEntries(h, isArch).sort((a, b) => RARITY_ORDER.indexOf(itemRarityOf(a[0])) - RARITY_ORDER.indexOf(itemRarityOf(b[0])));
   const passed = h.scavGifted && typeof h.scavGifted === "object" ? Object.entries(h.scavGifted).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]) : [];
   const passedTotal = passed.reduce((a, [, c]) => a + c, 0);
 
@@ -1085,16 +1143,16 @@ function openHero(key, pushHash = true) {
     tallies.push(`<span class="tally-pill" style="color:var(--orange);border-color:rgba(255,154,31,0.45)">🔥 Mystic Relic (${esc(fNames)}): ${esc(fDescs)}</span>`);
   }
 
-  const heroBattles = (DATA.recentBattles || []).filter(b => Array.isArray(b.heroes) && b.heroes.includes(h.key)).slice(0, 6);
+  const heroBattles = ((src && src.recentBattles) || []).filter(b => Array.isArray(b.heroes) && b.heroes.includes(h.key)).slice(0, 6);
 
   document.getElementById("modalBody").innerHTML = `
     <div class="m-head">
       <div>
-        <div class="m-name" style="color:${esc(col)}">${esc(h.name || h.key)}${starHtml(h.prestige)}</div>
-        <div class="m-sub">@${esc(h.key)} · ${h.battles || 0} battle${(h.battles || 0) === 1 ? "" : "s"} played</div>
+        <div class="m-name" style="color:${esc(col)}">${esc(h.name || h.key)}${starHtml(h.prestige)}${isArch ? ` <span class="added-pill" style="vertical-align:middle;margin-left:6px">Beta Archive</span>` : ""}</div>
+        <div class="m-sub">@${esc(h.key)} · ${h.battles || 0} battle${(h.battles || 0) === 1 ? "" : "s"} played${isArch ? " · Beta Season (Oct 29 – Nov 17)" : ""}</div>
       </div>
       <div class="m-actions">
-        <button class="icon-btn" id="copyLinkBtn">🔗 Copy Link</button>
+        ${isArch ? "" : `<button class="icon-btn" id="copyLinkBtn">🔗 Copy Link</button>`}
         <button class="icon-btn" id="closeModalBtn">✕</button>
       </div>
     </div>
@@ -1147,7 +1205,7 @@ function openHero(key, pushHash = true) {
       </div>
     </div>` : ""}
 
-    <div class="m-sec">
+    ${isArch ? "" : `<div class="m-sec">
       <h3>Customize Name${h.mystic === "clone" ? " &amp; Evil Twin" : ""}</h3>
       <div class="rename-box">
         <div class="rename-row">
@@ -1182,17 +1240,17 @@ function openHero(key, pushHash = true) {
           </div>
         </div>` : ""}
       </div>
-    </div>
+    </div>`}
 
     <div class="m-sec">
-      <h3>Inventory (${inv.reduce((t, [, v]) => t + (+v), 0)} Items)</h3>
+      <h3>${isArch ? "Final Beta Inventory" : "Inventory"} (${inv.reduce((t, [, v]) => t + (+v), 0)} Items)</h3>
       ${inv.length ? `<div class="inv-grid">${inv.map(([k, v]) => {
-        const rc = RARITY_COLOR[ITEM_RARITY[k]] || "#F2F7EE";
+        const rc = RARITY_COLOR[itemRarityOf(k)] || "#F2F7EE";
         return `<div class="inv-item" style="--rc:${rc}">
           <div class="in"><span style="color:${rc}">${esc(ITEM_NAMES[k] || k)}</span>${+v > 1 ? `<span style="color:var(--gold)">×${v}</span>` : ""}</div>
           <div class="id">${esc(ITEM_INFO[k] || "")}</div>
         </div>`;
-      }).join("")}</div>` : `<div style="font-size:13px;color:var(--dim)">No items held right now.</div>`}
+      }).join("")}</div>` : `<div style="font-size:13px;color:var(--dim)">No items held${isArch ? " at end of Beta" : " right now"}.</div>`}
     </div>
 
     ${heroBattles.length ? `
@@ -1208,7 +1266,8 @@ function openHero(key, pushHash = true) {
   `;
   document.getElementById("modalBg").classList.add("open");
   document.getElementById("closeModalBtn").onclick = closeModal;
-  document.getElementById("copyLinkBtn").onclick = () => {
+  const copyBtn = document.getElementById("copyLinkBtn");
+  if (copyBtn) copyBtn.onclick = () => {
     const url = `${location.origin}${location.pathname}#${encodeURIComponent(key)}`;
     navigator.clipboard?.writeText(url).then(() => showToast("Hero link copied!")).catch(() => showToast(url));
   };
@@ -1248,14 +1307,16 @@ function openHero(key, pushHash = true) {
       navigator.clipboard?.writeText(full).then(() => showToast(`Copied "${full}" — paste in Twitch chat!`)).catch(() => showToast(full));
     };
   };
-  wireRename("rnHero", "!name", "Paste in Twitch chat to save (10m cooldown)");
-  if (h.mystic === "clone") wireRename("rnTwin", "!twin", "Paste in Twitch chat to rename your Evil Twin");
+  if (!isArch) {
+    wireRename("rnHero", "!name", "Paste in Twitch chat to save (10m cooldown)");
+    if (h.mystic === "clone") wireRename("rnTwin", "!twin", "Paste in Twitch chat to rename your Evil Twin");
+  }
 }
 
 const TAB_HASH = { heroes: "", items: "#items", oaths: "#oaths", battles: "#battles", changelog: "#changelog", submit: "#ideas" };
 function closeModal() {
   document.getElementById("modalBg").classList.remove("open");
-  const target = TAB_HASH[curTab] || "";
+  const target = curTab === "heroes" && curSeason === "beta" ? "#beta" : (TAB_HASH[curTab] || "");
   if (location.hash !== target) history.replaceState(null, "", location.pathname + location.search + target);
 }
 
@@ -1672,7 +1733,7 @@ function syncIdeasPolling() {
 function switchTab(tab, updateHash = true) {
   curTab = tab;
   if (updateHash) {
-    const target = TAB_HASH[tab] || "";
+    const target = tab === "heroes" && curSeason === "beta" ? "#beta" : (TAB_HASH[tab] || "");
     const cur = location.hash.toLowerCase();
     if (!(tab === "submit" && (cur === "#submit" || cur === "#ideas")) && cur !== target) {
       history.replaceState(null, "", location.pathname + location.search + target);
@@ -1693,13 +1754,14 @@ function syncFromHash() {
   if (!m) { document.getElementById("modalBg").classList.remove("open"); return; }
   let k = "";
   try { k = decodeURIComponent(m[1]).toLowerCase(); } catch { return; }
+  if (k === "beta") { document.getElementById("modalBg").classList.remove("open"); switchTab("heroes", false); setSeason("beta", false); return; }
   if (k === "changelog") { document.getElementById("modalBg").classList.remove("open"); switchTab("changelog", false); return; }
   if (k === "items") { document.getElementById("modalBg").classList.remove("open"); switchTab("items", false); return; }
   if (k === "oaths") { document.getElementById("modalBg").classList.remove("open"); switchTab("oaths", false); return; }
   if (k === "battles") { document.getElementById("modalBg").classList.remove("open"); switchTab("battles", false); return; }
   if (k === "submit" || k === "ideas") { document.getElementById("modalBg").classList.remove("open"); switchTab("submit", false); return; }
   if (!DATA) return;
-  if ((DATA.heroes || []).some(x => x.key === k)) openHero(k, false);
+  if ((DATA.heroes || []).some(x => x.key === k)) openHero(k, false, true);
 }
 
 async function loadData(notify = false) {
@@ -1722,6 +1784,7 @@ async function loadData(notify = false) {
 }
 
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+document.getElementById("seasonSel").onchange = e => setSeason(e.target.value);
 document.getElementById("searchInput").oninput = e => { curSearch = e.target.value; renderHeroes(); };
 document.getElementById("sortSel").onchange = e => { curSort = e.target.value; renderHeroes(); };
 document.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => {
@@ -1735,9 +1798,11 @@ document.getElementById("heroList").onclick = e => {
 };
 const handleCodexClick = e => {
   const hb = e.target.closest("[data-open-hero]");
-  if (hb) return openHero(hb.dataset.openHero);
+  if (hb) return openHero(hb.dataset.openHero, true, true);
   const ib = e.target.closest("[data-find-item]");
   if (ib) {
+    curSeason = "live";
+    const sel = document.getElementById("seasonSel"); if (sel) sel.value = "live";
     curSearch = ib.dataset.findItem;
     document.getElementById("searchInput").value = curSearch;
     curFilter = "all";
