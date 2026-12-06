@@ -479,6 +479,10 @@
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
     font-size: 12px; color: var(--dim);
   }
+  .ideas-more {
+    text-align: center; padding: 18px 12px 6px; font-size: 13px; color: var(--dim);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
 
   @media (max-width: 820px) {
     .submit-wrap { grid-template-columns: 1fr; }
@@ -665,12 +669,13 @@
         <button class="chip" data-idea-rarity="epic">Epic</button>
         <button class="chip" data-idea-rarity="legendary">Legendary</button>
         <select class="sort-sel" id="ideasSortSel" aria-label="Sort item ideas">
+          <option value="newest" selected>Sort: Newest First</option>
           <option value="votes">Sort: Most Upvoted 👍</option>
-          <option value="newest">Sort: Newest First</option>
         </select>
       </div>
     </div>
     <div id="ideasGrid" class="ideas-grid"></div>
+    <div id="ideasSentinel" class="ideas-more"></div>
   </section>
 </div>
 
@@ -1309,8 +1314,10 @@ const SUBMIT_CREATOR_KEY = "tgoSubmitCreator";
 const VOTER_ID_KEY = "tgoVoterId";
 const VOTED_ITEMS_KEY = "tgoVotedItems";
 const SUBMIT_COOLDOWN_MS = 30000;
-let IDEAS = [], ideasLoaded = false, ideasLoading = false;
-let ideasSearch = "", ideasRarity = "all", ideasSort = "votes", workshopOpen = false;
+const IDEAS_PAGE_SIZE = 18;
+let IDEAS = [], ideasLoaded = false, ideasLoading = false, lastIdeasSig = "";
+let ideasSearch = "", ideasRarity = "all", ideasSort = "newest", ideasVisible = IDEAS_PAGE_SIZE, workshopOpen = false;
+let ideasObserver = null, ideasTotalFiltered = 0;
 let sfRarity = "uncommon", sfType = "1-Use Consumable", sfLastSentAt = 0;
 
 function getVoterId() {
@@ -1395,13 +1402,16 @@ function renderIdeas() {
   const cnt = document.getElementById("cntIdeas");
   if (cnt) cnt.textContent = String(IDEAS.length);
   const grid = document.getElementById("ideasGrid");
+  const sent = document.getElementById("ideasSentinel");
   if (!grid) return;
   if (!IDEAS_API) {
     grid.innerHTML = `<div class="empty" style="grid-column:1/-1">Community Item Gallery is getting wired up! Use the workshop above to preview and copy your item card.</div>`;
+    if (sent) sent.innerHTML = "";
     return;
   }
   if (ideasLoading && !ideasLoaded) {
     grid.innerHTML = `<div class="empty" style="grid-column:1/-1">Loading community item ideas…</div>`;
+    if (sent) sent.innerHTML = "";
     return;
   }
   const votedSet = getVotedSet();
@@ -1421,11 +1431,14 @@ function renderIdeas() {
   } else {
     list.sort((a, b) => (b.votes || 0) - (a.votes || 0) || Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
   }
+  ideasTotalFiltered = list.length;
   if (!list.length) {
     grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${IDEAS.length ? "No item ideas match that filter." : "No item ideas yet — click <b>✦ Design &amp; Submit an Item</b> above to be the first!"}</div>`;
+    if (sent) sent.innerHTML = "";
     return;
   }
-  grid.innerHTML = list.map(it => {
+  const shown = list.slice(0, ideasVisible);
+  grid.innerHTML = shown.map(it => {
     const col = RARITY_COLOR[it.rarity] || "#60BE20";
     const rLabel = RARITY_NAME[it.rarity] || "Uncommon";
     const voted = votedSet.has(it.id);
@@ -1454,6 +1467,16 @@ function renderIdeas() {
         </div>
       </article>`;
   }).join("");
+  if (sent) {
+    const rem = list.length - shown.length;
+    if (rem > 0) {
+      sent.innerHTML = `<span>Showing ${shown.length} of ${list.length} item ideas</span><button type="button" class="btn-ghost" id="loadMoreIdeasBtn">Load more (${rem} remaining)</button>`;
+      const mb = document.getElementById("loadMoreIdeasBtn");
+      if (mb) mb.onclick = () => { ideasVisible += IDEAS_PAGE_SIZE; renderIdeas(); };
+    } else {
+      sent.innerHTML = `<span>Showing all ${list.length} item idea${list.length === 1 ? "" : "s"}</span>`;
+    }
+  }
 }
 async function loadIdeas(notify = false) {
   if (!IDEAS_API) {
@@ -1462,15 +1485,20 @@ async function loadIdeas(notify = false) {
     return;
   }
   ideasLoading = true;
-  if (curTab === "submit") renderIdeas();
+  if (curTab === "submit" && !ideasLoaded) renderIdeas();
   try {
     const res = await fetch(`${IDEAS_API}${IDEAS_API.includes("?") ? "&" : "?"}t=${Date.now()}`, { cache: "no-store" });
     const data = await res.json();
     if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-    IDEAS = Array.isArray(data.items) ? data.items : [];
+    const nextItems = Array.isArray(data.items) ? data.items : [];
+    const sig = JSON.stringify(nextItems);
+    const changed = !ideasLoaded || sig !== lastIdeasSig;
+    IDEAS = nextItems;
+    lastIdeasSig = sig;
     ideasLoaded = true;
     if (!IDEAS.length && curTab === "submit" && !workshopOpen) setWorkshopOpen(true);
     if (notify) showToast("Item ideas refreshed!");
+    if (!changed) return;
   } catch (err) {
     if (curTab === "submit" && !ideasLoaded) {
       const grid = document.getElementById("ideasGrid");
@@ -1533,13 +1561,24 @@ function initSubmitForm() {
   } catch {}
   document.getElementById("toggleWorkshopBtn").onclick = () => setWorkshopOpen(!workshopOpen);
   document.getElementById("refreshIdeasBtn").onclick = () => loadIdeas(true);
-  document.getElementById("ideasSearchInput").oninput = e => { ideasSearch = e.target.value; renderIdeas(); };
-  document.getElementById("ideasSortSel").onchange = e => { ideasSort = e.target.value; renderIdeas(); };
+  document.getElementById("ideasSearchInput").oninput = e => { ideasSearch = e.target.value; ideasVisible = IDEAS_PAGE_SIZE; renderIdeas(); };
+  document.getElementById("ideasSortSel").onchange = e => { ideasSort = e.target.value; ideasVisible = IDEAS_PAGE_SIZE; renderIdeas(); };
   document.querySelectorAll("[data-idea-rarity]").forEach(b => b.onclick = () => {
     ideasRarity = b.dataset.ideaRarity;
+    ideasVisible = IDEAS_PAGE_SIZE;
     document.querySelectorAll("[data-idea-rarity]").forEach(x => x.classList.toggle("active", x === b));
     renderIdeas();
   });
+  const sentEl = document.getElementById("ideasSentinel");
+  if (sentEl && "IntersectionObserver" in window && !ideasObserver) {
+    ideasObserver = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting) && curTab === "submit" && ideasVisible < ideasTotalFiltered) {
+        ideasVisible += IDEAS_PAGE_SIZE;
+        renderIdeas();
+      }
+    }, { rootMargin: "320px 0px" });
+    ideasObserver.observe(sentEl);
+  }
   document.getElementById("ideasGrid").onclick = e => {
     const vb = e.target.closest("[data-vote-id]");
     if (vb) toggleIdeaVote(vb.dataset.voteId, vb);
