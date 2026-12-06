@@ -710,7 +710,7 @@ const itemRarityOf = k => ITEM_RARITY[k] || RETIRED_RARITY[k] || null;
 const ITEM_NAMES = {"fairy":"Fairy","doll":"Link Doll","potion":"Red Potion","water":"Water of Life","candle":"Candle","life":"Life","pbag":"P Bag","bomb":"Bomb","woodsword":"Wood Sword","cross":"Shield","hammer":"Hammer","whitesword":"White Sword","glove":"Glove","fire":"Fire","thunder":"Thunder","reflect":"Reflect","magicalsword":"Magical Sword","trophy":"Trophy","raft":"Raft","power":"Power Bracelet","clock":"Clock","silverarrow":"Silver Arrow","tri_wisdom":"Triforce of Wisdom","tri_power":"Triforce of Power","tri_courage":"Triforce of Courage","mastersword":"Master Sword","flute":"Flute","bow":"Bow","magickey":"Magic Key","triforce":"Triforce","corruptedflute":"Corrupted Flute","ocarina":"Ocarina","chest":"Golden Chest"};
 const ITEM_INFO = {"bow":"Always targets the weakest enemy.","bomb":"R1: 4 dmg to all enemies (1 use).","woodsword":"R1: +1 dmg forever.","whitesword":"+1 dmg forever.","magicalsword":"+1 dmg & 20% splash to a 2nd enemy.","mastersword":"+2 dmg (+4 vs bosses) forever.","fire":"10% / 20% / 30% chance to splash a 2nd enemy (×1/2/3).","thunder":"Once/fight: 3 / 5 / 8 dmg to all enemies on 1st ally KO (×1/2/3).","reflect":"15% / 25% / 35% chance to bounce a KO back for 2× dmg (×1/2/3).","doll":"Revives 1 downed ally mid-fight (1 use · retired).","water":"Beta Season item (retired before Season 1).","candle":"Beta Season item (retired before Season 1).","life":"Last standing hero revives a downed ally once/fight (retired).","clock":"Next battle starts in 10 min (used on drop).","hammer":"12.5% / 25% / 50% chance for double dmg (×1/2/3).","cross":"KO-safe in R1 / R1–2 / R1–3 (×1/2/3).","flute":"Next battle: Larry visits and ranks everyone up (1 use).","trophy":"+10% XP forever.","raft":"Next battle is a palace boss (1 use).","power":"R1: +(rank + 10) bonus dmg (1 use).","silverarrow":"3+ non-swarm enemies: insta-kills the weakest guard (1 use).","potion":"Blocks your 1st KO blow (1 use · retired).","pbag":"+50% XP if standing on a win (1 use).","glove":"+1 dmg forever.","tri_wisdom":"+5% XP (3 pieces forge Triforce).","tri_power":"+5% XP (3 pieces forge Triforce).","tri_courage":"+5% XP (3 pieces forge Triforce).","triforce":"+25% XP forever (forged from all 3 pieces).","corruptedflute":"???","ocarina":"While you join, everyone in the party hits +1.","chest":"Next boss win: every hero gets a Rare or better item (1 use).","magickey":"Rolls loot 2× and keeps the rarer item.","fairy":"1 downed hero keeps full XP on a win (1 use)."};
 const MYSTIC_PATHS = [
-  { id:"minus", name:"THE MINUS DOOR", color:"#B66DFF", hint:"Step past the edge of the map.", rule:"Ranks count down (World -1 to -40). 2× KO chance; all shields & reflect disabled. Die for 2× XP + 10% per fallen hero.", t2:"2.1× base fallen XP (+10%/dead hero).", t3:"2.2× base fallen XP (+10%/dead hero).", mark:"+3% XP when you fall." },
+  { id:"minus", name:"THE MINUS DOOR", color:"#B66DFF", hint:"Step past the edge of the map.", rule:"Ranks count down (World -1 to -40). 2× KO chance; all shields, reflect & saves disabled. Die for 2× XP + 10% per fallen hero.", t2:"2.1× base fallen XP (+10%/dead hero).", t3:"2.2× base fallen XP (+10%/dead hero).", mark:"+3% XP when you fall." },
   { id:"scavenger", name:"THE SCAVENGER'S SACK", color:"#60BE20", hint:"Leave the glory. Take the spoils.", rule:"-35% XP. Roll loot twice, +50% Rare/Epic odds, and capped duplicate Common, Uncommon & Rare/Epic drops pass off to teammates.", t2:"XP cut softens to -32%.", t3:"XP cut softens to -30%.", mark:"+2% item drop odds." },
   { id:"grave", name:"THE GRAVE PACT", color:"#7CE0D3", hint:"Only the fallen truly strike.", rule:"Downed after Round 1, then haunt a random enemy each round & cut enemy KO odds against living allies by 15%. Full XP on wins.", t2:"+15% Lich haunt damage.", t3:"+25% Lich haunt damage.", mark:"Once/fight: 2 haunt dmg on the round you fall." },
   { id:"coats", name:"THE THREE COATS", color:"#60BE20", hint:"Small alone. Annoying together.", rule:"Split each attack into 3 mini-hits; takes 2 KOs to down you (Shield disabled).", t2:"50% chance Shield blocks Round 1 KOs.", t3:"Shield always blocks Round 1 KOs.", mark:"10% chance to survive your 1st KO each fight (off under Grave Pact or Minus Door)." },
@@ -886,17 +886,22 @@ function renderStats() {
   ).join("");
 }
 
+let betaPromise = null;
 async function setSeason(season, updateHash = true) {
   curSeason = season === "beta" ? "beta" : "live";
   const sel = document.getElementById("seasonSel");
   if (sel) sel.value = curSeason;
+  if (curSeason === "beta" && curFilter !== "all") {
+    curFilter = "all";
+    document.querySelectorAll("[data-filter]").forEach(x => x.classList.toggle("active", x.dataset.filter === "all"));
+  }
   if (curSeason === "beta" && !BETA_DATA) {
     document.getElementById("heroList").innerHTML = `<div class="empty">Loading Beta Season archive…</div>`;
     try {
-      const res = await fetch(`./beta-season.json?t=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      BETA_DATA = await res.json();
+      if (!betaPromise) betaPromise = fetch(`./beta-season.json?t=${Date.now()}`, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+      BETA_DATA = await betaPromise;
     } catch (e) {
+      betaPromise = null;
       curSeason = "live";
       if (sel) sel.value = "live";
       showToast(`Couldn't load Beta archive (${e.message})`);
@@ -1201,7 +1206,7 @@ function openHero(key, pushHash = true, forceLive = false) {
     <div class="m-sec">
       <h3>Scavenger Pass-Offs (${passedTotal} Gifted to Teammates)</h3>
       <div class="tallies">
-        ${passed.map(([k, c]) => `<span class="tally-pill" style="color:${RARITY_COLOR[ITEM_RARITY[k]] || "#60BE20"};border-color:${(RARITY_COLOR[ITEM_RARITY[k]] || "#60BE20")}55">◆ ${esc(ITEM_NAMES[k] || k)}${c > 1 ? ` ×${c}` : ""}</span>`).join("")}
+        ${passed.map(([k, c]) => `<span class="tally-pill" style="color:${RARITY_COLOR[itemRarityOf(k)] || "#60BE20"};border-color:${(RARITY_COLOR[itemRarityOf(k)] || "#60BE20")}55">◆ ${esc(ITEM_NAMES[k] || k)}${c > 1 ? ` ×${c}` : ""}</span>`).join("")}
       </div>
     </div>` : ""}
 
@@ -1554,12 +1559,12 @@ async function loadIdeas(notify = false) {
     const nextItems = Array.isArray(data.items) ? data.items : [];
     const sig = JSON.stringify(nextItems);
     const changed = !ideasLoaded || sig !== lastIdeasSig;
+    if (notify) showToast("Item ideas refreshed!");
+    if (!changed) return;
     IDEAS = nextItems;
     lastIdeasSig = sig;
     ideasLoaded = true;
     if (!IDEAS.length && curTab === "submit" && !workshopOpen) setWorkshopOpen(true);
-    if (notify) showToast("Item ideas refreshed!");
-    if (!changed) return;
   } catch (err) {
     if (curTab === "submit" && !ideasLoaded) {
       const grid = document.getElementById("ideasGrid");
@@ -1699,6 +1704,7 @@ function initSubmitForm() {
       sfLastSentAt = Date.now();
       if (data.item) {
         IDEAS.unshift(data.item);
+        lastIdeasSig = JSON.stringify(IDEAS);
         if (data.voted) { const vs = getVotedSet(); vs.add(data.item.id); saveVotedSet(vs); }
       }
       document.getElementById("sfName").value = "";
@@ -1749,12 +1755,21 @@ function switchTab(tab, updateHash = true) {
   syncIdeasPolling();
 }
 
-function syncFromHash() {
+function syncFromHash(fromLoad = false) {
   const m = /^#(?:hero=)?(.+)$/.exec(location.hash);
-  if (!m) { document.getElementById("modalBg").classList.remove("open"); return; }
+  if (!m) {
+    document.getElementById("modalBg").classList.remove("open");
+    if (curSeason === "beta") setSeason("live", false);
+    return;
+  }
   let k = "";
   try { k = decodeURIComponent(m[1]).toLowerCase(); } catch { return; }
-  if (k === "beta") { document.getElementById("modalBg").classList.remove("open"); switchTab("heroes", false); setSeason("beta", false); return; }
+  if (k === "beta") {
+    if (fromLoad !== true) document.getElementById("modalBg").classList.remove("open");
+    if (curTab !== "heroes") switchTab("heroes", false);
+    if (curSeason !== "beta" || !BETA_DATA) setSeason("beta", false);
+    return;
+  }
   if (k === "changelog") { document.getElementById("modalBg").classList.remove("open"); switchTab("changelog", false); return; }
   if (k === "items") { document.getElementById("modalBg").classList.remove("open"); switchTab("items", false); return; }
   if (k === "oaths") { document.getElementById("modalBg").classList.remove("open"); switchTab("oaths", false); return; }
@@ -1770,11 +1785,11 @@ async function loadData(notify = false) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     DATA = await res.json();
     renderStats();
-    renderHeroes();
+    if (!(curSeason === "beta" && !BETA_DATA)) renderHeroes();
     if (curTab === "items") renderItems();
     if (curTab === "oaths") renderOaths();
     if (curTab === "battles") renderBattles();
-    syncFromHash();
+    syncFromHash(true);
     if (notify) showToast("Roster refreshed!");
   } catch (e) {
     if (DATA) { showToast("Refresh failed — keeping current data"); return; }
