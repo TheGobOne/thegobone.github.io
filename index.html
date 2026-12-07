@@ -553,7 +553,7 @@
     <button class="tab" data-tab="items">Items <span class="cnt" id="cntItems">0</span></button>
     <button class="tab" data-tab="oaths">Mystic Oaths <span class="cnt" id="cntOaths">0</span></button>
     <button class="tab" data-tab="battles">Recent Battles <span class="cnt" id="cntBattles">0</span></button>
-    <button class="tab" data-tab="changelog" id="tabBtnChangelog">Changelog <span class="cnt" id="cntChangelog">1</span></button>
+    <button class="tab" data-tab="changelog" id="tabBtnChangelog">Changelog <span class="cnt" id="cntChangelog">2</span></button>
     <button class="tab" data-tab="submit" id="tabBtnSubmit">✦ Item Ideas <span class="cnt" id="cntIdeas">0</span></button>
   </nav>
   </div>
@@ -807,9 +807,44 @@ const DEFAULT_COLORS = ["#FF6B6B", "#40C8FF", "#9ACD32", "#FFD700", "#FF69B4", "
 const CHANGELOG_KEY = "tgoChangelogSeen";
 const CHANGELOG = [
   {
+    id: "2026-12-06",
+    date: "Dec 6, 2026",
+    tag: "Latest",
+    sections: [
+      {
+        title: "Items",
+        items: [
+          "<b>New Commons:</b> <b>Key</b> (double loot roll once), <b>Blue Candle</b> (R1 burn: 2 dmg for 3 rounds), <b>Green Rupee</b> (buys back 1 XP when you fall in a win), <b>Stopwatch</b> (next battle 1–2 min sooner), and <b>Shuriken</b> (R1 +4 dmg).",
+          "<b>New Uncommons:</b> <b>Poison</b> (1 dmg/round to every foe for Rounds 1–4) and <b>Blue Rupee</b> (buys back 5 XP).",
+          "<b>New Rares:</b> <b>Red Rupee</b> (buys back 20 XP), <b>Wallet</b> (hold up to 3 of each Rupee), <b>Red Candle</b> (permanent R1 burn on one foe), and <b>Blue Ring</b> (−5% knockouts forever).",
+          "<b>New Epics &amp; Legendary:</b> <b>Fire Rod</b> (permanent R1 burn on every foe for 4 rounds), <b>Red Ring</b> (−10% knockouts forever; replaces Blue Ring), <b>Super Clock</b> (opens the next battle's join window right away), and <b>Pegasus Shoes</b> (Legendary — next battle starts 2 min sooner while you join).",
+          "<b>Retired &amp; Equalized Pool:</b> <b>Fairy</b>, <b>P Bag</b>, <b>Link Doll</b>, and <b>Red Potion</b> no longer drop (existing Fairy and P Bag copies were swapped to new commons). All 9 uncommons now share equal odds, rings follow the same upgrade ladder as swords, and the 3-win safety net skips capped items and lower swords."
+        ]
+      },
+      {
+        title: "Mystic Oaths & Balance",
+        items: [
+          "<b>Oath Tier II &amp; III Rework:</b> Deepening an oath at The Mystic now unlocks distinct rule upgrades instead of small percentage bumps across 11 oaths (check the <b>Mystic Oaths</b> tab for every tier).",
+          "<b>The Shadow's Blade:</b> Tier I pauses 1 round after jumping to a new bearer; Tier II makes jumps instant; Tier III adds 2 solo grace rounds when no bearer is left.",
+          "<b>The Shady Coin:</b> Evil Twin now deals <b>50%</b> damage while keeping permanent gear procs and Tier II/III dodge.",
+          "<b>The High Roller:</b> Busting a <code>!bet</code> now floors at <b>1 rank below your current rank</b>.",
+          "<b>Battle Pacing:</b> Natural Palace Boss rate raised to <b>25%</b>, enemies enrage starting on <b>Round 8</b>, and fallen heroes earn <b>25%</b> of enemy XP (with Rupees able to buy back lost XP on a win).",
+          "<b>Locked <code>!oath</code> Doors:</b> If The Mystic's timer expires, your 5 dealt doors stay saved per hero for next time."
+        ]
+      },
+      {
+        title: "Overlay, UI & Site",
+        items: [
+          "<b>Battle Screen:</b> Hero grid keeps stable join order (only downed heroes move down, shown at 60% brightness with a skull icon), fits up to 36 heroes cleanly, shows ranks in grey brackets during join, and lists commons before uncommons on <code>ITEMS FOUND</code>.",
+          "<b>Mystic Ceremony:</b> Gold countdown digits (pulsing white in the last 5s), taller vote bars, and numbered door badges (<code>1</code>–<code>6</code>).",
+          "<b>Hall of Heroes &amp; Community Ideas:</b> Top Heroes now sort by <b>Prestige ★</b> first then XP; added mobile layout polish, readable name halos, all new items to the Codex, and an <b>ADDED</b> stamp (with voting locked) on shipped viewer item ideas."
+        ]
+      }
+    ]
+  },
+  {
     id: "2026-12-05",
     date: "Dec 5, 2026",
-    tag: "Latest",
     sections: [
       {
         title: "Items",
