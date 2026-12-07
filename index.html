@@ -489,6 +489,15 @@
     box-shadow: 0 0 14px rgba(96,190,32,0.28);
   }
   .upvote-btn:disabled { opacity: 0.6; cursor: wait; }
+  .idea-card.is-added { position: relative; overflow: hidden; }
+  .added-stamp {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg);
+    padding: 2px 22px; border: 5px solid rgba(255,215,0,0.85); border-radius: 10px; color: rgba(255,215,0,0.85);
+    font-family: 'VT323', monospace; font-size: clamp(56px, 9vw, 92px); line-height: 1; letter-spacing: 0.12em;
+    background: rgba(0,0,0,0.28); text-shadow: 0 0 12px rgba(255,215,0,0.35); box-shadow: 0 0 18px rgba(255,215,0,0.25);
+    pointer-events: none; user-select: none; z-index: 2;
+  }
+  .upvote-btn[title="Already added to the game"] { cursor: not-allowed; transform: none; border-color: var(--border-hi); color: var(--muted); }
   .idea-foot {
     margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border);
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -1568,7 +1577,7 @@ function renderIdeas() {
     const voted = votedSet.has(it.id);
     const ago = relTime(it.createdAt);
     return `
-      <article class="idea-card" style="--cc:${col}">
+      <article class="idea-card${it.status === "added" ? " is-added" : ""}" style="--cc:${col}">${it.status === "added" ? `<div class="added-stamp" aria-label="Added to game">ADDED</div>` : ""}
         <div class="idea-top">
           <div class="idea-title-wrap">
             <div class="idea-name">${esc(it.name)}</div>
@@ -1578,7 +1587,7 @@ function renderIdeas() {
               ${it.status === "added" ? `<span class="added-pill">★ Added to Game</span>` : ""}
             </div>
           </div>
-          <button type="button" class="upvote-btn${voted ? " voted" : ""}" data-vote-id="${esc(it.id)}" title="${voted ? "Remove thumbs up" : "Give a thumbs up"}">
+          <button type="button" class="upvote-btn${voted ? " voted" : ""}" data-vote-id="${esc(it.id)}"${it.status === "added" ? ' disabled title="Already added to the game"' : ` title="${voted ? "Remove thumbs up" : "Give a thumbs up"}"`}>
             <span class="th">👍</span>
             <span class="vc">${it.votes || 0}</span>
           </button>
@@ -1640,6 +1649,7 @@ async function toggleIdeaVote(id, btn) {
   if (!IDEAS_API || votingIds.has(id)) return;
   const item = IDEAS.find(x => x.id === id);
   if (!item) return;
+  if (item.status === "added") return;
   votingIds.add(id);
   const votedSet = getVotedSet();
   const wasVoted = votedSet.has(id);
