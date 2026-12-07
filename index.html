@@ -1190,6 +1190,24 @@ function renderBattles() {
       const col = RARITY_COLOR[ITEM_RARITY[r.k]] || "#FF69B4";
       notes.push(`<span class="b-chip" style="border-color:${col}66;color:${col}">◆ ${esc(nameOf(r.h))}: ${esc(ITEM_NAMES[r.k] || r.k)}</span>`);
     });
+    if (b.gauntlet) {
+      const tot = b.wavesTotal || 5, clr = b.wavesCleared || 0;
+      const resCls = clr >= tot ? "win" : clr > 0 ? "flute" : "wipe";
+      const resTxt = clr >= tot ? `CLEARED ${clr}/${tot}` : clr > 0 ? `${clr}/${tot} WAVES` : "WIPED";
+      const stoppedNote = clr < tot && b.lastFoe ? ` · Stopped by ${esc(b.lastFoe)} (W${b.lastWave || clr + 1})` : "";
+      const tokNote = b.gauntletBy ? ` · ${esc(nameOf(b.gauntletBy))}'s Token` : "";
+      return `<div class="b-card">
+        <div class="b-top">
+          <div class="b-left">
+            <span class="b-res ${resCls}">${resTxt}</span>
+            <span class="b-foe" style="color:var(--pink)">✦ The Gauntlet</span>
+            <span class="b-tags">${b.rounds} rounds · ${b.party} heroes${b.drops ? ` · ${b.drops} drop${b.drops === 1 ? "" : "s"}` : ""}${stoppedNote}${tokNote}</span>
+          </div>
+          <span class="b-time">${relTime(b.t)}</span>
+        </div>
+        ${notes.length ? `<div class="b-notes">${notes.join("")}</div>` : ""}
+      </div>`;
+    }
     return `<div class="b-card">
       <div class="b-top">
         <div class="b-left">
