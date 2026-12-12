@@ -223,8 +223,10 @@
     filter: drop-shadow(0 0 3px currentColor);
   }
   .oath-star svg { width: 100%; height: 100%; display: block; }
+  .oath-star.t2 { filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 2px rgba(255,215,0,0.65)); }
+  .oath-star.t3 { filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 4px rgba(255,215,0,0.9)); }
   .oath-star.dim { opacity: 0.22; filter: none; }
-  .oath-star.lg { width: 18px; height: 18px; }
+  .oath-star.lg { width: 20px; height: 20px; }
   .star-tray {
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
     padding: 10px 12px; border-radius: var(--radius); background: var(--surface-2);
@@ -236,6 +238,8 @@
   }
   .c-extra b { color: var(--muted); font-weight: 700; }
   .oath-t2 { font-size: 12.5px; color: var(--gold); margin-top: 7px; font-weight: 600; line-height: 1.35; }
+  .oath-mark-next { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.35; }
+  .oath-mark-next b { color: var(--text); }
   .mark-pill.muted { opacity: 0.55; border-style: dashed; }
   .h-meta { text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .h-meta b { color: var(--text); font-weight: 700; }
@@ -738,24 +742,39 @@ const itemRarityOf = k => ITEM_RARITY[k] || RETIRED_RARITY[k] || null;
 const ITEM_NAMES = {"fairy":"Fairy","doll":"Link Doll","potion":"Red Potion","water":"Water of Life","candle":"Candle","life":"Life","pbag":"P Bag","bomb":"Bomb","woodsword":"Wood Sword","cross":"Shield","hammer":"Hammer","whitesword":"White Sword","glove":"Glove","fire":"Fire","thunder":"Thunder","reflect":"Reflect","magicalsword":"Magical Sword","trophy":"Trophy","raft":"Raft","power":"Power Bracelet","clock":"Clock","silverarrow":"Silver Arrow","tri_wisdom":"Triforce of Wisdom","tri_power":"Triforce of Power","tri_courage":"Triforce of Courage","mastersword":"Master Sword","flute":"Flute","bow":"Bow","magickey":"Magic Key","triforce":"Triforce","corruptedflute":"Corrupted Flute","ocarina":"Ocarina","chest":"Golden Chest","key":"Key","bluecandle":"Blue Candle","rupees":"Green Rupee","stopwatch":"Stopwatch","shuriken":"Shuriken","poison":"Poison","bluerupee":"Blue Rupee","redrupee":"Red Rupee","wallet":"Wallet","redcandle":"Red Candle","bluering":"Blue Ring","gauntlet":"Gauntlet Token","firerod":"Fire Rod","redring":"Red Ring","pegasus":"Pegasus Shoes"};
 const ITEM_INFO = {"bow":"Always targets the weakest enemy.","bomb":"R1: 4 dmg to all enemies (1 use).","woodsword":"R1: +1 dmg forever.","whitesword":"+1 dmg forever.","magicalsword":"+1 dmg & 20% splash to a 2nd enemy.","mastersword":"+2 dmg (+4 vs bosses) forever.","fire":"10% / 20% / 30% chance to splash a 2nd enemy (×1/2/3).","thunder":"Once/fight: 3 / 5 / 8 dmg to all enemies on 1st ally KO (×1/2/3).","reflect":"15% / 25% / 35% chance to bounce a KO back for 2× dmg (×1/2/3).","doll":"Revives 1 downed ally mid-fight (1 use · retired).","water":"Beta Season item (retired before Season 1).","candle":"Beta Season item (retired before Season 1).","life":"Last standing hero revives a downed ally once/fight (retired).","clock":"Next battle starts in 10 min (used on drop).","hammer":"12.5% / 25% / 50% chance for double dmg (×1/2/3).","cross":"Blocks KOs: R1 100%, R2 75%, R3 50% (×1/2/3).","flute":"Next battle: Larry visits and ranks everyone up (1 use).","trophy":"+10% XP forever.","raft":"Next battle is a palace boss (1 use).","power":"R1: +(rank + 10) bonus dmg (1 use).","silverarrow":"3+ non-swarm enemies: insta-kills the weakest guard (1 use).","potion":"Blocks your 1st KO blow (1 use · retired).","pbag":"+50% XP if standing on a win (1 use · retired).","glove":"+1 dmg forever.","tri_wisdom":"+5% XP (3 pieces forge Triforce).","tri_power":"+5% XP (3 pieces forge Triforce).","tri_courage":"+5% XP (3 pieces forge Triforce).","triforce":"+25% XP forever (forged from all 3 pieces).","corruptedflute":"???","ocarina":"While you join, everyone in the party hits +1.","chest":"Next boss win: every hero gets a Rare or better item (1 use).","magickey":"Rolls loot 2× and keeps the rarer item.","fairy":"1 downed hero keeps full XP on a win (1 use · retired).","key":"Rolls loot 2× and keeps the rarer item (1 use).","bluecandle":"R1: burns a foe, 2 dmg a round for 3 rounds (1 use).","rupees":"Buys back 1 XP when you fall in a win (1 use).","stopwatch":"Next battle starts 1–2 min sooner; stacks up to 5 min/battle (1 use).","shuriken":"R1: +4 dmg to one enemy (1 use).","poison":"R1–4: 1 dmg a round to every enemy (1 use).","bluerupee":"Buys back 5 XP when you fall in a win (1 use).","redrupee":"Buys back 20 XP when you fall in a win (1 use).","wallet":"Hold up to 3 of each Rupee.","redcandle":"R1: burns a foe, 2 dmg a round for 3 rounds, every battle.","bluering":"5% fewer knockouts forever (replaced by the Red Ring).","gauntlet":"Join a battle to launch 5 escalating waves back-to-back; keep all loot from cleared waves (1 use).","firerod":"R1: burns every enemy, 2 dmg a round for 4 rounds, every battle.","redring":"10% fewer knockouts forever (replaces the Blue Ring).","pegasus":"While you join, the next battle starts 2 min sooner (once per battle)."};
 const MYSTIC_PATHS = [
-  { id:"minus", name:"THE MINUS DOOR", color:"#B66DFF", hint:"Step past the edge of the map.", rule:"Ranks count down (World -1 to -40). 2× KO chance; all shields, reflect & saves disabled. Die for 2× XP + 10% per fallen hero.", t2:"Can't be knocked out in Round 1.", t3:"When you fall, deal your rank in damage to the leader.", mark:"+3% XP when you fall." },
-  { id:"scavenger", name:"THE SCAVENGER'S SACK", color:"#60BE20", hint:"Leave the glory. Take the spoils.", rule:"-35% XP. Roll loot twice, +50% Rare/Epic odds, and capped duplicate Common, Uncommon & Rare/Epic drops pass off to teammates.", t2:"A third loot roll on boss wins.", t3:"Duplicate gifts go to the teammate with the fewest items.", mark:"+2% item drop odds." },
-  { id:"grave", name:"THE GRAVE PACT", color:"#7CE0D3", hint:"Only the fallen truly strike.", rule:"Downed after Round 1, then haunt a random enemy each round & cut enemy KO odds against living allies by 15%. Full XP on wins.", t2:"Haunt hits add your sword and Glove bonuses.", t3:"Haunt hits also use Hammer and Fire.", mark:"Once/fight: 2 haunt dmg on the round you fall." },
-  { id:"coats", name:"THE THREE COATS", color:"#60BE20", hint:"Small alone. Annoying together.", rule:"Split each attack into 3 mini-hits; takes 2 KOs to down you (Shield disabled).", t2:"50% chance Shield blocks Round 1 KOs.", t3:"Shield always blocks Round 1 KOs.", mark:"10% chance to survive your 1st KO each fight (off under Grave Pact or Minus Door)." },
-  { id:"dice", name:"THE CURSED DICE", color:"#FF69B4", hint:"Feast on gold, or choke on dust.", rule:"Damage multiplies by 0×, 0.5×, 1×, or 2.5× each round. On wins, loot flips: nothing or bumped up 1 rarity tier.", t2:"A loot flip can never delete an Epic.", t3:"A lost loot flip pays +25% XP.", mark:"10% chance on Round 1 for +3 bonus dmg." },
-  { id:"blade", name:"THE SHADOW'S BLADE", color:"#FF69B4", hint:"Be the sword in another's hand.", rule:"Untargetable; equip onto a random ally each fight, adding your full strike to theirs. Jumps on KO (loses 1 round; gets 1 untargetable grace round if the last ally falls).", t2:"Jumping to a new bearer costs no round.", t3:"2 solo rounds when no bearer is left (was 1).", mark:"Round 1: give +1 dmg to a random ally." },
-  { id:"martyr", name:"THE MARTYR'S FLAME", color:"#FF9A1F", hint:"In your fall, the tyrant burns.", rule:"The first time you are knocked out each fight, detonate for 8 + your rank to the leader (half to guards/swarms).", t2:"Blast hits guards and swarms for full damage.", t3:"If revived, you can blast a second time.", mark:"1st KO each fight: 2 fire dmg to the leader." },
-  { id:"anchor", name:"THE GOLDEN ANCHOR", color:"#FFD700", hint:"Stand in front so the weak may live.", rule:"3× enemy target weight, -15% KO odds, +1 Shield safe round, +5 XP per soaked hit (max +30 XP/fight).", t2:"Every 3 soaked hits add +3 damage to your next hit.", t3:"Your first KO each fight is ignored.", mark:"-5% enemy KO odds against you." },
-  { id:"echo", name:"THE ECHOING HORN", color:"#40A0FF", hint:"Your blade dulls; theirs grow bright.", rule:"Deal 65% own damage; on odd rounds every other standing ally hits +1 while you stand (and +1 on Slow Fuse blasts).", t2:"Allies get +1 every round (was odd rounds only).", t3:"The buff is +2 in Round 1 and every 4th round.", mark:"10% chance each round: random ally hits +1." },
-  { id:"forge", name:"THE FORBIDDEN FLAME", color:"#FF9A1F", hint:"Two relics enter. One leaves.", rule:"Fuses 2 random permanent items you hold into a permanent Mystic Relic (kept across future oaths), inheriting a bonus from each.", t2:"Re-roll 1 trait on your Mystic Relic.", t3:"Re-roll 1 trait on your Mystic Relic again.", mark:"Your forged Mystic Relic stays forever." },
-  { id:"clone", name:"THE SHADY COIN", color:"#FF9A1F", hint:"Buy somethin', will ya?", rule:"Every battle, an Evil Twin fights alongside you in the hero list at 50% damage with your rank and permanent gear.", t2:"Evil Twin has 50% chance to survive its 1st KO.", t3:"Evil Twin always survives its 1st KO.", mark:"Boss fights R1: Evil Twin sneaks a bare-rank hit." },
-  { id:"ledger", name:"THE PROPHET'S LEDGER", color:"#FFD700", hint:"Name the hour.", rule:"Before FIGHT!, type !call <1-20> to call the winning round. Exact hit adds to your tally & grants everyone a bonus loot roll.", t2:"Off by ±1 round still earns +15% XP & tally.", t3:"Off by ±1 round still earns +25% XP & tally.", mark:"+2% XP on wins." },
-  { id:"fuse", name:"THE SLOW FUSE", color:"#FF9A1F", hint:"Patience breaks the mountain.", rule:"Charge 3 rounds (1 dmg/round), then detonate for 4× every 4th round (R4, R8, R12; 8× with Hammer!). Bracelet & Wood Sword wait for R4.", t2:"Blast damage past a kill carries to the next enemy.", t3:"First blast in Round 3, then every 4th round (3, 7, 11).", mark:"Round 4: +3 bonus dmg (if standing)." },
-  { id:"wager", name:"THE HIGH ROLLER", color:"#FFD700", hint:"Push the stack to the center.", rule:"Optional !bet during join: survive a win for 2× XP + bonus drop (no Fairy); fall or wipe to lose 5× enemy XP (floor 1 rank below your current rank).", t2:"A won bet gives the whole party +5% XP.", t3:"Each won bet in a row adds +0.5× XP, up to 3×.", mark:"+3% XP when you survive a win." },
-  { id:"bounty", name:"THE BOUNTY BOARD", color:"#FF5252", hint:"One name. One mark.", rule:"Marks 1 foe WANTED each fight (1.5× own dmg; 1.25× solo). Kill or top-damage it on a win for +50% XP, bonus drop & bounty tally.", t2:"Every ally deals +1 to the WANTED enemy.", t3:"The bounty drop is Uncommon or better.", mark:"+1 dmg vs WANTED (or bosses if none)." }
+  { id:"minus", name:"THE MINUS DOOR", color:"#B66DFF", hint:"Step past the edge of the map.", rule:"Ranks count down (World -1 to -40). 2× KO chance; all shields, reflect & saves disabled. Die for 2× XP + 10% per fallen hero.", t2:"Can't be knocked out in Round 1.", t3:"When you fall, deal your rank in damage to the leader.", mark:"+3% XP when you fall.", marks:["+3% XP when you fall.", "+6% XP when you fall.", "+9% XP when you fall."], markScale:"+3% / +6% / +9% XP when you fall." },
+  { id:"scavenger", name:"THE SCAVENGER'S SACK", color:"#60BE20", hint:"Leave the glory. Take the spoils.", rule:"-35% XP. Roll loot twice, +50% Rare/Epic odds, and capped duplicate Common, Uncommon & Rare/Epic drops pass off to teammates.", t2:"A third loot roll on boss wins.", t3:"Duplicate gifts go to the teammate with the fewest items.", mark:"+2% item drop odds.", marks:["+2% item drop odds.", "+4% item drop odds.", "+6% item drop odds."], markScale:"+2% / +4% / +6% item drop odds." },
+  { id:"grave", name:"THE GRAVE PACT", color:"#7CE0D3", hint:"Only the fallen truly strike.", rule:"Downed after Round 1, then haunt a random enemy each round & cut enemy KO odds against living allies by 15%. Full XP on wins.", t2:"Haunt hits add your sword and Glove bonuses.", t3:"Haunt hits also use Hammer and Fire.", mark:"Once/fight: 2 haunt dmg on the round you fall.", marks:["Once/fight: 2 haunt dmg on the round you fall.", "Once/fight: 4 haunt dmg on the round you fall.", "Once/fight: 6 haunt dmg on the round you fall."], markScale:"Once/fight: 2 / 4 / 6 haunt dmg on the round you fall." },
+  { id:"coats", name:"THE THREE COATS", color:"#60BE20", hint:"Small alone. Annoying together.", rule:"Split each attack into 3 mini-hits; takes 2 KOs to down you (Shield disabled).", t2:"50% chance Shield blocks Round 1 KOs.", t3:"Shield always blocks Round 1 KOs.", mark:"10% chance to survive your 1st KO each fight (off under Grave Pact or Minus Door).", marks:["10% chance to survive your 1st KO each fight (off under Grave Pact or Minus Door).", "20% chance to survive your 1st KO each fight (off under Grave Pact or Minus Door).", "30% chance to survive your 1st KO each fight (off under Grave Pact or Minus Door)."], markScale:"10% / 20% / 30% chance to survive your 1st KO each fight (off under Grave Pact or Minus Door)." },
+  { id:"dice", name:"THE CURSED DICE", color:"#FF69B4", hint:"Feast on gold, or choke on dust.", rule:"Damage multiplies by 0×, 0.5×, 1×, or 2.5× each round. On wins, loot flips: nothing or bumped up 1 rarity tier.", t2:"A loot flip can never delete an Epic.", t3:"A lost loot flip pays +25% XP.", mark:"10% chance on Round 1 for +3 bonus dmg.", marks:["10% chance on Round 1 for +3 bonus dmg.", "20% chance on Round 1 for +3 bonus dmg.", "30% chance on Round 1 for +3 bonus dmg."], markScale:"10% / 20% / 30% chance on Round 1 for +3 bonus dmg." },
+  { id:"blade", name:"THE SHADOW'S BLADE", color:"#FF69B4", hint:"Be the sword in another's hand.", rule:"Untargetable; equip onto a random ally each fight, adding your full strike to theirs. Jumps on KO (loses 1 round; gets 1 untargetable grace round if the last ally falls).", t2:"Jumping to a new bearer costs no round.", t3:"2 solo rounds when no bearer is left (was 1).", mark:"Round 1: give +1 dmg to a random ally.", marks:["Round 1: give +1 dmg to a random ally.", "Round 1: give +2 dmg to a random ally.", "Round 1: give +3 dmg to a random ally."], markScale:"Round 1: give +1 / +2 / +3 dmg to a random ally." },
+  { id:"martyr", name:"THE MARTYR'S FLAME", color:"#FF9A1F", hint:"In your fall, the tyrant burns.", rule:"The first time you are knocked out each fight, detonate for 8 + your rank to the leader (half to guards/swarms).", t2:"Blast hits guards and swarms for full damage.", t3:"If revived, you can blast a second time.", mark:"1st KO each fight: 2 fire dmg to the leader.", marks:["1st KO each fight: 2 fire dmg to the leader.", "1st KO each fight: 4 fire dmg to the leader.", "1st KO each fight: 6 fire dmg to the leader."], markScale:"1st KO each fight: 2 / 4 / 6 fire dmg to the leader." },
+  { id:"anchor", name:"THE GOLDEN ANCHOR", color:"#FFD700", hint:"Stand in front so the weak may live.", rule:"3× enemy target weight, -15% KO odds, +1 Shield safe round, +5 XP per soaked hit (max +30 XP/fight).", t2:"Every 3 soaked hits add +3 damage to your next hit.", t3:"Your first KO each fight is ignored.", mark:"-5% enemy KO odds against you.", marks:["-5% enemy KO odds against you.", "-10% enemy KO odds against you.", "-15% enemy KO odds against you."], markScale:"-5% / -10% / -15% enemy KO odds against you." },
+  { id:"echo", name:"THE ECHOING HORN", color:"#40A0FF", hint:"Your blade dulls; theirs grow bright.", rule:"Deal 65% own damage; on odd rounds every other standing ally hits +1 while you stand (and +1 on Slow Fuse blasts).", t2:"Allies get +1 every round (was odd rounds only).", t3:"The buff is +2 in Round 1 and every 4th round.", mark:"10% chance each round: random ally hits +1.", marks:["10% chance each round: random ally hits +1.", "20% chance each round: random ally hits +1.", "30% chance each round: random ally hits +1."], markScale:"10% / 20% / 30% chance each round: random ally hits +1." },
+  { id:"forge", name:"THE FORBIDDEN FLAME", color:"#FF9A1F", hint:"Two relics enter. One leaves.", rule:"Fuses 2 random permanent items you hold into a permanent Mystic Relic (kept across future oaths), inheriting a bonus from each.", t2:"Re-roll 1 trait on your Mystic Relic.", t3:"Re-roll 1 trait on your Mystic Relic again.", mark:"Your forged Mystic Relic stays forever.", marks:["Your forged Mystic Relic stays forever.", "Your forged Mystic Relic stays forever (+2 Round 1 dmg).", "Your forged Mystic Relic stays forever (+4 Round 1 dmg)."], markScale:"Your forged Mystic Relic stays forever (+0 / +2 / +4 Round 1 dmg)." },
+  { id:"clone", name:"THE SHADY COIN", color:"#FF9A1F", hint:"Buy somethin', will ya?", rule:"Every battle, an Evil Twin fights alongside you in the hero list at 50% damage with your rank and permanent gear.", t2:"Evil Twin has 50% chance to survive its 1st KO.", t3:"Evil Twin always survives its 1st KO.", mark:"Boss fights R1: Evil Twin sneaks a bare-rank hit.", marks:["Boss fights R1: Evil Twin sneaks a bare-rank hit.", "Boss fights R1–2: Evil Twin sneaks a bare-rank hit.", "Boss fights R1–3: Evil Twin sneaks a bare-rank hit."], markScale:"Boss fights R1 / R1–2 / R1–3: Evil Twin sneaks a bare-rank hit." },
+  { id:"ledger", name:"THE PROPHET'S LEDGER", color:"#FFD700", hint:"Name the hour.", rule:"Before FIGHT!, type !call <1-20> to call the winning round. Exact hit adds to your tally & grants everyone a bonus loot roll.", t2:"Off by ±1 round still earns +15% XP & tally.", t3:"Off by ±1 round still earns +25% XP & tally.", mark:"+2% XP on wins.", marks:["+2% XP on wins.", "+4% XP on wins.", "+6% XP on wins."], markScale:"+2% / +4% / +6% XP on wins." },
+  { id:"fuse", name:"THE SLOW FUSE", color:"#FF9A1F", hint:"Patience breaks the mountain.", rule:"Charge 3 rounds (1 dmg/round), then detonate for 4× every 4th round (R4, R8, R12; 8× with Hammer!). Bracelet & Wood Sword wait for R4.", t2:"Blast damage past a kill carries to the next enemy.", t3:"First blast in Round 3, then every 4th round (3, 7, 11).", mark:"Round 4: +3 bonus dmg (if standing).", marks:["Round 4: +3 bonus dmg (if standing).", "Round 4: +6 bonus dmg (if standing).", "Round 4: +9 bonus dmg (if standing)."], markScale:"Round 4: +3 / +6 / +9 bonus dmg (if standing)." },
+  { id:"wager", name:"THE HIGH ROLLER", color:"#FFD700", hint:"Push the stack to the center.", rule:"Optional !bet during join: survive a win for 2× XP + bonus drop (no Fairy); fall or wipe to lose 5× enemy XP (floor 1 rank below your current rank).", t2:"A won bet gives the whole party +5% XP.", t3:"Each won bet in a row adds +0.5× XP, up to 3×.", mark:"+3% XP when you survive a win.", marks:["+3% XP when you survive a win.", "+6% XP when you survive a win.", "+9% XP when you survive a win."], markScale:"+3% / +6% / +9% XP when you survive a win." },
+  { id:"bounty", name:"THE BOUNTY BOARD", color:"#FF5252", hint:"One name. One mark.", rule:"Marks 1 foe WANTED each fight (1.5× own dmg; 1.25× solo). Kill or top-damage it on a win for +50% XP, bonus drop & bounty tally.", t2:"Every ally deals +1 to the WANTED enemy.", t3:"The bounty drop is Uncommon or better.", mark:"+1 dmg vs WANTED (or bosses if none).", marks:["+1 dmg vs WANTED (or bosses if none).", "+2 dmg vs WANTED (or bosses if none).", "+3 dmg vs WANTED (or bosses if none)."], markScale:"+1 / +2 / +3 dmg vs WANTED (or bosses if none)." }
 ];
 const PATH_BY_ID = Object.fromEntries(MYSTIC_PATHS.map(p => [p.id, p]));
 const romanTier = t => t >= 3 ? "III" : t === 2 ? "II" : "I";
+const markTextOf = (p, tier = 1) => {
+  if (!p) return "";
+  const i = Math.min(3, Math.max(1, Math.floor(+tier) || 1)) - 1;
+  return (Array.isArray(p.marks) && p.marks[i]) || p.mark || "";
+};
+const markTierOf = (h, id) => {
+  const saved = h && h.markTiers && typeof h.markTiers === "object" ? Math.min(3, Math.max(1, Math.floor(+h.markTiers[id]) || 1)) : 1;
+  if (id === "forge" && h && h.mystic === "forge") return Math.max(saved, Math.min(3, Math.max(1, Math.floor(+h.oathTier) || 1)));
+  return saved;
+};
+const starTierOf = (h, id) => {
+  const mt = markTierOf(h, id);
+  const at = (h && h.mystic === id) ? Math.min(3, Math.max(1, Math.floor(+h.oathTier) || 1)) : 1;
+  return Math.max(mt, at);
+};
 const marksOf = h => {
   if (!h) return [];
   const s = new Set(Array.isArray(h.marks) ? h.marks : []);
@@ -773,9 +792,15 @@ const oathsSwornOf = h => {
   return MYSTIC_PATHS.map(p => p.id).filter(id => s.has(id));
 };
 const oathStarSvg = (color, title, opts = {}) => {
-  const cls = `oath-star${opts.lg ? " lg" : ""}${opts.dim ? " dim" : ""}`;
+  const t = !opts.dim && +opts.tier >= 2 ? Math.min(3, Math.floor(+opts.tier)) : 1;
+  const cls = `oath-star${opts.lg ? " lg" : ""}${opts.dim ? " dim" : ""}${t >= 2 ? ` t${t}` : ""}`;
   const fill = opts.dim ? "none" : "currentColor";
-  return `<span class="${cls}" style="color:${esc(color)}" title="${esc(title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6 L15.3 8 L22.3 9 L17.2 14 L18.4 21 L12 17.7 L5.6 21 L6.8 14 L1.7 9 L8.7 8 Z" fill="${fill}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`;
+  const stroke = opts.dim ? "currentColor" : (t >= 3 ? "#FFD700" : t === 2 ? "#FFE680" : "currentColor");
+  const sw = t >= 2 ? "2.1" : "1.6";
+  const num = (!opts.dim && opts.lg && t >= 2)
+    ? `<text x="12" y="15.3" text-anchor="middle" font-size="9.5" font-weight="900" font-family="system-ui,Arial,sans-serif" fill="#0B0B0B">${t}</text>`
+    : "";
+  return `<span class="${cls}" style="color:${esc(color)}" title="${esc(title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6 L15.3 8 L22.3 9 L17.2 14 L18.4 21 L12 17.7 L5.6 21 L6.8 14 L1.7 9 L8.7 8 Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>${num}</svg></span>`;
 };
 const FORGE_TRAITS = {
   hammer:       { name: "Hammer",              desc: "+15% double-hit" },
@@ -807,9 +832,22 @@ const DEFAULT_COLORS = ["#FF6B6B", "#40C8FF", "#9ACD32", "#FFD700", "#FF69B4", "
 const CHANGELOG_KEY = "tgoChangelogSeen";
 const CHANGELOG = [
   {
+    id: "2026-12-11",
+    date: "Dec 11, 2026",
+    tag: "Latest",
+    sections: [
+      {
+        title: "Mystic Oaths & Star Rewards",
+        items: [
+          "<b>Deepened Oath Star Marks (Tier I / II / III):</b> Deepening an oath via Door <code>!6</code> now permanently upgrades the reward its <b>Oath Star / Mark</b> grants after you switch to a new oath — scaling <b>2× at Tier II</b> and <b>3× at Tier III</b> across every oath (e.g. Golden Anchor scales <b>-5% / -10% / -15%</b> enemy KO odds, Three Coats scales <b>10% / 20% / 30%</b> 1st-KO survival, Shady Coin strikes on Boss <b>R1 / R1–2 / R1–3</b>, and Forbidden Flame adds <b>+2 / +4</b> Round 1 dmg to your Mystic Relic).",
+          "<b>Never Lose Progress:</b> Switching off a Tier II or Tier III oath locks in its highest achieved star tier forever (even if you revisit the oath later at Tier I). Check the <b>Mystic Oaths</b> tab to see every star's Tier I / II / III scaling."
+        ]
+      }
+    ]
+  },
+  {
     id: "2026-12-08",
     date: "Dec 8, 2026",
-    tag: "Latest",
     sections: [
       {
         title: "Balance, Rewards & Overlay",
@@ -1101,7 +1139,7 @@ function renderHeroes() {
         </div>
         <div class="h-oath-col">
           ${mp ? `<span class="oath-pill" style="color:${mp.color}">${esc(mp.name.replace(/^THE /, ""))}${tier >= 2 ? `<span class="oath-tier">${romanTier(tier)}</span>` : ""}</span>` : `<span style="font-size:12px;color:var(--dim)">—</span>`}
-          ${sworn.length ? `<span class="oath-stars">${sworn.map(id => { const p = PATH_BY_ID[id]; const tip = id === h.mystic ? `${p.name} (Active Oath)` : `${p.name} — ${p.id === "forge" ? p.mark : "Mark: " + p.mark}`; return oathStarSvg(p.color, tip); }).join("")}</span>` : ""}
+          ${sworn.length ? `<span class="oath-stars">${sworn.map(id => { const p = PATH_BY_ID[id], st = starTierOf(h, id), tLbl = st >= 2 ? " " + romanTier(st) : ""; const tip = id === h.mystic ? `${p.name}${tLbl} (Active Oath · Star Mark on switch: ${markTextOf(p, st)})` : `${p.name}${tLbl} — ${p.id === "forge" ? markTextOf(p, st) : `Mark${tLbl}: ` + markTextOf(p, st)}`; return oathStarSvg(p.color, tip, { tier: st }); }).join("")}</span>` : ""}
         </div>
         <div class="h-meta">
           <div><b>${totalGear}</b> item${totalGear === 1 ? "" : "s"}</div>
@@ -1169,7 +1207,7 @@ function renderOaths() {
         <div class="c-extra">
           <div><b>Tier II (Door !6):</b> ${esc(p.t2)}</div>
           <div><b>Tier III (Door !6):</b> ${esc(p.t3)}</div>
-          <div><b>${p.id === "forge" ? "Permanent Keepsake" : "Permanent Mark"}:</b> ${esc(p.mark)}</div>
+          <div><b>${p.id === "forge" ? "Permanent Star Keepsake (I / II / III)" : "Permanent Star Mark (I / II / III)"}:</b> ${esc(p.markScale || p.mark)}</div>
         </div>
         <div class="c-foot">
           ${holders.length ? holders.map(h => `<button class="holder-btn" data-open-hero="${esc(h.key)}" style="color:${esc(heroColor(h))}">${esc(h.name || h.key)}${+h.oathTier >= 2 ? " " + romanTier(+h.oathTier) : ""}</button>`).join("") : `<span>No active holders right now</span>`}
@@ -1270,8 +1308,9 @@ function openHero(key, pushHash = true, forceLive = false) {
   }
   if (h.forged || h.mystic === "forge") {
     const fks = forgedKeysOf(h);
+    const ft = markTierOf(h, "forge");
     const fNames = fks.map(k => FORGE_TRAITS[k].name).join(" + ");
-    const fDescs = fks.map(k => FORGE_TRAITS[k].desc).join(" · ");
+    const fDescs = [...fks.map(k => FORGE_TRAITS[k].desc), ...(ft >= 2 ? [`+${ft >= 3 ? 4 : 2} Round 1 dmg (Tier ${romanTier(ft)})`] : [])].join(" · ");
     tallies.push(`<span class="tally-pill" style="color:var(--orange);border-color:rgba(255,154,31,0.45)">🔥 Mystic Relic (${esc(fNames)}): ${esc(fDescs)}</span>`);
   }
 
@@ -1305,7 +1344,7 @@ function openHero(key, pushHash = true, forceLive = false) {
     ${mp || tallies.length ? `
     <div class="m-sec">
       <h3>Mystic Oath${tallies.length ? " &amp; Tallies" : ""}</h3>
-      ${mp ? `<div class="oath-box" style="--oc:${mp.color}"><div class="ot" style="color:${mp.color}">✦ ${esc(mp.name)}${tier >= 2 ? ` <span class="oath-tier" style="vertical-align:middle">TIER ${romanTier(tier)}</span>` : ""}</div><div class="or">${esc(mp.rule)}</div>${tier >= 2 ? `<div class="oath-t2">★ Tier ${romanTier(tier)}: ${esc(tier >= 3 ? mp.t3 : mp.t2)}</div>` : ""}</div>` : ""}
+      ${mp ? `<div class="oath-box" style="--oc:${mp.color}"><div class="ot" style="color:${mp.color}">✦ ${esc(mp.name)}${tier >= 2 ? ` <span class="oath-tier" style="vertical-align:middle">TIER ${romanTier(tier)}</span>` : ""}</div><div class="or">${esc(mp.rule)}</div>${tier >= 2 ? `<div class="oath-t2">★ Tier ${romanTier(tier)}: ${esc(tier >= 3 ? mp.t3 : mp.t2)}</div>` : ""}${mp.id !== "forge" ? `<div class="oath-mark-next">★ <b>Star Mark on switch (Tier ${romanTier(Math.max(tier, markTierOf(h, mp.id)))}):</b> ${esc(markTextOf(mp, Math.max(tier, markTierOf(h, mp.id))))}</div>` : ""}</div>` : ""}
       ${tallies.length ? `<div class="tallies">${tallies.join("")}</div>` : ""}
     </div>` : ""}
 
@@ -1315,16 +1354,20 @@ function openHero(key, pushHash = true, forceLive = false) {
       <div class="star-tray">
         ${MYSTIC_PATHS.map(p => {
           const has = sworn.includes(p.id);
+          const st = has ? starTierOf(h, p.id) : 1;
+          const tLbl = st >= 2 ? " " + romanTier(st) : "";
           const tip = has
-            ? (p.id === h.mystic ? `${p.name} (Active Oath)` : `${p.name} — ${p.id === "forge" ? p.mark : "Mark: " + p.mark}`)
+            ? (p.id === h.mystic
+                ? `${p.name}${tLbl} (Active Oath · Star Mark on switch: ${markTextOf(p, st)})`
+                : `${p.name}${tLbl} — ${p.id === "forge" ? markTextOf(p, st) : `Mark${tLbl}: ` + markTextOf(p, st)}`)
             : (seenOaths.has(p.id) ? `${p.name} (Not yet sworn)` : "Undiscovered Oath");
-          return oathStarSvg(has ? p.color : "#8AA382", tip, { lg: true, dim: !has });
+          return oathStarSvg(has ? p.color : "#8AA382", tip, { lg: true, dim: !has, tier: st });
         }).join("")}
       </div>
       ${marks.length ? `<div class="tallies">
         ${marks.map(id => {
-          const p = PATH_BY_ID[id], same = id === h.mystic;
-          return `<span class="tally-pill mark-pill${same ? " muted" : ""}" style="color:${p.color};border-color:${p.color}66">★ ${esc(p.name.replace(/^THE /, ""))}: ${esc(p.mark)}${same ? " (paused while active)" : ""}</span>`;
+          const p = PATH_BY_ID[id], same = id === h.mystic, mt = markTierOf(h, id);
+          return `<span class="tally-pill mark-pill${same ? " muted" : ""}" style="color:${p.color};border-color:${p.color}66">★ ${esc(p.name.replace(/^THE /, ""))}${mt >= 2 ? ` <span class="oath-tier">${romanTier(mt)}</span>` : ""}: ${esc(markTextOf(p, mt))}${same ? " (paused while active)" : ""}</span>`;
         }).join("")}
       </div>` : ""}
     </div>` : ""}
