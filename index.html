@@ -733,6 +733,10 @@
 
 <script>
 const RANKS = [[0,"Slime"],[30,"Red Slime"],[90,"Drakee"],[170,"Ghost"],[260,"Magician"],[370,"Magidrakee"],[500,"Scorpion"],[640,"Druin"],[790,"Poltergeist"],[960,"Droll"],[1130,"Skeleton"],[1320,"Warlock"],[1520,"Metal Scorpion"],[1720,"Wolf"],[1940,"Wraith"],[2170,"Metal Slime"],[2400,"Drakeema"],[2650,"Druinlord"],[2900,"Drollmagi"],[3160,"Wolflord"],[3440,"Wraith Knight"],[3710,"Rogue Scorpion"],[4000,"Specter"],[4300,"Wyvern"],[4600,"Demon Knight"],[4910,"Werewolf"],[5230,"Magiwyvern"],[5550,"Goldman"],[5890,"Knight"],[6220,"Starwyvern"],[6570,"Wizard"],[6930,"Green Dragon"],[7290,"Axe Knight"],[7650,"Blue Dragon"],[8030,"Golem"],[8410,"Armored Knight"],[8800,"Stoneman"],[9190,"Red Dragon"],[9590,"Dragonlord I"],[10000,"Dragonlord II"]];
+const TOP_XP = RANKS[RANKS.length - 1][0];
+const bankedXpOf = h => (+(h && h.bankedXp) || 0) + Math.max(0, (+(h && h.xp) || 0) - TOP_XP);
+const displayXpOf = h => Math.min(TOP_XP, +(h && h.xp) || 0);
+const totalXpOf = h => displayXpOf(h) + bankedXpOf(h);
 const RARITY_ORDER = ["legendary", "epic", "rare", "uncommon", "common"];
 const RARITY_COLOR = { common: "#F2F7EE", uncommon: "#60BE20", rare: "#40A0FF", epic: "#FF69B4", legendary: "#FF9A1F" };
 const RARITY_NAME = { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
@@ -840,7 +844,8 @@ const CHANGELOG = [
         title: "Mystic Oaths & Star Rewards",
         items: [
           "<b>Deepened Oath Star Marks (Tier I / II / III):</b> Deepening an oath via Door <code>!6</code> now permanently upgrades the reward its <b>Oath Star / Mark</b> grants after you switch to a new oath — scaling <b>2× at Tier II</b> and <b>3× at Tier III</b> across every oath (e.g. Golden Anchor scales <b>-5% / -10% / -15%</b> enemy KO odds, Three Coats scales <b>10% / 20% / 30%</b> 1st-KO survival, Shady Coin strikes on Boss <b>R1 / R1–2 / R1–3</b>, and Forbidden Flame adds <b>+2 / +4</b> Round 1 dmg to your Mystic Relic).",
-          "<b>Never Lose Progress:</b> Switching off a Tier II or Tier III oath locks in its highest achieved star tier forever (even if you revisit the oath later at Tier I). Check the <b>Mystic Oaths</b> tab to see every star's Tier I / II / III scaling."
+          "<b>Never Lose Progress:</b> Switching off a Tier II or Tier III oath locks in its highest achieved star tier forever (even if you revisit the oath later at Tier I). Check the <b>Mystic Oaths</b> tab to see every star's Tier I / II / III scaling.",
+          "<b>Overflow XP Banking (10,000+ XP):</b> Any XP earned past <b>10,000 XP</b> (Dragonlord II) in any battle now automatically banks as carryover XP and applies straight into your next Mystic Oath (including any existing XP already over 10,000)."
         ]
       }
     ]
@@ -1096,23 +1101,24 @@ function renderHeroes() {
   }
 
   const cmp = {
-    xp: (a, b) => (b.prestige || 0) - (a.prestige || 0) || (b.xp || 0) - (a.xp || 0) || (b.battles || 0) - (a.battles || 0),
-    rawxp: (a, b) => (b.xp || 0) - (a.xp || 0) || (b.prestige || 0) - (a.prestige || 0) || (b.battles || 0) - (a.battles || 0),
-    prestige: (a, b) => (b.prestige || 0) - (a.prestige || 0) || (b.xp || 0) - (a.xp || 0),
-    battles: (a, b) => (b.battles || 0) - (a.battles || 0) || (b.xp || 0) - (a.xp || 0),
-    items: (a, b) => itemEntries(b, isArch).reduce((t, [, v]) => t + (+v), 0) - itemEntries(a, isArch).reduce((t, [, v]) => t + (+v), 0) || (b.xp || 0) - (a.xp || 0),
+    xp: (a, b) => (b.prestige || 0) - (a.prestige || 0) || totalXpOf(b) - totalXpOf(a) || (b.battles || 0) - (a.battles || 0),
+    rawxp: (a, b) => totalXpOf(b) - totalXpOf(a) || (b.prestige || 0) - (a.prestige || 0) || (b.battles || 0) - (a.battles || 0),
+    prestige: (a, b) => (b.prestige || 0) - (a.prestige || 0) || totalXpOf(b) - totalXpOf(a),
+    battles: (a, b) => (b.battles || 0) - (a.battles || 0) || totalXpOf(b) - totalXpOf(a),
+    items: (a, b) => itemEntries(b, isArch).reduce((t, [, v]) => t + (+v), 0) - itemEntries(a, isArch).reduce((t, [, v]) => t + (+v), 0) || totalXpOf(b) - totalXpOf(a),
     name: (a, b) => (a.name || a.key).localeCompare(b.name || b.key)
-  }[curSort] || ((a, b) => (b.prestige || 0) - (a.prestige || 0) || (b.xp || 0) - (a.xp || 0));
+  }[curSort] || ((a, b) => (b.prestige || 0) - (a.prestige || 0) || totalXpOf(b) - totalXpOf(a));
   list.sort(cmp);
 
   const el = document.getElementById("heroList");
   if (!list.length) { el.innerHTML = `<div class="empty">${curSearch.trim() ? `No heroes match "${esc(curSearch.trim())}".` : "No heroes match this filter."}</div>`; return; }
 
   el.innerHTML = list.map((h, i) => {
-    const idx = rankIdx(h.xp), next = RANKS[idx + 1], topXp = RANKS[RANKS.length - 1][0];
-    const pct = Math.min(100, Math.max(0, ((+h.xp || 0) / topXp) * 100));
+    const curXp = displayXpOf(h), banked = bankedXpOf(h);
+    const idx = rankIdx(curXp), next = RANKS[idx + 1], topXp = TOP_XP;
+    const pct = Math.min(100, Math.max(0, (curXp / topXp) * 100));
     const nextLbl = next ? (h.mystic === "minus" ? `World -${idx + 2}` : next[1]) : "";
-    const barTip = `${(+h.xp || 0).toLocaleString()} / ${topXp.toLocaleString()} XP (${Math.round(pct)}%)${next ? ` · ${(next[0] - (+h.xp || 0)).toLocaleString()} XP to ${nextLbl}` : " · Max Rank"}`;
+    const barTip = `${curXp.toLocaleString()} / ${topXp.toLocaleString()} XP (${Math.round(pct)}%)${next ? ` · ${(next[0] - curXp).toLocaleString()} XP to ${nextLbl}` : " · Max Rank"}${banked > 0 ? ` · +${banked.toLocaleString()} XP banked for next Oath` : ""}`;
     const mp = h.mystic && PATH_BY_ID[h.mystic];
     const marks = marksOf(h);
     const sworn = oathsSwornOf(h);
@@ -1133,7 +1139,7 @@ function renderHeroes() {
         <div class="h-rank-col">
           <div class="h-rank-top">
             <span>${esc(rankLabel(h))} <span style="color:var(--dim);font-weight:500">(${rankNum(h)}/${maxRank})</span></span>
-            <span class="h-xp-txt">${(+h.xp || 0).toLocaleString()} XP</span>
+            <span class="h-xp-txt">${curXp.toLocaleString()} XP${banked > 0 ? ` <span style="color:var(--legend)">+${banked.toLocaleString()}</span>` : ""}</span>
           </div>
           <div class="xp-bar ${next ? "" : "max"}" title="${esc(barTip)}"><i style="width:${pct.toFixed(1)}%"></i></div>
         </div>
@@ -1285,8 +1291,9 @@ function openHero(key, pushHash = true, forceLive = false) {
   modalReturnEl = document.activeElement;
   modalHeroKey = key;
   if (pushHash && !isArch) history.replaceState(null, "", `#${encodeURIComponent(key)}`);
-  const idx = rankIdx(h.xp), next = RANKS[idx + 1], topXp = RANKS[RANKS.length - 1][0];
-  const pct = Math.min(100, Math.max(0, ((+h.xp || 0) / topXp) * 100));
+  const curXp = displayXpOf(h), banked = bankedXpOf(h);
+  const idx = rankIdx(curXp), next = RANKS[idx + 1], topXp = TOP_XP;
+  const pct = Math.min(100, Math.max(0, (curXp / topXp) * 100));
   const mp = h.mystic && PATH_BY_ID[h.mystic];
   const marks = marksOf(h);
   const sworn = oathsSwornOf(h);
@@ -1332,12 +1339,12 @@ function openHero(key, pushHash = true, forceLive = false) {
       <h3>Rank &amp; Experience</h3>
       <div class="h-rank-top" style="font-size:15px">
         <span>${esc(rankLabel(h))} <span style="color:var(--dim)">(Rank ${rankNum(h)}/${h.mystic === "minus" ? "-40" : "40"})</span></span>
-        <span style="color:var(--gold);font-weight:700">${(+h.xp || 0).toLocaleString()} XP</span>
+        <span style="color:var(--gold);font-weight:700">${curXp.toLocaleString()} XP</span>
       </div>
       <div class="xp-bar ${next ? "" : "max"}" style="height:10px;margin-top:7px"><i style="width:${pct.toFixed(1)}%"></i></div>
       <div style="font-size:12px;color:var(--muted);margin-top:6px">
-        ${next ? `${Math.round(pct)}% to Max Rank · ${(next[0] - (+h.xp || 0)).toLocaleString()} XP to <b>${esc(h.mystic === "minus" ? `World -${idx + 2}` : next[1])}</b>` : `<span style="color:var(--gold)">★ Top Rank Reached! Type <b>!oath</b> in chat to visit The Mystic.</span>`}
-        ${+h.bankedXp > 0 ? `<div style="margin-top:5px;color:var(--legend);font-weight:700">✦ +${(+h.bankedXp).toLocaleString()} overflow XP banked for next Mystic Oath</div>` : ""}
+        ${next ? `${Math.round(pct)}% to Max Rank · ${(next[0] - curXp).toLocaleString()} XP to <b>${esc(h.mystic === "minus" ? `World -${idx + 2}` : next[1])}</b>` : `<span style="color:var(--gold)">★ Top Rank Reached! Type <b>!oath</b> in chat to visit The Mystic.</span>`}
+        ${banked > 0 ? `<div style="margin-top:5px;color:var(--legend);font-weight:700">✦ +${banked.toLocaleString()} overflow XP banked for next Mystic Oath</div>` : ""}
       </div>
     </div>
 
