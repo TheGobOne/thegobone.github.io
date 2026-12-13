@@ -760,7 +760,7 @@ const MYSTIC_PATHS = [
   { id:"ledger", name:"THE PROPHET'S LEDGER", color:"#FFD700", hint:"Name the hour.", rule:"Before FIGHT!, type !call <1-20> to call the winning round. Exact hit adds to your tally & grants everyone a bonus loot roll.", t2:"Off by ±1 round still earns +15% XP & tally.", t3:"Off by ±1 round still earns +25% XP & tally.", mark:"+2% XP on wins.", marks:["+2% XP on wins.", "+4% XP on wins.", "+6% XP on wins."], markScale:"+2% / +4% / +6% XP on wins." },
   { id:"fuse", name:"THE SLOW FUSE", color:"#FF9A1F", hint:"Patience breaks the mountain.", rule:"Charge 3 rounds (1 dmg/round), then detonate for 4× every 4th round (R4, R8, R12; 8× with Hammer!). Bracelet & Wood Sword wait for R4.", t2:"Blast damage past a kill carries to the next enemy.", t3:"First blast in Round 3, then every 4th round (3, 7, 11).", mark:"Round 4: +3 bonus dmg (if standing).", marks:["Round 4: +3 bonus dmg (if standing).", "Round 4: +6 bonus dmg (if standing).", "Round 4: +9 bonus dmg (if standing)."], markScale:"Round 4: +3 / +6 / +9 bonus dmg (if standing)." },
   { id:"wager", name:"THE HIGH ROLLER", color:"#FFD700", hint:"Push the stack to the center.", rule:"Optional !bet during join: survive a win for 2× XP + bonus drop (no Fairy); fall or wipe to lose 5× enemy XP (floor 1 rank below your current rank).", t2:"A won bet gives the whole party +5% XP.", t3:"Each won bet in a row adds +0.5× XP, up to 3×.", mark:"+3% XP when you survive a win.", marks:["+3% XP when you survive a win.", "+6% XP when you survive a win.", "+9% XP when you survive a win."], markScale:"+3% / +6% / +9% XP when you survive a win." },
-  { id:"bounty", name:"THE BOUNTY BOARD", color:"#FF5252", hint:"One name. One mark.", rule:"Marks 1 foe WANTED each fight (1.5× own dmg; 1.25× solo). Kill or top-damage it on a win for +50% XP, bonus drop & bounty tally.", t2:"Every ally deals +1 to the WANTED enemy.", t3:"The bounty drop is Uncommon or better.", mark:"+1 dmg vs WANTED (or bosses if none).", marks:["+1 dmg vs WANTED (or bosses if none).", "+2 dmg vs WANTED (or bosses if none).", "+3 dmg vs WANTED (or bosses if none)."], markScale:"+1 / +2 / +3 dmg vs WANTED (or bosses if none)." }
+  { id:"bounty", name:"THE BOUNTY BOARD", color:"#FF5252", hint:"One name. One mark.", rule:"Marks 1 foe WANTED each fight (1.5× own dmg; 1.25× solo). Kill or top-damage it on a win for +50% XP, bonus drop & bounty tally — fellow Hunters who dealt at least 25% as much damage to the WANTED foe share the bounty!", t2:"Every ally deals +1 to the WANTED enemy.", t3:"The bounty drop is Uncommon or better.", mark:"+1 dmg vs WANTED (or bosses if none).", marks:["+1 dmg vs WANTED (or bosses if none).", "+2 dmg vs WANTED (or bosses if none).", "+3 dmg vs WANTED (or bosses if none)."], markScale:"+1 / +2 / +3 dmg vs WANTED (or bosses if none)." }
 ];
 const PATH_BY_ID = Object.fromEntries(MYSTIC_PATHS.map(p => [p.id, p]));
 const romanTier = t => t >= 3 ? "III" : t === 2 ? "II" : "I";
@@ -836,9 +836,24 @@ const DEFAULT_COLORS = ["#FF6B6B", "#40C8FF", "#9ACD32", "#FFD700", "#FF69B4", "
 const CHANGELOG_KEY = "tgoChangelogSeen";
 const CHANGELOG = [
   {
+    id: "2026-12-12",
+    date: "Dec 12, 2026",
+    tag: "Latest",
+    sections: [
+      {
+        title: "Oaths, Drops & Overlay Polish",
+        items: [
+          "<b>Shared Bounty Board (25% Co-Claim):</b> When any Bounty Board holder claims the bounty on a win (killing blow or top damage), every fellow Bounty holder who dealt at least <b>25% as much damage</b> to the <code>WANTED</code> enemy now shares the full bounty (+50% XP, bonus drop roll &amp; tally) — so newer Hunters aren't locked out by veteran gear.",
+          "<b>Clock Cap:</b> At most <b>1 Clock</b> can drop per battle or 5-wave Gauntlet (no more redundant Clocks eating Rare drop rolls).",
+          "<b>Magic Key Upgrade:</b> Finding the <b>Magic Key</b> now cleanly replaces any held single-use <b>Key</b>.",
+          "<b>Battle Overlay Readability:</b> Battles now use <b>2 wider hero columns</b> up to 36 heroes (bigger, less-truncated names) and taller battle-feed clearance so 3-line round messages never clip."
+        ]
+      }
+    ]
+  },
+  {
     id: "2026-12-11",
     date: "Dec 11, 2026",
-    tag: "Latest",
     sections: [
       {
         title: "Mystic Oaths & Star Rewards",
