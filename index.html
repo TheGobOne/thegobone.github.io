@@ -1270,6 +1270,7 @@ function renderBattles() {
     const notes = [];
     if (b.chest) notes.push(`<span class="b-chip" style="border-color:rgba(255,154,31,0.55);color:var(--legend)">✦ ${esc(nameOf(b.chest))}'s Golden Chest</span>`);
     if (b.prophecyHit && b.prophecyHit.length) notes.push(`<span class="b-chip" style="border-color:rgba(255,215,0,0.5);color:var(--gold)">✦ Prophecy Hit: ${b.prophecyHit.map(k => esc(nameOf(k))).join(", ")} (R${b.rounds})</span>`);
+    if (b.prophecySideHit && b.prophecySideHit.length) notes.push(`<span class="b-chip" style="border-color:rgba(255,215,0,0.35);color:var(--gold)">✦ Side Prophecy: ${b.prophecySideHit.map(k => esc(nameOf(k))).join(", ")} (R${b.rounds}, ½×)</span>`);
     if (b.bounties && b.bounties.length) notes.push(`<span class="b-chip" style="border-color:rgba(255,82,82,0.5);color:#FF7070">☠ Bounty: ${b.bounties.map(k => esc(nameOf(k))).join(", ")}</span>`);
     (b.rares || []).forEach(r => {
       const col = RARITY_COLOR[ITEM_RARITY[r.k]] || "#FF69B4";
