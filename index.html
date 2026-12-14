@@ -826,6 +826,12 @@ const FORGE_TRAITS = {
   triforce:     { name: "Triforce",            desc: "+15% XP forever" },
   magickey:     { name: "Magic Key",           desc: "+15% loot drop odds" },
   ocarina:      { name: "Ocarina",             desc: "Rounds 1-2: every ally hits +1" },
+  wallet:       { name: "Wallet",              desc: "Rupees buy back 2x XP & +5% XP" },
+  redcandle:    { name: "Red Candle",          desc: "R1: burns a foe (+4 dmg if burning)" },
+  firerod:      { name: "Fire Rod",            desc: "R1: +3 fire dmg to every foe" },
+  bluering:     { name: "Blue Ring",           desc: "-5% enemy KO odds" },
+  redring:      { name: "Red Ring",            desc: "-10% enemy KO odds" },
+  pegasus:      { name: "Pegasus Shoes",       desc: "Next battle 1 min sooner (8 min floor)" },
 };
 const FORGE_NAME_TO_KEY = Object.fromEntries(Object.entries(FORGE_TRAITS).map(([k, v]) => [v.name.toLowerCase(), k]));
 const forgedKeysOf = h => {
@@ -851,6 +857,7 @@ const CHANGELOG = [
           "<b>Blue Candle Flare:</b> In Round 1, <b>Blue Candle</b> now deals <b>+4 instant fire damage</b> if every living enemy is already burning (instead of sitting unused behind Fire Rod).",
           "<b>Fair Rare Rolls &amp; Clock Odds:</b> Shuffled the Rare / Epic / Legendary drop list on every roll so newer items (Rings, Red Candle, Fire Rod, Pegasus Shoes) get equal odds, and cut <b>Clock</b> drop odds in half to keep battle pacing steady.",
           "<b>Oath Screen Callouts:</b> Added on-screen callouts for <b>Cursed Dice</b> (<code>0×</code> / <code>2.5×</code> combat rolls, eaten/upgraded/spared items, and Tier III <code>+25%</code> XP), <b>Golden Anchor</b> (Tier III KO block with same-round protection, Tier II <code>+3</code> soak hits, and soak XP), <b>Minus Door</b> (big fallen XP payouts), and <b>Bounty Board</b> (red <code>☠</code> Tier II buff bar). The <b>OATHS</b> results screen now paginates cleanly.",
+          "<b>Forbidden Forge Expansion:</b> Added <b>Wallet</b>, <b>Red Candle</b>, <b>Fire Rod</b>, <b>Blue Ring</b>, <b>Red Ring</b>, and <b>Pegasus Shoes</b> to the Forbidden Forge trait pool, and unlocked Forge re-entry for past Forge holders (under 4 traits) so they can return and expand their Mystic Relic to Tier II (3 traits) and Tier III (4 traits).",
           "<b>Pegasus Shoes &amp; Cursed Dice Protection:</b> <b>Pegasus Shoes</b> now trigger on Friendly Larry (Flute) visits, and <b>Cursed Dice</b> Tier II/III now protects <b>Legendaries</b> and newly forged <b>Full Triforces</b> in addition to Epics."
         ]
       }
