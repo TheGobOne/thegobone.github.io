@@ -734,7 +734,7 @@
 <script>
 const RANKS = [[0,"Slime"],[30,"Red Slime"],[90,"Drakee"],[170,"Ghost"],[260,"Magician"],[370,"Magidrakee"],[500,"Scorpion"],[640,"Druin"],[790,"Poltergeist"],[960,"Droll"],[1130,"Skeleton"],[1320,"Warlock"],[1520,"Metal Scorpion"],[1720,"Wolf"],[1940,"Wraith"],[2170,"Metal Slime"],[2400,"Drakeema"],[2650,"Druinlord"],[2900,"Drollmagi"],[3160,"Wolflord"],[3440,"Wraith Knight"],[3710,"Rogue Scorpion"],[4000,"Specter"],[4300,"Wyvern"],[4600,"Demon Knight"],[4910,"Werewolf"],[5230,"Magiwyvern"],[5550,"Goldman"],[5890,"Knight"],[6220,"Starwyvern"],[6570,"Wizard"],[6930,"Green Dragon"],[7290,"Axe Knight"],[7650,"Blue Dragon"],[8030,"Golem"],[8410,"Armored Knight"],[8800,"Stoneman"],[9190,"Red Dragon"],[9590,"Dragonlord I"],[10000,"Dragonlord II"]];
 const TOP_XP = RANKS[RANKS.length - 1][0], MAX_BANKED_XP = 2500;
-const bankedXpOf = h => Math.min(MAX_BANKED_XP, (+(h && h.bankedXp) || 0) + Math.max(0, (+(h && h.xp) || 0) - TOP_XP));
+const bankedXpOf = h => (+(h && h.bankedXp) || 0) + Math.max(0, (+(h && h.xp) || 0) - TOP_XP);
 const displayXpOf = h => Math.min(TOP_XP, +(h && h.xp) || 0);
 const totalXpOf = h => displayXpOf(h) + bankedXpOf(h);
 const RARITY_ORDER = ["legendary", "epic", "rare", "uncommon", "common"];
@@ -853,7 +853,7 @@ const CHANGELOG = [
       {
         title: "Progression & Fixes",
         items: [
-          "<b>Banked XP Cap (2,500 XP):</b> Overflow XP earned past <b>10,000 XP</b> (Dragonlord II) now caps at <b>2,500 banked XP</b> for your next Mystic Oath.",
+          "<b>Banked XP Cap (2,500 XP):</b> Overflow XP earned past <b>10,000 XP</b> (Dragonlord II) now caps at <b>2,500 banked XP</b> for your next Mystic Oath — except <b>Evil Larry</b> wins, which can still overflow all <b>5,000 XP</b>.",
           "<b>Golden Chest Fix:</b> A <b>Golden Chest</b> can no longer drop another Golden Chest for anyone in the party."
         ]
       }
@@ -1405,7 +1405,7 @@ function openHero(key, pushHash = true, forceLive = false) {
       <div class="xp-bar ${next ? "" : "max"}" style="height:10px;margin-top:7px"><i style="width:${pct.toFixed(1)}%"></i></div>
       <div style="font-size:12px;color:var(--muted);margin-top:6px">
         ${next ? `${Math.round(pct)}% to Max Rank · ${(next[0] - curXp).toLocaleString()} XP to <b>${esc(h.mystic === "minus" ? `World -${idx + 2}` : next[1])}</b>` : `<span style="color:var(--gold)">★ Top Rank Reached! Type <b>!oath</b> in chat to visit The Mystic.</span>`}
-        ${banked > 0 ? `<div style="margin-top:5px;color:var(--legend);font-weight:700">✦ +${banked.toLocaleString()} / ${MAX_BANKED_XP.toLocaleString()} overflow XP banked for next Mystic Oath</div>` : ""}
+        ${banked > 0 ? `<div style="margin-top:5px;color:var(--legend);font-weight:700">✦ +${banked.toLocaleString()}${banked <= MAX_BANKED_XP ? ` / ${MAX_BANKED_XP.toLocaleString()}` : ""} overflow XP banked for next Mystic Oath</div>` : ""}
       </div>
     </div>
 
