@@ -1043,6 +1043,8 @@ const starHtml = p => {
   return `<span class="star-badge${n >= 10 ? " d2" : ""}" title="${n} Mystic Oath${n === 1 ? "" : "s"} sworn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.2 L15.4 7.7 L22.6 8.8 L17.4 13.9 L18.6 21.1 L12 17.7 L5.4 21.1 L6.6 13.9 L1.4 8.8 L8.6 7.7 Z" fill="#FFD700" stroke="#B88000" stroke-width="1.2" stroke-linejoin="round"/></svg><b>${n}</b></span>`;
 };
 const itemEntries = (h, includeRetired = false) => Object.entries(h.items || {}).filter(([k, v]) => +v > 0 && (includeRetired ? !!itemRarityOf(k) : !!ITEM_RARITY[k]));
+const gearEntries = (h, includeRetired = false) => itemEntries(h, includeRetired).filter(([k]) => k !== "ticket");
+const ticketsOf = h => Math.max(0, Math.floor(+(h && h.items && h.items.ticket) || 0));
 const relTime = isoOrMs => {
   const ms = typeof isoOrMs === "number" ? isoOrMs : Date.parse(isoOrMs);
   if (!Number.isFinite(ms)) return "";
@@ -1065,7 +1067,8 @@ function renderStats() {
   const st = src.stats || {};
   const hs = src.heroes || [];
   const liveHs = (DATA && DATA.heroes) || [];
-  const liveItemsFound = DATA ? (DATA.seenItems || []).filter(k => ITEM_RARITY[k]).length : 0;
+  const lootKeys = Object.keys(ITEM_RARITY).filter(k => ITEM_RARITY[k] !== "reward");
+  const liveItemsFound = DATA ? (DATA.seenItems || []).filter(k => ITEM_RARITY[k] && ITEM_RARITY[k] !== "reward").length : 0;
   const oathsSet = new Set([...((DATA && DATA.seenOaths) || []), "forge", "minus"]);
   liveHs.forEach(h => { if (h.mystic) oathsSet.add(h.mystic); if (h.forged) oathsSet.add("forge"); (h.oaths || []).forEach(o => o && oathsSet.add(o)); });
   const oathsFound = [...oathsSet].filter(id => PATH_BY_ID[id]).length;
@@ -1078,7 +1081,7 @@ function renderStats() {
   }
   document.getElementById("cntHeroes").textContent = hs.length;
   if (DATA) {
-    document.getElementById("cntItems").textContent = `${liveItemsFound}/${Object.keys(ITEM_RARITY).length}`;
+    document.getElementById("cntItems").textContent = `${liveItemsFound}/${lootKeys.length}`;
     document.getElementById("cntOaths").textContent = `${oathsFound}/${MYSTIC_PATHS.length}`;
     document.getElementById("cntBattles").textContent = (DATA.recentBattles || []).length;
   }
@@ -1101,7 +1104,7 @@ function renderStats() {
       ["Battles Logged", st.totalBattles || 0, ""],
       ["Win Rate", st.totalBattles ? `${st.winRate}%` : "—", "green"],
       ["Oaths Sworn ★", totalStars, "gold"],
-      ["Items Unlocked", `${liveItemsFound}/${Object.keys(ITEM_RARITY).length}`, ""]
+      ["Items Unlocked", `${liveItemsFound}/${lootKeys.length}`, ""]
     ];
   }
   document.getElementById("statsGrid").innerHTML = cards.map(([k, v, cls]) =>
@@ -1181,7 +1184,7 @@ function renderHeroes() {
     rawxp: (a, b) => totalXpOf(b) - totalXpOf(a) || (b.prestige || 0) - (a.prestige || 0) || (b.battles || 0) - (a.battles || 0),
     prestige: (a, b) => (b.prestige || 0) - (a.prestige || 0) || totalXpOf(b) - totalXpOf(a),
     battles: (a, b) => (b.battles || 0) - (a.battles || 0) || totalXpOf(b) - totalXpOf(a),
-    items: (a, b) => itemEntries(b, isArch).reduce((t, [, v]) => t + (+v), 0) - itemEntries(a, isArch).reduce((t, [, v]) => t + (+v), 0) || totalXpOf(b) - totalXpOf(a),
+    items: (a, b) => gearEntries(b, isArch).reduce((t, [, v]) => t + (+v), 0) - gearEntries(a, isArch).reduce((t, [, v]) => t + (+v), 0) || totalXpOf(b) - totalXpOf(a),
     name: (a, b) => (a.name || a.key).localeCompare(b.name || b.key)
   }[curSort] || ((a, b) => (b.prestige || 0) - (a.prestige || 0) || totalXpOf(b) - totalXpOf(a));
   list.sort(cmp);
@@ -1199,9 +1202,10 @@ function renderHeroes() {
     const marks = marksOf(h);
     const sworn = oathsSwornOf(h);
     const tier = mp ? Math.min(3, Math.max(1, +h.oathTier || 1)) : 1;
-    const inv = itemEntries(h, isArch);
+    const inv = gearEntries(h, isArch);
     const totalGear = inv.reduce((t, [, v]) => t + (+v), 0);
-    const tiers = RARITY_ORDER.filter(r => inv.some(([k]) => itemRarityOf(k) === r));
+    const tickets = isArch ? 0 : ticketsOf(h);
+    const tiers = RARITY_ORDER.filter(r => r !== "reward" && inv.some(([k]) => itemRarityOf(k) === r));
     const col = heroColor(h);
     const showHandle = h.alias && h.alias.toLowerCase() !== h.key;
     const maxRank = h.mystic === "minus" ? "-40" : "40";
@@ -1224,6 +1228,7 @@ function renderHeroes() {
           ${sworn.length ? `<span class="oath-stars">${sworn.map(id => { const p = PATH_BY_ID[id], st = starTierOf(h, id), tLbl = st >= 2 ? " " + romanTier(st) : ""; const tip = id === h.mystic ? `${p.name}${tLbl} (Active Oath · Star Mark on switch: ${markTextOf(p, st)})` : `${p.name}${tLbl} — ${p.id === "forge" ? markTextOf(p, st) : `Mark${tLbl}: ` + markTextOf(p, st)}`; return oathStarSvg(p.color, tip, { tier: st }); }).join("")}</span>` : ""}
         </div>
         <div class="h-meta">
+          ${tickets > 0 ? `<div style="color:#38E0D0" title="${tickets}/20 Battle Tickets (auto-joins battles while away)"><b>${tickets}</b>/20 ticket${tickets === 1 ? "" : "s"}</div>` : ""}
           <div><b>${totalGear}</b> item${totalGear === 1 ? "" : "s"}</div>
           <div>${h.battles || 0} battle${(h.battles || 0) === 1 ? "" : "s"}</div>
           ${tiers.length ? `<div class="rarity-dots">${tiers.map(t => `<i class="rdot" style="background:${RARITY_COLOR[t]}" title="${RARITY_NAME[t]}"></i>`).join("")}</div>` : ""}
@@ -1378,6 +1383,7 @@ function openHero(key, pushHash = true, forceLive = false) {
   ((DATA && DATA.heroes) || []).forEach(x => { if (x.mystic) seenOaths.add(x.mystic); if (x.forged) seenOaths.add("forge"); (x.oaths || []).forEach(o => o && seenOaths.add(o)); });
   const tier = mp ? Math.min(3, Math.max(1, +h.oathTier || 1)) : 1;
   const col = heroColor(h);
+  const tickets = isArch ? 0 : ticketsOf(h);
   const inv = itemEntries(h, isArch).sort((a, b) => RARITY_ORDER.indexOf(itemRarityOf(a[0])) - RARITY_ORDER.indexOf(itemRarityOf(b[0])));
   const passed = h.scavGifted && typeof h.scavGifted === "object" ? Object.entries(h.scavGifted).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]) : [];
   const passedTotal = passed.reduce((a, [, c]) => a + c, 0);
@@ -1421,6 +1427,7 @@ function openHero(key, pushHash = true, forceLive = false) {
       <div style="font-size:12px;color:var(--muted);margin-top:6px">
         ${next ? `${Math.round(pct)}% to Max Rank · ${(next[0] - curXp).toLocaleString()} XP to <b>${esc(h.mystic === "minus" ? `World -${idx + 2}` : next[1])}</b>` : `<span style="color:var(--gold)">★ Top Rank Reached! Type <b>!oath</b> in chat to visit The Mystic.</span>`}
         ${banked > 0 ? `<div style="margin-top:5px;color:var(--legend);font-weight:700">✦ +${banked.toLocaleString()}${banked <= MAX_BANKED_XP ? ` / ${MAX_BANKED_XP.toLocaleString()}` : ""} overflow XP banked for next Mystic Oath</div>` : ""}
+        ${tickets > 0 ? `<div style="margin-top:5px;color:#38E0D0;font-weight:700">✦ ${tickets} / 20 Battle Ticket${tickets === 1 ? "" : "s"} (auto-joins battles while away)</div>` : ""}
       </div>
     </div>
 
