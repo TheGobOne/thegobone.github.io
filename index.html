@@ -737,10 +737,10 @@ const TOP_XP = RANKS[RANKS.length - 1][0], MAX_BANKED_XP = 2500;
 const bankedXpOf = h => (+(h && h.bankedXp) || 0) + Math.max(0, (+(h && h.xp) || 0) - TOP_XP);
 const displayXpOf = h => Math.min(TOP_XP, +(h && h.xp) || 0);
 const totalXpOf = h => displayXpOf(h) + bankedXpOf(h);
-const RARITY_ORDER = ["legendary", "epic", "rare", "uncommon", "common", "reward"];
-const RARITY_COLOR = { common: "#F2F7EE", uncommon: "#60BE20", rare: "#40A0FF", epic: "#FF69B4", legendary: "#FF9A1F", reward: "#38E0D0" };
-const RARITY_NAME = { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary", reward: "Channel Points" };
-const ITEM_RARITY = {"bomb":"common","woodsword":"common","cross":"uncommon","hammer":"uncommon","whitesword":"uncommon","glove":"uncommon","fire":"uncommon","thunder":"uncommon","reflect":"uncommon","magicalsword":"rare","trophy":"rare","raft":"rare","power":"rare","clock":"rare","silverarrow":"rare","tri_wisdom":"rare","tri_power":"rare","tri_courage":"rare","mastersword":"epic","flute":"epic","bow":"epic","magickey":"epic","triforce":"epic","corruptedflute":"legendary","ocarina":"legendary","chest":"legendary","key":"common","bluecandle":"common","rupees":"common","stopwatch":"uncommon","shuriken":"common","poison":"uncommon","bluerupee":"uncommon","redrupee":"rare","wallet":"rare","redcandle":"rare","bluering":"rare","gauntlet":"epic","firerod":"epic","redring":"epic","pegasus":"legendary","ticket":"reward"};
+const RARITY_ORDER = ["legendary", "epic", "rare", "uncommon", "common"];
+const RARITY_COLOR = { common: "#F2F7EE", uncommon: "#60BE20", rare: "#40A0FF", epic: "#FF69B4", legendary: "#FF9A1F" };
+const RARITY_NAME = { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
+const ITEM_RARITY = {"bomb":"common","woodsword":"common","cross":"uncommon","hammer":"uncommon","whitesword":"uncommon","glove":"uncommon","fire":"uncommon","thunder":"uncommon","reflect":"uncommon","magicalsword":"rare","trophy":"rare","raft":"rare","power":"rare","clock":"rare","silverarrow":"rare","tri_wisdom":"rare","tri_power":"rare","tri_courage":"rare","mastersword":"epic","flute":"epic","bow":"epic","magickey":"epic","triforce":"epic","corruptedflute":"legendary","ocarina":"legendary","chest":"legendary","key":"common","bluecandle":"common","rupees":"common","stopwatch":"uncommon","shuriken":"common","poison":"uncommon","bluerupee":"uncommon","redrupee":"rare","wallet":"rare","redcandle":"rare","bluering":"rare","gauntlet":"epic","firerod":"epic","redring":"epic","pegasus":"legendary"};
 const RETIRED_RARITY = {"fairy":"common","pbag":"common","doll":"common","potion":"common","water":"common","candle":"uncommon","life":"rare"};
 const itemRarityOf = k => ITEM_RARITY[k] || RETIRED_RARITY[k] || null;
 const ITEM_NAMES = {"fairy":"Fairy","doll":"Link Doll","potion":"Red Potion","water":"Water of Life","candle":"Candle","life":"Life","pbag":"P Bag","bomb":"Bomb","woodsword":"Wood Sword","cross":"Shield","hammer":"Hammer","whitesword":"White Sword","glove":"Glove","fire":"Fire","thunder":"Thunder","reflect":"Reflect","magicalsword":"Magical Sword","trophy":"Trophy","raft":"Raft","power":"Power Bracelet","clock":"Clock","silverarrow":"Silver Arrow","tri_wisdom":"Triforce of Wisdom","tri_power":"Triforce of Power","tri_courage":"Triforce of Courage","mastersword":"Master Sword","flute":"Flute","bow":"Bow","magickey":"Magic Key","triforce":"Triforce","corruptedflute":"Corrupted Flute","ocarina":"Ocarina","chest":"Golden Chest","key":"Key","bluecandle":"Blue Candle","rupees":"Green Rupee","stopwatch":"Stopwatch","shuriken":"Shuriken","poison":"Poison","bluerupee":"Blue Rupee","redrupee":"Red Rupee","wallet":"Wallet","redcandle":"Red Candle","bluering":"Blue Ring","gauntlet":"Gauntlet Token","firerod":"Fire Rod","redring":"Red Ring","pegasus":"Pegasus Shoes","ticket":"Ticket"};
@@ -1175,7 +1175,7 @@ function renderHeroes() {
       const markNames = marksOf(h).map(id => PATH_BY_ID[id].name.toLowerCase()).join(" ");
       const itemNames = itemEntries(h, isArch).map(([k]) => (ITEM_NAMES[k] || k).toLowerCase()).join(" ");
       return h.key.includes(q) || (h.name || "").toLowerCase().includes(q) || (h.alias || "").toLowerCase().includes(q) || (h.twinName || "").toLowerCase().includes(q)
-        || rankLabel(h).toLowerCase().includes(q) || (mp && mp.name.toLowerCase().includes(q)) || markNames.includes(q) || itemNames.includes(q);
+        || rankLabel(h).toLowerCase().includes(q) || (mp && mp.name.toLowerCase().includes(q)) || markNames.includes(q) || itemNames.includes(q) || (!isArch && ticketsOf(h) > 0 && "tickets".includes(q));
     });
   }
 
@@ -1241,7 +1241,7 @@ function renderItems() {
   if (!DATA) return;
   const wrap = document.getElementById("itemsContent");
   const hs = DATA.heroes || [];
-  const seen = new Set([...(DATA.seenItems || []), "ticket"]);
+  const seen = new Set(DATA.seenItems || []);
   hs.forEach(h => itemEntries(h).forEach(([k]) => seen.add(k)));
   wrap.innerHTML = RARITY_ORDER.map(tier => {
     const keys = Object.keys(ITEM_RARITY).filter(k => ITEM_RARITY[k] === tier);
