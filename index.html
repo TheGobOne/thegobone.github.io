@@ -741,10 +741,10 @@ const RARITY_ORDER = ["legendary", "epic", "rare", "uncommon", "common", "reward
 const RARITY_COLOR = { common: "#F2F7EE", uncommon: "#60BE20", rare: "#40A0FF", epic: "#FF69B4", legendary: "#FF9A1F", reward: "#38E0D0" };
 const RARITY_NAME = { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary", reward: "Channel Points" };
 const ITEM_RARITY = {"bomb":"common","woodsword":"common","cross":"uncommon","hammer":"uncommon","whitesword":"uncommon","glove":"uncommon","fire":"uncommon","thunder":"uncommon","reflect":"uncommon","magicalsword":"rare","trophy":"rare","raft":"rare","power":"rare","clock":"rare","silverarrow":"rare","tri_wisdom":"rare","tri_power":"rare","tri_courage":"rare","mastersword":"epic","flute":"epic","bow":"epic","magickey":"epic","triforce":"epic","corruptedflute":"legendary","ocarina":"legendary","chest":"legendary","key":"common","bluecandle":"common","rupees":"common","stopwatch":"uncommon","shuriken":"common","poison":"uncommon","bluerupee":"uncommon","redrupee":"rare","wallet":"rare","redcandle":"rare","bluering":"rare","gauntlet":"epic","firerod":"epic","redring":"epic","pegasus":"legendary","ticket":"reward"};
-const RETIRED_RARITY = {"fairy":"common","pbag":"common","doll":"common","potion":"common","water":"common","candle":"uncommon","life":"uncommon"};
+const RETIRED_RARITY = {"fairy":"common","pbag":"common","doll":"common","potion":"common","water":"rare","candle":"uncommon","life":"uncommon"};
 const itemRarityOf = k => ITEM_RARITY[k] || RETIRED_RARITY[k] || null;
 const ITEM_NAMES = {"fairy":"Fairy","doll":"Link Doll","potion":"Red Potion","water":"Water of Life","candle":"Candle","life":"Life","pbag":"P Bag","bomb":"Bomb","woodsword":"Wood Sword","cross":"Shield","hammer":"Hammer","whitesword":"White Sword","glove":"Glove","fire":"Fire","thunder":"Thunder","reflect":"Reflect","magicalsword":"Magical Sword","trophy":"Trophy","raft":"Raft","power":"Power Bracelet","clock":"Clock","silverarrow":"Silver Arrow","tri_wisdom":"Triforce of Wisdom","tri_power":"Triforce of Power","tri_courage":"Triforce of Courage","mastersword":"Master Sword","flute":"Flute","bow":"Bow","magickey":"Magic Key","triforce":"Triforce","corruptedflute":"Corrupted Flute","ocarina":"Ocarina","chest":"Golden Chest","key":"Key","bluecandle":"Blue Candle","rupees":"Green Rupee","stopwatch":"Stopwatch","shuriken":"Shuriken","poison":"Poison","bluerupee":"Blue Rupee","redrupee":"Red Rupee","wallet":"Wallet","redcandle":"Red Candle","bluering":"Blue Ring","gauntlet":"Gauntlet Token","firerod":"Fire Rod","redring":"Red Ring","pegasus":"Pegasus Shoes","ticket":"Ticket"};
-const ITEM_INFO = {"bow":"Always targets the weakest enemy.","bomb":"R1: 4 dmg to all enemies (1 use).","woodsword":"R1: +1 dmg forever.","whitesword":"+1 dmg forever.","magicalsword":"+1 dmg & 20% splash to a 2nd enemy.","mastersword":"+2 dmg (+4 vs bosses) forever.","fire":"10% / 20% / 30% chance to splash a 2nd enemy (×1/2/3).","thunder":"Once/fight: 3 / 5 / 8 dmg to all enemies on 1st ally KO (×1/2/3).","reflect":"15% / 25% / 35% chance to bounce a KO back for 2× dmg (×1/2/3).","doll":"Revives 1 downed ally mid-fight (1 use · retired).","water":"Beta Season item (retired before Season 1).","candle":"Beta Season item (retired before Season 1).","life":"Last standing hero revives a downed ally once/fight (retired).","clock":"Next battle starts in 10 min (used on drop).","hammer":"12.5% / 25% / 50% chance for double dmg (×1/2/3).","cross":"Blocks KOs: R1 100%, R2 75%, R3 50% (×1/2/3).","flute":"Next battle: Larry visits and gives everyone +1,000 XP (1 use).","trophy":"+10% XP forever.","raft":"Next battle is a palace boss (1 use).","power":"R1: +(rank + 10) bonus dmg (1 use).","silverarrow":"3+ non-swarm enemies: insta-kills the weakest guard (1 use).","potion":"Blocks your 1st KO blow (1 use · retired).","pbag":"+50% XP if standing on a win (1 use · retired).","glove":"+1 dmg forever.","tri_wisdom":"+5% XP (3 pieces forge Triforce).","tri_power":"+5% XP (3 pieces forge Triforce).","tri_courage":"+5% XP (3 pieces forge Triforce).","triforce":"+25% XP forever (forged from all 3 pieces).","corruptedflute":"???","ocarina":"While you join, everyone in the party hits +1.","chest":"Next boss win: every hero gets a Rare or better item (1 use).","magickey":"Rolls loot 2× and keeps the rarer item.","fairy":"1 downed hero keeps full XP on a win (1 use · retired).","key":"Rolls loot 2× and keeps the rarer item (1 use).","bluecandle":"R1: burns a foe 2 dmg/round for 3 rounds, or flares for +4 instant fire dmg if all foes already burn (1 use).","rupees":"Buys back 1 XP when you fall in a win (1 use).","stopwatch":"Next battle starts 1–2 min sooner; stacks up to 5 min/battle (1 use).","shuriken":"R1: +4 dmg to one enemy (1 use).","poison":"R1–4: 1 dmg a round to every enemy (1 use).","bluerupee":"Buys back 5 XP when you fall in a win (1 use).","redrupee":"Buys back 20 XP when you fall in a win (1 use).","wallet":"Hold up to 3 of each Rupee.","redcandle":"R1: burns a foe, 2 dmg a round for 3 rounds, every battle.","bluering":"5% fewer knockouts forever (replaced by the Red Ring).","gauntlet":"Join a battle to launch 5 escalating waves back-to-back; keep all loot from cleared waves (1 use).","firerod":"R1: burns every enemy, 2 dmg a round for 4 rounds, every battle.","redring":"10% fewer knockouts forever (replaces the Blue Ring).","pegasus":"While you join, the next battle starts 2 min sooner (down to 8 min, even with a Clock!).","ticket":"Channel Points reward (+5 / +10 packs, max 20 stacked): auto-joins battles while away (1 ticket per battle; 50% reduced loot odds while AFK). Typing !battle saves your ticket for full odds."};
+const ITEM_INFO = {"bow":"Always targets the weakest enemy.","bomb":"R1: 4 dmg to all enemies (1 use).","woodsword":"R1: +1 dmg forever.","whitesword":"+1 dmg forever.","magicalsword":"+1 dmg & 20% splash to a 2nd enemy.","mastersword":"+2 dmg (+4 vs bosses) forever.","fire":"10% / 20% / 30% chance to splash a 2nd enemy (×1/2/3).","thunder":"Once/fight: 3 / 5 / 8 dmg to all enemies on 1st ally KO (×1/2/3).","reflect":"15% / 25% / 35% chance to bounce a KO back for 2× dmg (×1/2/3).","doll":"Revives 1 downed ally mid-fight (1 use · retired).","water":"Beta Season item (retired before Season 1).","candle":"Beta Season item (retired before Season 1).","life":"Last standing hero revives a downed ally once/fight (retired).","clock":"Next battle starts in 10 min (used on drop).","hammer":"12.5% / 25% / 50% chance for double dmg (×1/2/3).","cross":"Blocks KOs: R1 100%, R2 75%, R3 50% (×1/2/3).","flute":"Next battle: Larry visits and gives everyone +1,000 XP (1 use).","trophy":"+10% XP forever.","raft":"Next battle is a palace boss (1 use).","power":"R1: +(rank + 10) bonus dmg (1 use).","silverarrow":"3+ non-swarm enemies: insta-kills the weakest guard (1 use).","potion":"Blocks your 1st KO blow (1 use · retired).","pbag":"+50% XP if standing on a win (1 use · retired).","glove":"+1 dmg forever.","tri_wisdom":"+5% XP (3 pieces forge Triforce).","tri_power":"+5% XP (3 pieces forge Triforce).","tri_courage":"+5% XP (3 pieces forge Triforce).","triforce":"+25% XP forever (forged from all 3 pieces).","corruptedflute":"???","ocarina":"While you join, everyone in the party hits +1.","chest":"Next boss win: every hero gets a Rare or better item (1 use).","magickey":"Rolls loot 2× and keeps the rarer item.","fairy":"1 downed hero keeps full XP on a win (1 use · retired).","key":"Rolls loot 2× and keeps the rarer item (1 use).","bluecandle":"R1: burns a foe 2 dmg/round for 3 rounds, or flares for +4 instant fire dmg if all foes already burn (1 use).","rupees":"Buys back 1 XP when you fall in a win (1 use).","stopwatch":"Next battle starts 1–2 min sooner; stacks up to 5 min/battle (1 use).","shuriken":"R1: +4 dmg to one enemy (1 use).","poison":"R1–4: 1 dmg a round to every enemy (1 use).","bluerupee":"Buys back 5 XP when you fall in a win (1 use).","redrupee":"Buys back 20 XP when you fall in a win (1 use).","wallet":"Hold up to 3 of each Rupee.","redcandle":"R1: burns a foe, 2 dmg a round for 3 rounds, every battle.","bluering":"5% fewer knockouts forever (replaced by the Red Ring).","gauntlet":"Join a battle to launch 5 escalating waves back-to-back; keep all loot from cleared waves (1 use).","firerod":"R1: burns every enemy, 2 dmg a round for 4 rounds, every battle.","redring":"10% fewer knockouts forever (replaces the Blue Ring).","pegasus":"While you join, the next battle starts 2 min sooner (down to 8 min, even with a Clock!).","ticket":"Channel Points reward (+5 / +10 packs, max 20 stacked): auto-joins battles while away (1 ticket per battle; half XP and half loot odds while AFK, one-use items stay in your inventory, live joiners get the boss drop first, and event items like the Flute wait until you join live). Typing !battle saves your ticket for full odds."};
 const MYSTIC_PATHS = [
   { id:"minus", name:"THE MINUS DOOR", color:"#B66DFF", hint:"Step past the edge of the map.", rule:"Ranks count down (World -1 to -40). 2× KO chance; all shields, reflect & saves disabled. Die for 2× XP + 10% per fallen hero.", t2:"Can't be knocked out in Round 1.", t3:"When you fall, deal your rank in damage to the leader.", mark:"+3% XP when you fall.", marks:["+3% XP when you fall.", "+6% XP when you fall.", "+9% XP when you fall."], markScale:"+3% / +6% / +9% XP when you fall." },
   { id:"scavenger", name:"THE SCAVENGER'S SACK", color:"#60BE20", hint:"Leave the glory. Take the spoils.", rule:"-35% XP. Roll loot twice, +50% Rare/Epic odds, and capped duplicate Common, Uncommon & Rare/Epic drops pass off to teammates.", t2:"A third loot roll on boss wins.", t3:"Duplicate gifts go to the teammate with the fewest items.", mark:"+2% item drop odds.", marks:["+2% item drop odds.", "+4% item drop odds.", "+6% item drop odds."], markScale:"+2% / +4% / +6% item drop odds." },
@@ -846,9 +846,24 @@ const DEFAULT_COLORS = ["#FF6B6B", "#40C8FF", "#9ACD32", "#FFD700", "#FF69B4", "
 const CHANGELOG_KEY = "tgoChangelogSeen";
 const CHANGELOG = [
   {
+    id: "2026-12-20",
+    date: "Dec 20, 2026",
+    tag: "Latest",
+    sections: [
+      {
+        title: "Ticket Rules, Enemy Levels & Fixes",
+        items: [
+          "<b>Battle Tickets (AFK):</b> Auto-joined tickets now earn <b>half XP</b> and roll loot at <b>half odds</b>. They don't use or spend one-use items, which stay in your inventory until you join live. Live <code>!battle</code> joiners get the Palace Boss's guaranteed drop first. Flute, Raft, Gauntlet Token, Golden Chest, Pegasus Shoes and Stopwatch wait until you join live.",
+          "<b>Enemy Levels:</b> Enemy strength now climbs steadily from <b>LV 1</b> to <b>LV 8</b>. Squads, solo fights and guards were re-tuned, and the same enemy level can't come up twice in a row. Palace Bosses were re-tuned to match.",
+          "<b>Retired Items:</b> <b>Fairy</b>, <b>P Bag</b>, <b>Link Doll</b> and <b>Red Potion</b> are retired. They can't drop or be given, and no hero holds one.",
+          "<b>Fixes:</b> The Shady Coin twin's first-KO dodge now shows on screen. Tier II prophecies that miss by one round count on Recent Battles. Tower Terrors pops up for tied 20s. Deleted chat messages disappear from the chat overlays. The idea vote button works again, and the rename box checks name length straight away."
+        ]
+      }
+    ]
+  },
+  {
     id: "2026-12-17",
     date: "Dec 17, 2026",
-    tag: "Latest",
     sections: [
       {
         title: "Battle Tickets, Oath Pacing & Fixes",
@@ -1327,6 +1342,7 @@ function renderBattles() {
     if (b.chest) notes.push(`<span class="b-chip" style="border-color:rgba(255,154,31,0.55);color:var(--legend)">✦ ${esc(nameOf(b.chest))}'s Golden Chest</span>`);
     if (b.prophecyHit && b.prophecyHit.length) notes.push(`<span class="b-chip" style="border-color:rgba(255,215,0,0.5);color:var(--gold)">✦ Prophecy Hit: ${b.prophecyHit.map(k => esc(nameOf(k))).join(", ")} (R${b.rounds})</span>`);
     if (b.prophecySideHit && b.prophecySideHit.length) notes.push(`<span class="b-chip" style="border-color:rgba(255,215,0,0.35);color:var(--gold)">✦ Side Prophecy: ${b.prophecySideHit.map(k => esc(nameOf(k))).join(", ")} (R${b.rounds}, ½×)</span>`);
+    if (b.prophecyNearHit && b.prophecyNearHit.length) notes.push(`<span class="b-chip" style="border-color:rgba(255,215,0,0.25);color:var(--gold)">✦ Near Prophecy: ${b.prophecyNearHit.map(k => esc(nameOf(k))).join(", ")} (R${b.rounds}, +15% XP)</span>`);
     if (b.bounties && b.bounties.length) notes.push(`<span class="b-chip" style="border-color:rgba(255,82,82,0.5);color:#FF7070">☠ Bounty: ${b.bounties.map(k => esc(nameOf(k))).join(", ")}</span>`);
     (b.rares || []).forEach(r => {
       const col = RARITY_COLOR[ITEM_RARITY[r.k]] || "#FF69B4";
@@ -1355,7 +1371,7 @@ function renderBattles() {
         <div class="b-left">
           <span class="b-res ${b.won ? "win" : "wipe"}">${b.won ? "VICTORY" : "WIPED"}</span>
           <span class="b-foe ${b.boss ? "boss" : ""}">${esc(b.foe)}${b.boss ? " ★ BOSS" : ""}</span>
-          <span class="b-tags">LV ${b.level} · Round ${b.rounds} · ${b.party} heroes${b.formation ? ` · ${esc(b.formation)}` : ""}${b.drops ? ` · ${b.drops} drop${b.drops === 1 ? "" : "s"}` : ""}</span>
+          <span class="b-tags">LV ${b.level} · Round ${b.rounds} · ${b.party} heroes${b.formation && !b.boss ? ` · ${esc(b.formation === "boss" ? "solo" : b.formation)}` : ""}${b.drops ? ` · ${b.drops} drop${b.drops === 1 ? "" : "s"}` : ""}</span>
         </div>
         <span class="b-time">${relTime(b.t)}</span>
       </div>
@@ -1525,7 +1541,7 @@ function openHero(key, pushHash = true, forceLive = false) {
         ${heroBattles.map(b => b.event === "flute"
           ? `<div style="font-size:13px;color:var(--pink)">♪ Friendly Larry visit · <span style="color:var(--dim)">${relTime(b.t)}</span></div>`
           : b.gauntlet
-            ? `<div style="font-size:13px"><span style="color:${(b.wavesCleared || 0) >= (b.wavesTotal || 5) ? "var(--green)" : (b.wavesCleared || 0) > 0 ? "var(--gold)" : "#FF5A4E"};font-weight:700">${(b.wavesCleared || 0) >= (b.wavesTotal || 5) ? `CLEARED ${b.wavesTotal || 5}/${b.wavesTotal || 5}` : `${b.wavesCleared || 0}/${b.wavesTotal || 5} WAVES`}</span> · <b>The Gauntlet</b> (${b.rounds} rnds) · <span style="color:var(--dim)">${relTime(b.t)}</span></div>`
+            ? `<div style="font-size:13px"><span style="color:${(b.wavesCleared || 0) >= (b.wavesTotal || 5) ? "var(--green)" : (b.wavesCleared || 0) > 0 ? "var(--gold)" : "#FF5A4E"};font-weight:700">${(b.wavesCleared || 0) >= (b.wavesTotal || 5) ? `CLEARED ${b.wavesTotal || 5}/${b.wavesTotal || 5}` : (b.wavesCleared || 0) > 0 ? `${b.wavesCleared}/${b.wavesTotal || 5} WAVES` : "WIPED"}</span> · <b>The Gauntlet</b> (${b.rounds} rnds) · <span style="color:var(--dim)">${relTime(b.t)}</span></div>`
             : `<div style="font-size:13px"><span style="color:${b.won ? "var(--green)" : "#FF5A4E"};font-weight:700">${b.won ? "WIN" : "WIPE"}</span> vs <b>${esc(b.foe)}</b> (R${b.rounds}) · <span style="color:var(--dim)">${relTime(b.t)}</span></div>`
         ).join("")}
       </div>
@@ -1565,7 +1581,7 @@ function openHero(key, pushHash = true, forceLive = false) {
       return err ? "" : `${cmdWord} ${clean}`;
     };
     inp.oninput = () => { dirty = true; validate(true); };
-    validate(false);
+    validate(inp.value.trim().length > 14);   // a prefilled name over 14 chars shows its error right away
     btn.onclick = () => {
       dirty = true;
       const full = validate(true);
@@ -1834,6 +1850,7 @@ async function loadIdeas(notify = false) {
     const changed = !ideasLoaded || sig !== lastIdeasSig;
     if (notify) showToast("Item ideas refreshed!");
     if (!changed) return;
+    if (votingIds.size) return;   // a vote is saving: keep the objects it is updating, the next poll catches up
     IDEAS = nextItems;
     lastIdeasSig = sig;
     ideasLoaded = true;
@@ -1878,6 +1895,7 @@ async function toggleIdeaVote(id, btn) {
     const freshSet = getVotedSet();
     if (data.voted) freshSet.add(id); else freshSet.delete(id);
     saveVotedSet(freshSet);
+    votingIds.delete(id);
     renderIdeas();
   } catch (err) {
     // Rollback on failure
@@ -1885,10 +1903,9 @@ async function toggleIdeaVote(id, btn) {
     if (wasVoted) rb.add(id); else rb.delete(id);
     saveVotedSet(rb);
     item.votes = prevVotes;
+    votingIds.delete(id);
     renderIdeas();
     showToast("Vote failed — try again!");
-  } finally {
-    votingIds.delete(id);
   }
 }
 function initSubmitForm() {
