@@ -746,14 +746,14 @@ const itemRarityOf = k => ITEM_RARITY[k] || RETIRED_RARITY[k] || null;
 const ITEM_NAMES = {"fairy":"Fairy","doll":"Link Doll","potion":"Red Potion","water":"Water of Life","candle":"Candle","life":"Life","pbag":"P Bag","bomb":"Bomb","woodsword":"Wood Sword","cross":"Shield","hammer":"Hammer","whitesword":"White Sword","glove":"Glove","fire":"Fire","thunder":"Thunder","reflect":"Reflect","magicalsword":"Magical Sword","trophy":"Trophy","raft":"Raft","power":"Power Bracelet","clock":"Clock","silverarrow":"Silver Arrow","tri_wisdom":"Triforce of Wisdom","tri_power":"Triforce of Power","tri_courage":"Triforce of Courage","mastersword":"Master Sword","flute":"Flute","bow":"Bow","magickey":"Magic Key","triforce":"Triforce","corruptedflute":"Corrupted Flute","ocarina":"Ocarina","chest":"Golden Chest","key":"Key","bluecandle":"Blue Candle","rupees":"Green Rupee","stopwatch":"Stopwatch","shuriken":"Shuriken","poison":"Poison","bluerupee":"Blue Rupee","redrupee":"Red Rupee","wallet":"Wallet","redcandle":"Red Candle","bluering":"Blue Ring","gauntlet":"Gauntlet Token","firerod":"Fire Rod","redring":"Red Ring","pegasus":"Pegasus Shoes","ticket":"Ticket"};
 const ITEM_INFO = {"bow":"Always targets the weakest enemy.","bomb":"R1: 4 dmg to all enemies (1 use).","woodsword":"R1: +1 dmg forever.","whitesword":"+1 dmg forever.","magicalsword":"+1 dmg & 20% splash to a 2nd enemy.","mastersword":"+2 dmg (+4 vs bosses) forever.","fire":"10% / 20% / 30% chance to splash a 2nd enemy (×1/2/3).","thunder":"Once/fight: 3 / 5 / 8 dmg to all enemies on 1st ally KO (×1/2/3).","reflect":"15% / 25% / 35% chance to bounce a KO back for 2× dmg (×1/2/3).","doll":"Revives 1 downed ally mid-fight (1 use · retired).","water":"Beta Season item (retired before Season 1).","candle":"Beta Season item (retired before Season 1).","life":"Last standing hero revives a downed ally once/fight (retired).","clock":"Next battle starts in 10 min (used on drop).","hammer":"12.5% / 25% / 50% chance for double dmg (×1/2/3).","cross":"Blocks KOs: R1 100%, R2 75%, R3 50% (×1/2/3).","flute":"Next battle: Larry visits and gives everyone +1,000 XP (1 use).","trophy":"+10% XP forever.","raft":"Next battle is a palace boss (1 use).","power":"R1: +(rank + 10) bonus dmg (1 use).","silverarrow":"3+ non-swarm enemies: insta-kills the weakest guard (1 use).","potion":"Blocks your 1st KO blow (1 use · retired).","pbag":"+50% XP if standing on a win (1 use · retired).","glove":"+1 dmg forever.","tri_wisdom":"+5% XP (3 pieces forge Triforce).","tri_power":"+5% XP (3 pieces forge Triforce).","tri_courage":"+5% XP (3 pieces forge Triforce).","triforce":"+25% XP forever (forged from all 3 pieces).","corruptedflute":"???","ocarina":"While you join, everyone in the party hits +1.","chest":"Next boss win: every hero gets a Rare or better item (1 use).","magickey":"Rolls loot 2× and keeps the rarer item.","fairy":"1 downed hero keeps full XP on a win (1 use · retired).","key":"Rolls loot 2× and keeps the rarer item (1 use).","bluecandle":"R1: burns a foe 2 dmg/round for 3 rounds, or flares for +4 instant fire dmg if all foes already burn (1 use).","rupees":"Buys back 1 XP when you fall in a win (1 use).","stopwatch":"Next battle starts 1–2 min sooner; stacks up to 5 min/battle (1 use).","shuriken":"R1: +4 dmg to one enemy (1 use).","poison":"R1–4: 1 dmg a round to every enemy (1 use).","bluerupee":"Buys back 5 XP when you fall in a win (1 use).","redrupee":"Buys back 20 XP when you fall in a win (1 use).","wallet":"Hold up to 3 of each Rupee.","redcandle":"R1: burns a foe, 2 dmg a round for 3 rounds, every battle.","bluering":"5% fewer knockouts forever (replaced by the Red Ring).","gauntlet":"Join a battle to launch 5 escalating waves back-to-back; keep all loot from cleared waves (1 use).","firerod":"R1: burns every enemy, 2 dmg a round for 4 rounds, every battle.","redring":"10% fewer knockouts forever (replaces the Blue Ring).","pegasus":"While you join, the next battle starts 2 min sooner (down to 8 min, even with a Clock!).","ticket":"Channel Points reward (+5 / +10 packs, max 20 stacked): auto-joins battles while away (1 ticket per battle; half XP and half loot odds while AFK, one-use items stay in your inventory, live joiners get the boss drop first, and event items like the Flute wait until you join live). Typing !battle saves your ticket for full odds."};
 const MYSTIC_PATHS = [
-  { id:"minus", name:"THE MINUS DOOR", color:"#B66DFF", hint:"Step past the edge of the map.", rule:"Ranks count down (World -1 to -40). 2× KO chance; all shields, reflect & saves disabled. Die for 2× XP + 10% per fallen hero.", t2:"Can't be knocked out in Round 1.", t3:"When you fall, deal your rank in damage to the leader.", mark:"+3% XP when you fall.", marks:["+3% XP when you fall.", "+6% XP when you fall.", "+9% XP when you fall."], markScale:"+3% / +6% / +9% XP when you fall." },
+  { id:"minus", name:"THE MINUS DOOR", color:"#B66DFF", hint:"Step past the edge of the map.", rule:"Ranks count down (World -1 to -40). 2× KO chance; all shields, reflect & saves disabled. Die for 2× XP + 10% per fallen !battle hero.", t2:"Can't be knocked out in Round 1.", t3:"When you fall, deal your rank in damage to the leader.", mark:"+3% XP when you fall.", marks:["+3% XP when you fall.", "+6% XP when you fall.", "+9% XP when you fall."], markScale:"+3% / +6% / +9% XP when you fall." },
   { id:"scavenger", name:"THE SCAVENGER'S SACK", color:"#60BE20", hint:"Leave the glory. Take the spoils.", rule:"-35% XP. Roll loot twice, +50% Rare/Epic odds, and capped duplicate Common, Uncommon & Rare/Epic drops pass off to teammates.", t2:"A third loot roll on boss wins.", t3:"Duplicate gifts go to the teammate with the fewest items.", mark:"+2% item drop odds.", marks:["+2% item drop odds.", "+4% item drop odds.", "+6% item drop odds."], markScale:"+2% / +4% / +6% item drop odds." },
   { id:"grave", name:"THE GRAVE PACT", color:"#7CE0D3", hint:"Only the fallen truly strike.", rule:"Downed after Round 1, then haunt a random enemy each round & cut enemy KO odds against living allies by 15%. Full XP on wins.", t2:"Haunt hits add your sword and Glove bonuses.", t3:"Haunt hits also use Hammer and Fire.", mark:"Once/fight: 2 haunt dmg on the round you fall.", marks:["Once/fight: 2 haunt dmg on the round you fall.", "Once/fight: 4 haunt dmg on the round you fall.", "Once/fight: 6 haunt dmg on the round you fall."], markScale:"Once/fight: 2 / 4 / 6 haunt dmg on the round you fall." },
   { id:"coats", name:"THE THREE COATS", color:"#60BE20", hint:"Small alone. Annoying together.", rule:"Split each attack into 3 mini-hits; takes 2 KOs to down you (Shield disabled).", t2:"50% chance Shield blocks Round 1 KOs.", t3:"Shield always blocks Round 1 KOs.", mark:"10% chance to survive your 1st KO each fight (off under Grave Pact or Minus Door).", marks:["10% chance to survive your 1st KO each fight (off under Grave Pact or Minus Door).", "20% chance to survive your 1st KO each fight (off under Grave Pact or Minus Door).", "30% chance to survive your 1st KO each fight (off under Grave Pact or Minus Door)."], markScale:"10% / 20% / 30% chance to survive your 1st KO each fight (off under Grave Pact or Minus Door)." },
   { id:"dice", name:"THE CURSED DICE", color:"#FF69B4", hint:"Feast on gold, or choke on dust.", rule:"Damage multiplies by 0×, 0.5×, 1×, or 2.5× each round. On wins, loot flips: nothing or bumped up 1 rarity tier.", t2:"A loot flip can never delete an Epic, Legendary, or Full Triforce.", t3:"A lost loot flip pays +25% XP.", mark:"10% chance on Round 1 for +3 bonus dmg.", marks:["10% chance on Round 1 for +3 bonus dmg.", "20% chance on Round 1 for +3 bonus dmg.", "30% chance on Round 1 for +3 bonus dmg."], markScale:"10% / 20% / 30% chance on Round 1 for +3 bonus dmg." },
   { id:"blade", name:"THE SHADOW'S BLADE", color:"#FF69B4", hint:"Be the sword in another's hand.", rule:"Untargetable; equip onto a random ally each fight, adding your full strike to theirs. Jumps on KO (loses 1 round; gets 1 untargetable grace round if the last ally falls).", t2:"Jumping to a new bearer costs no round.", t3:"2 solo rounds when no bearer is left (was 1).", mark:"Round 1: give +1 dmg to a random ally.", marks:["Round 1: give +1 dmg to a random ally.", "Round 1: give +2 dmg to a random ally.", "Round 1: give +3 dmg to a random ally."], markScale:"Round 1: give +1 / +2 / +3 dmg to a random ally." },
   { id:"martyr", name:"THE MARTYR'S FLAME", color:"#FF9A1F", hint:"In your fall, the tyrant burns.", rule:"The first time you are knocked out each fight, detonate for 8 + your rank to the leader (half to guards/swarms).", t2:"Blast hits guards and swarms for full damage.", t3:"Blast deals 2× damage & you keep full survivor XP when you fall in a win.", mark:"1st KO each fight: 2 fire dmg to the leader.", marks:["1st KO each fight: 2 fire dmg to the leader.", "1st KO each fight: 4 fire dmg to the leader.", "1st KO each fight: 6 fire dmg to the leader."], markScale:"1st KO each fight: 2 / 4 / 6 fire dmg to the leader." },
-  { id:"anchor", name:"THE GOLDEN ANCHOR", color:"#FFD700", hint:"Stand in front so the weak may live.", rule:"3× enemy target weight, -15% KO odds, +1 Shield safe round, +5 XP per soaked hit (max +30 XP/fight).", t2:"Every 3 soaked hits add +3 damage to your next hit.", t3:"Your first KO each fight is ignored.", mark:"-5% enemy KO odds against you.", marks:["-5% enemy KO odds against you.", "-10% enemy KO odds against you.", "-15% enemy KO odds against you."], markScale:"-5% / -10% / -15% enemy KO odds against you." },
+  { id:"anchor", name:"THE GOLDEN ANCHOR", color:"#FFD700", hint:"Stand in front so the weak may live.", rule:"3× enemy target weight, -15% KO odds, +1 Shield round, +5 XP per soaked hit (max +30 XP/fight).", t2:"Every 3 soaked hits add +3 damage to your next hit.", t3:"Your first KO each fight is ignored.", mark:"-5% enemy KO odds against you.", marks:["-5% enemy KO odds against you.", "-10% enemy KO odds against you.", "-15% enemy KO odds against you."], markScale:"-5% / -10% / -15% enemy KO odds against you." },
   { id:"echo", name:"THE ECHOING HORN", color:"#40A0FF", hint:"Your blade dulls; theirs grow bright.", rule:"Deal 65% own damage; on odd rounds every other standing ally hits +1 while you stand (and +1 on Slow Fuse blasts).", t2:"Allies get +1 every round (was odd rounds only).", t3:"The buff is +2 in Round 1 and every 4th round.", mark:"10% chance each round: random ally hits +1.", marks:["10% chance each round: random ally hits +1.", "20% chance each round: random ally hits +1.", "30% chance each round: random ally hits +1."], markScale:"10% / 20% / 30% chance each round: random ally hits +1." },
   { id:"forge", name:"THE FORBIDDEN FORGE", color:"#FF9A1F", hint:"Two relics enter. One leaves.", rule:"Fuses 2 random permanent items you hold into a permanent Mystic Relic (kept across future oaths), inheriting a bonus from each.", t2:"Fuse 1 more random held permanent item into your Mystic Relic (3 traits total).", t3:"Fuse 1 more random held permanent item into your Mystic Relic (4 traits total).", mark:"Your forged Mystic Relic stays forever.", marks:["Your forged Mystic Relic stays forever (2 traits).", "Your forged Mystic Relic stays forever (3 traits).", "Your forged Mystic Relic stays forever (4 traits)."], markScale:"Your forged Mystic Relic stays forever (2 / 3 / 4 permanent traits — no extra star bonus)." },
   { id:"clone", name:"THE SHADY COIN", color:"#FF9A1F", hint:"Buy somethin', will ya?", rule:"Every battle, an Evil Twin fights alongside you in the hero list at 50% damage with your rank and permanent gear.", t2:"Evil Twin has 50% chance to survive its 1st KO.", t3:"Evil Twin always survives its 1st KO.", mark:"Boss fights R1: Evil Twin sneaks a bare-rank hit.", marks:["Boss fights R1: Evil Twin sneaks a bare-rank hit.", "Boss fights R1–2: Evil Twin sneaks a bare-rank hit.", "Boss fights R1–3: Evil Twin sneaks a bare-rank hit."], markScale:"Boss fights R1 / R1–2 / R1–3: Evil Twin sneaks a bare-rank hit." },
@@ -846,9 +846,26 @@ const DEFAULT_COLORS = ["#FF6B6B", "#40C8FF", "#9ACD32", "#FFD700", "#FF69B4", "
 const CHANGELOG_KEY = "tgoChangelogSeen";
 const CHANGELOG = [
   {
+    id: "2026-12-22",
+    date: "Dec 22, 2026",
+    tag: "Latest",
+    sections: [
+      {
+        title: "Minus Door, Grave Pact & Fixes",
+        items: [
+          "<b>The Minus Door:</b> The <b>+10% XP</b> per fallen hero now counts only heroes who typed <code>!battle</code>. Fallen Battle Ticket heroes no longer raise it.",
+          "<b>The Grave Pact:</b> From <b>Tier II</b>, haunts now also add the bonus from a forged Glove or sword.",
+          "<b>Oath Screens:</b> The oath reveal text is larger, and long names no longer hide the door numbers. Deepening an oath now says its stronger Star Mark starts after your next oath.",
+          "<b>!call &amp; !bet:</b> The Prophet's Ledger and High Roller texts said to wait for the next battle. Both commands already work in the battle right after you swear the oath, until <b>FIGHT!</b>",
+          "<b>Battle Tickets:</b> The \"Everyone who joined\" XP line now says when ticket heroes get half.",
+          "<b>Chat &amp; Website:</b> Chat overlays now show resubs and announcements. On this site, your phone's Back button closes a hero card, and searching part of a name like \"tick\" no longer lists every ticket holder."
+        ]
+      }
+    ]
+  },
+  {
     id: "2026-12-20",
     date: "Dec 20, 2026",
-    tag: "Latest",
     sections: [
       {
         title: "Ticket Rules, Enemy Levels & Fixes",
@@ -969,7 +986,7 @@ const CHANGELOG = [
           "<b>New Uncommons:</b> <b>Poison</b> (1 dmg/round to every foe for Rounds 1–4) and <b>Blue Rupee</b> (buys back 5 XP).",
           "<b>New Rares:</b> <b>Red Rupee</b> (buys back 20 XP), <b>Wallet</b> (hold up to 3 of each Rupee), <b>Red Candle</b> (permanent R1 burn on one foe), and <b>Blue Ring</b> (−5% knockouts forever).",
           "<b>New Epics &amp; Legendary:</b> <b>Fire Rod</b> (permanent R1 burn on every foe for 4 rounds), <b>Red Ring</b> (−10% knockouts forever; replaces Blue Ring), and <b>Pegasus Shoes</b> (Legendary — next battle starts 2 min sooner while you join).",
-          "<b>Retired &amp; Equalized Pool:</b> <b>Fairy</b>, <b>P Bag</b>, <b>Link Doll</b>, and <b>Red Potion</b> no longer drop (existing Fairy and P Bag copies were swapped to new commons). All 9 uncommons now share equal odds, rings work as progressive items like swords, and the 3-win safety net skips capped items and lower tiers."
+          "<b>Retired &amp; Equalized Pool:</b> <b>Fairy</b>, <b>P Bag</b>, <b>Link Doll</b>, and <b>Red Potion</b> no longer drop (existing Fairy and P Bag copies were swapped to new commons). All 9 uncommons now share equal odds, and rings work as progressive items like swords."
         ]
       },
       {
@@ -1092,8 +1109,10 @@ function renderStats() {
     document.getElementById("seasonTxt").textContent = "Beta Season (Oct 29 – Nov 17)";
   } else {
     document.getElementById("updatedTxt").textContent = `Updated ${relTime(src.updatedAt)}`;
-    document.getElementById("seasonTxt").textContent = src.season ? `Season 1 · Started ${src.season}` : "Season 1";
+    document.getElementById("seasonTxt").textContent = src.season ? `Season ${src.seasonNo || 1} · Started ${src.season}` : `Season ${src.seasonNo || 1}`;
   }
+  const liveOpt = document.querySelector('#seasonSel option[value="live"]');
+  if (liveOpt && DATA) liveOpt.textContent = `Season ${DATA.seasonNo || 1} (Live)`;
   document.getElementById("cntHeroes").textContent = hs.length;
   if (DATA) {
     document.getElementById("cntItems").textContent = `${liveItemsFound}/${lootKeys.length}`;
@@ -1188,9 +1207,9 @@ function renderHeroes() {
     list = list.filter(h => {
       const mp = h.mystic && PATH_BY_ID[h.mystic];
       const markNames = marksOf(h).map(id => PATH_BY_ID[id].name.toLowerCase()).join(" ");
-      const itemNames = itemEntries(h, isArch).map(([k]) => (ITEM_NAMES[k] || k).toLowerCase()).join(" ");
+      const itemNames = itemEntries(h, isArch).filter(([k]) => k !== "ticket").map(([k]) => (ITEM_NAMES[k] || k).toLowerCase()).join(" ");   // the Ticket is found by typing "ticket" (below), so "tick" finds the hero named that
       return h.key.includes(q) || (h.name || "").toLowerCase().includes(q) || (h.alias || "").toLowerCase().includes(q) || (h.twinName || "").toLowerCase().includes(q)
-        || rankLabel(h).toLowerCase().includes(q) || (mp && mp.name.toLowerCase().includes(q)) || markNames.includes(q) || itemNames.includes(q) || (!isArch && ticketsOf(h) > 0 && "tickets".includes(q));
+        || rankLabel(h).toLowerCase().includes(q) || (mp && mp.name.toLowerCase().includes(q)) || markNames.includes(q) || itemNames.includes(q) || (!isArch && ticketsOf(h) > 0 && q.length >= 6 && "tickets".startsWith(q));
     });
   }
 
@@ -1388,7 +1407,11 @@ function openHero(key, pushHash = true, forceLive = false) {
   if (!h) return;
   modalReturnEl = document.activeElement;
   modalHeroKey = key;
-  if (pushHash && !isArch) history.replaceState(null, "", `#${encodeURIComponent(key)}`);
+  if (pushHash && !isArch) {
+    const url = `#${encodeURIComponent(key)}`, open = document.getElementById("modalBg").classList.contains("open");
+    if (open || location.hash === url) history.replaceState(history.state && history.state.hero ? { hero: key } : history.state, "", url);   // already showing a card (or arrived by link): no new entry
+    else history.pushState({ hero: key }, "", url);   // Back closes the card
+  }
   const curXp = displayXpOf(h), banked = bankedXpOf(h);
   const idx = rankIdx(curXp), next = RANKS[idx + 1], topXp = TOP_XP;
   const pct = Math.min(100, Math.max(0, (curXp / topXp) * 100));
@@ -1606,7 +1629,8 @@ function closeModal() {
   if (!bg.classList.contains("open")) return;
   bg.classList.remove("open");
   const target = curTab === "heroes" && curSeason === "beta" ? "#beta" : (TAB_HASH[curTab] || "");
-  if (location.hash !== target) history.replaceState(null, "", location.pathname + location.search + target);
+  if (history.state && history.state.hero) history.back();   // the card pushed its own entry: step back off it
+  else if (location.hash !== target) history.replaceState(null, "", location.pathname + location.search + target);
   const backRow = modalHeroKey ? document.querySelector(`.hero-row[data-key="${CSS.escape(modalHeroKey)}"]`) : null;
   const focusBack = (backRow && backRow.isConnected) ? backRow : (modalReturnEl && modalReturnEl.isConnected && modalReturnEl !== document.body ? modalReturnEl : null);
   modalReturnEl = null; modalHeroKey = null;
