@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TheGobOne Battle Season 2 Equipment</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./favicon.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./favicon.png">
+<meta name="theme-color" content="#12142B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=VT323&display=swap">
@@ -40,7 +44,7 @@
       radial-gradient(ellipse 50% 30% at 85% 0%, rgba(92, 232, 255, 0.08), transparent 60%);
   }
   button, input { font-family: inherit; }
-  .shell { max-width: 1120px; margin: 0 auto; padding: 20px 16px 56px; }
+  .shell { width: 100%; max-width: none; margin: 0; padding: clamp(14px, 2vw, 28px) clamp(14px, 2.5vw, 36px) 56px; }
   .header {
     display: flex;
     flex-wrap: wrap;
@@ -53,6 +57,8 @@
     border-radius: 14px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   }
+  .brand-row { display: flex; align-items: center; gap: 12px; }
+  .brand-icon { width: 42px; height: 42px; flex: none; image-rendering: pixelated; border-radius: 8px; }
   .brand h1 {
     margin: 0;
     font-family: "VT323", monospace;
@@ -524,7 +530,7 @@
   .starter-picker-card { border-color: var(--gold); }
   .starter-picker-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: 10px;
     margin-top: 12px;
   }
@@ -581,7 +587,7 @@
   /* Mastery and combos */
   .mastery-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
     gap: 10px;
   }
   .mastery-item {
@@ -696,14 +702,24 @@
   @media (max-width: 820px) {
     .main-grid { grid-template-columns: 1fr; }
   }
+  @media (min-width: 1360px) {
+    .main-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+    .avatar-card { grid-template-columns: 210px minmax(0, 1fr); }
+    .avatar-preview { width: 170px; height: 152px; }
+  }
 </style>
 </head>
 <body>
 <div class="shell">
   <header class="header">
     <div class="brand">
-      <h1>THEGOBONE <span>!BATTLE</span> S2</h1>
-      <p>Pick your weapon to set your class, choose one of its 3 skills, and level weapons toward combined classes.</p>
+      <div class="brand-row">
+        <img class="brand-icon" src="./favicon.svg" alt="" width="42" height="42">
+        <div>
+          <h1>THEGOBONE <span>!BATTLE</span> S2</h1>
+          <p>Pick your weapon to set your class, choose one of its 3 skills, and level weapons toward combined classes.</p>
+        </div>
+      </div>
     </div>
     <div class="header-right">
       <span id="recordPill" class="tag mastered hidden"></span>
