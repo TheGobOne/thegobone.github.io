@@ -1,0 +1,1599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TheGobOne Battle Season 2 Equipment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=VT323&display=swap">
+<style>
+  :root {
+    --bg: #0B0C14;
+    --surface: #141622;
+    --surface-2: #1C1F2E;
+    --surface-3: #25293C;
+    --border: #2F3447;
+    --border-hi: #4B526B;
+    --text: #F4F5F8;
+    --muted: #B8C0D2;
+    --dim: #7C849B;
+    --green: #60BE20;
+    --gold: #FFD74A;
+    --red: #E63946;
+    --blue: #5CE8FF;
+    --pink: #FF69B4;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse 80% 42% at 50% -10%, rgba(255, 154, 60, 0.14), transparent 70%),
+      radial-gradient(ellipse 50% 30% at 85% 0%, rgba(92, 232, 255, 0.08), transparent 60%);
+  }
+  button, input { font-family: inherit; }
+  .shell { max-width: 1120px; margin: 0 auto; padding: 20px 16px 56px; }
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  .brand h1 {
+    margin: 0;
+    font-family: "VT323", monospace;
+    font-size: clamp(32px, 5vw, 44px);
+    line-height: 0.95;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+  }
+  .brand h1 span { color: var(--green); }
+  .brand p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .header-right { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: 8px;
+    padding: 9px 15px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .btn:hover { background: var(--surface-3); border-color: var(--green); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary {
+    background: #6441A5;
+    border-color: #9147FF;
+    color: #fff;
+  }
+  .btn-primary:hover { background: #7752BD; border-color: #B482FF; }
+  .btn-green {
+    background: rgba(96, 190, 32, 0.18);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .btn-green:hover { background: rgba(96, 190, 32, 0.28); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-top: 16px;
+  }
+  .card h2 {
+    margin: 0 0 6px;
+    font-family: "VT323", monospace;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--gold);
+    letter-spacing: 0.03em;
+  }
+  .sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+
+  /* Login screen */
+  .login-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .starter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 18px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .chip i {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .dev-form { display: flex; gap: 8px; margin-top: 10px; }
+  .dev-form input {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 14px;
+    outline: none;
+  }
+  .dev-form input:focus { border-color: var(--green); }
+  .quick-users { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+  /* Active loadout summary */
+  .loadout-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    align-items: center;
+  }
+  .stat {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .stat .k {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--dim);
+    font-weight: 700;
+  }
+  .stat .v {
+    margin-top: 4px;
+    font-family: "VT323", monospace;
+    font-size: 28px;
+    line-height: 1;
+  }
+  .stat .meta { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .bar {
+    height: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .bar > i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #3D8B16, #60BE20);
+  }
+  .bar.mastered > i { background: linear-gradient(90deg, #D4A000, #FFD700); }
+  .save-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(96, 190, 32, 0.14);
+    border: 1px solid rgba(96, 190, 32, 0.45);
+    color: var(--green);
+  }
+  .save-pill.err {
+    background: rgba(232, 48, 32, 0.16);
+    border-color: var(--red);
+    color: #FF9A90;
+  }
+  .status-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .dev-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(255, 215, 0, 0.08);
+    border: 1px solid rgba(255, 215, 0, 0.4);
+    font-size: 13px;
+    color: #FFE98A;
+  }
+  .dev-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Two-column equipment panels */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .main-grid .card { margin-top: 0; }
+  .weapon-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .weapon-card {
+    text-align: left;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 13px;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s, transform 0.1s;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .w-icon {
+    width: 34px;
+    height: 40px;
+    flex: none;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+  }
+  .w-icon svg { width: 100%; height: 100%; image-rendering: pixelated; }
+  .w-title-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .avatar-card {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+  }
+  .avatar-stage {
+    background: radial-gradient(circle at 50% 42%, rgba(255, 154, 60, 0.24), rgba(18, 19, 30, 0.96));
+    border: 2px solid #555D75;
+    border-radius: 12px;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .avatar-preview { width: 132px; height: 118px; display: flex; align-items: center; justify-content: center; }
+  .avatar-preview svg { width: 100%; height: 100%; image-rendering: pixelated; }
+  .avatar-controls { display: flex; flex-direction: column; gap: 10px; }
+  .av-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .av-label { width: 82px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); font-weight: 700; flex: none; }
+  .swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.1s, border-color 0.1s;
+  }
+  .swatch:hover { transform: scale(1.1); }
+  .swatch.active { border-color: var(--gold); box-shadow: 0 0 0 1px #000, 0 0 10px rgba(255, 215, 0, 0.55); }
+  .hat-btn {
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .hat-btn:hover { color: var(--text); border-color: var(--border-hi); }
+  .hat-btn.active { background: rgba(255, 215, 0, 0.14); border-color: var(--gold); color: var(--gold); }
+  @media (max-width: 680px) {
+    .avatar-card { grid-template-columns: 1fr; }
+  }
+  .weapon-card:hover { background: var(--surface-3); transform: translateY(-1px); }
+  .weapon-card.active {
+    background: rgba(96, 190, 32, 0.11);
+    box-shadow: 0 0 0 1px var(--green), 0 0 16px rgba(96, 190, 32, 0.18);
+  }
+  .weapon-card.locked { opacity: 0.6; }
+  .w-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .w-name { font-size: 15px; font-weight: 700; }
+  .tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    color: var(--muted);
+    border: 1px solid var(--border-hi);
+  }
+  .tag.tradable {
+    color: var(--blue);
+    border-color: rgba(77, 166, 255, 0.5);
+    background: rgba(77, 166, 255, 0.12);
+  }
+  .tag.mastered {
+    color: var(--gold);
+    border-color: rgba(255, 215, 0, 0.55);
+    background: rgba(255, 215, 0, 0.12);
+  }
+  .tag.mod {
+    color: #6CE5FF;
+    border-color: rgba(108, 229, 255, 0.45);
+    background: rgba(108, 229, 255, 0.1);
+  }
+  .tag.win {
+    color: var(--green);
+    border-color: var(--green);
+    background: rgba(96, 190, 32, 0.16);
+  }
+  .tag.loss {
+    color: #FF8E82;
+    border-color: var(--red);
+    background: rgba(232, 48, 32, 0.18);
+  }
+  .battle-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .battle-head h2 { margin: 0; }
+  .battle-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .scoreboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 8px;
+  }
+  .score-row {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+  .score-row.me {
+    border-color: var(--gold);
+    background: rgba(255, 215, 0, 0.06);
+  }
+  .score-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 700; }
+  .score-stats { margin-top: 5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+  .bar.hp > i { background: linear-gradient(90deg, #2F9E44, #60BE20); }
+  .bar.hp.down > i { background: var(--red); }
+  .round-log {
+    margin-top: 12px;
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .round-item b { color: var(--text); }
+  .round-item.enrage b { color: #FF8E82; }
+  .wave-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .wave-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-hi);
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .wave-pill.cleared {
+    color: var(--green);
+    border-color: rgba(96, 190, 32, 0.55);
+    background: rgba(96, 190, 32, 0.14);
+  }
+  .wave-pill.boss {
+    color: var(--gold);
+    border-color: var(--gold);
+    background: rgba(255, 215, 0, 0.16);
+  }
+  .wave-pill.fell {
+    color: #FF8E82;
+    border-color: var(--red);
+    background: rgba(232, 48, 32, 0.18);
+  }
+  select.size-select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .w-sub { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 10px; }
+  .w-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; align-items: center; }
+  .salvage-btn {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(232, 48, 32, 0.5);
+    background: rgba(232, 48, 32, 0.12);
+    color: #FF9C93;
+    cursor: pointer;
+  }
+  .salvage-btn:hover {
+    background: rgba(232, 48, 32, 0.28);
+    border-color: var(--red);
+    color: #FFE4E1;
+  }
+  .weapon-card.locked { pointer-events: none; }
+  .starter-picker-card { border-color: var(--gold); }
+  .starter-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .starter-pick-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px;
+    text-align: center;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.14s, transform 0.1s;
+  }
+  .starter-pick-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .starter-pick-spr { width: 72px; height: 59px; display: flex; align-items: center; justify-content: center; }
+  .starter-pick-spr svg { width: 100%; height: 100%; image-rendering: pixelated; }
+  .starter-pick-name { font-family: "VT323", monospace; font-size: 24px; line-height: 1; }
+  .starter-pick-role { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .starter-pick-flavor { font-size: 12px; color: var(--dim); line-height: 1.3; }
+
+  .skill-list { display: flex; flex-direction: column; gap: 10px; }
+  .skill-card {
+    text-align: left;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 15px;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .skill-card:hover { background: var(--surface-3); }
+  .skill-card.active {
+    border-color: var(--gold);
+    background: rgba(255, 215, 0, 0.08);
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.16);
+  }
+  .skill-card.locked {
+    opacity: 0.58;
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+  .skill-card.locked:hover { background: var(--surface-2); }
+  .s-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .s-name { font-size: 16px; font-weight: 800; color: var(--text); }
+  .skill-card.active .s-name { color: var(--gold); }
+  .s-desc { margin: 6px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .s-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Mastery and combos */
+  .mastery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 10px;
+  }
+  .mastery-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+  }
+  .mastery-item .m-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; gap: 6px; }
+  .mastery-item .m-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .combo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .combo-grid:empty { display: none; }
+  .combo-card {
+    background: var(--surface-2);
+    border: 1px dashed var(--border-hi);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .combo-card.ready {
+    border-style: solid;
+    border-color: var(--gold);
+    background: rgba(255, 215, 0, 0.08);
+  }
+  .combo-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .combo-name { font-family: "VT323", monospace; font-size: 24px; line-height: 1; color: var(--text); }
+  .combo-card.ready .combo-name { color: var(--gold); }
+  .combo-desc { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  .toast {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgba(77, 166, 255, 0.14);
+    border: 1px solid rgba(77, 166, 255, 0.45);
+    font-size: 13px;
+    color: #DCEEFF;
+  }
+  .tag.max-roll {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(255, 215, 0, 0.14);
+  }
+  .forge-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .forge-head h2 { margin: 0; }
+  .shard-pill {
+    font-family: "VT323", monospace;
+    font-size: 22px;
+    line-height: 1;
+    padding: 5px 12px;
+    border-radius: 99px;
+    border: 1px solid #4DA6FF;
+    background: rgba(77, 166, 255, 0.16);
+    color: #DCEEFF;
+  }
+  .forge-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+  .forge-type-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 11px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.14s, color 0.14s, background 0.14s;
+  }
+  .forge-type-btn:hover { background: var(--surface-3); color: var(--text); }
+  .forge-type-btn.active {
+    border-color: var(--green);
+    background: rgba(96, 190, 32, 0.16);
+    color: var(--text);
+  }
+  .forge-tiers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .forge-tier-btn {
+    text-align: left;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s, opacity 0.14s;
+  }
+  .forge-tier-btn:hover:not(:disabled) { background: var(--surface-3); }
+  .forge-tier-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .forge-tier-title { font-family: "VT323", monospace; font-size: 24px; line-height: 1; }
+  .forge-tier-meta { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 640px) {
+    .forge-tiers { grid-template-columns: 1fr; }
+  }
+  .hidden { display: none !important; }
+  @media (max-width: 820px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="header">
+    <div class="brand">
+      <h1>THEGOBONE <span>!BATTLE</span> S2</h1>
+      <p>Pick your weapon to set your class, choose one of its 3 skills, and level weapons toward combined classes.</p>
+    </div>
+    <div class="header-right">
+      <span id="recordPill" class="tag mastered hidden"></span>
+      <span id="userPill" class="chip hidden"></span>
+      <button id="logoutBtn" class="btn hidden" type="button">Log out</button>
+    </div>
+  </header>
+
+  <section id="loginView" class="hidden">
+    <div class="login-grid">
+      <div class="card" style="margin-top:0">
+        <h2>Log in to manage gear</h2>
+        <p class="sub">Every viewer starts with 7 weapons and all 3 skills unlocked on each weapon. Your choices apply to your next battle automatically.</p>
+        <div id="starterPreview" class="starter-chips"></div>
+        <button id="twitchLoginBtn" class="btn btn-primary" type="button">Log in with Twitch</button>
+      </div>
+
+      <div id="devLoginCard" class="card hidden" style="margin-top:0">
+        <h2>Local test login</h2>
+        <p class="sub">Local dev mode is active. Sign in as any test viewer without Twitch keys.</p>
+        <form id="devLoginForm" class="dev-form">
+          <input id="devLoginInput" type="text" placeholder="Enter test username" maxlength="25" autocomplete="off">
+          <button class="btn btn-green" type="submit">Enter</button>
+        </form>
+        <div class="quick-users">
+          <button class="btn" type="button" data-quick-login="TheGobOne">TheGobOne</button>
+          <button class="btn" type="button" data-quick-login="LinkMain">LinkMain</button>
+          <button class="btn" type="button" data-quick-login="ZeldaFan">ZeldaFan</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="appView" class="hidden">
+    <div id="starterPickerCard" class="card starter-picker-card hidden">
+      <h2>Choose your starter class</h2>
+      <p class="sub">Your weapon sets your class and skills. You own all 7 starters and can switch anytime.</p>
+      <div id="starterPickerGrid" class="starter-picker-grid"></div>
+    </div>
+    <div class="card">
+      <div class="loadout-bar">
+        <div class="stat">
+          <div class="k">Active class</div>
+          <div id="statClass" class="v"></div>
+          <div id="statRole" class="meta"></div>
+        </div>
+        <div class="stat">
+          <div class="k">Equipped weapon</div>
+          <div id="statWeapon" class="v" style="font-size:24px"></div>
+          <div id="statWeaponMeta" class="meta"></div>
+          <div id="statWeaponMods" class="w-badges" style="margin-top:6px"></div>
+        </div>
+        <div class="stat">
+          <div class="k">Main skill</div>
+          <div id="statSkill" class="v" style="font-size:24px;color:var(--gold)"></div>
+          <div id="statSkillTags" class="meta"></div>
+        </div>
+        <div class="stat">
+          <div class="k">Weapon mastery</div>
+          <div id="statMastery" class="v"></div>
+          <div id="statMasteryBar" class="bar"><i></i></div>
+          <div id="statMasteryMeta" class="meta"></div>
+        </div>
+      </div>
+      <div class="status-row">
+        <span id="heroStatsText"></span>
+        <span id="savePill" class="save-pill">Saved for next battle</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="avatar-card">
+        <div class="avatar-stage">
+          <div id="avatarPreview" class="avatar-preview"></div>
+          <button id="randomAvatarBtn" class="btn" type="button" style="width:100%">Randomize</button>
+        </div>
+        <div class="avatar-controls">
+          <div>
+            <h2>Your hero avatar</h2>
+            <p class="sub" style="margin-bottom:0">Customize how you look in battle. Your avatar always holds your equipped weapon with its rarity color.</p>
+          </div>
+          <div class="av-row"><span class="av-label">Headgear</span><div id="avHats" class="av-row"></div></div>
+          <div class="av-row"><span class="av-label">Cape</span><div id="avCapes" class="av-row"></div></div>
+          <div class="av-row"><span class="av-label">Eyes</span><div id="avEyes" class="av-row"></div></div>
+          <div class="av-row"><span class="av-label">Hair / Hat</span><div id="avHair" class="av-row"></div></div>
+          <div class="av-row"><span class="av-label">Armor</span><div id="avArmor" class="av-row"></div></div>
+          <div class="av-row"><span class="av-label">Skin</span><div id="avSkin" class="av-row"></div></div>
+          <div class="av-row"><span class="av-label">Accent</span><div id="avAccent" class="av-row"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="devBanner" class="dev-banner hidden">
+      <span>Local test mode: fight a real-time cast-timer Boss Battle with your current weapon, mods, and skill.</span>
+      <div class="dev-actions">
+        <select id="partySizeSelect" class="size-select" aria-label="Party size">
+          <option value="5" selected>5 heroes</option>
+          <option value="12">12 heroes</option>
+          <option value="25">25 heroes</option>
+          <option value="40">40 heroes</option>
+        </select>
+        <button id="simGauntletBtn" class="btn btn-green" type="button">Run Boss Battle</button>
+        <a class="btn" href="/overlay?demo" target="_blank" rel="noopener">Open Vertical Overlay</a>
+        <button id="switchUserBtn" class="btn" type="button">Switch Test Viewer</button>
+      </div>
+    </div>
+    <div id="toast" class="toast hidden"></div>
+
+    <div id="battleCard" class="card hidden">
+      <div class="battle-head">
+        <h2 id="battleHeading">Last Boss Battle</h2>
+        <div id="battleBadges" class="battle-badges"></div>
+      </div>
+      <div id="waveStrip" class="wave-strip"></div>
+      <div id="battleScoreboard" class="scoreboard"></div>
+      <div id="battleLog" class="round-log"></div>
+    </div>
+
+    <div id="forgeCard" class="card">
+      <div class="forge-head">
+        <h2>Weapon Forge</h2>
+        <span id="shardPill" class="shard-pill">Weapon Shards: 0</span>
+      </div>
+      <p class="sub">No weapon drop after a battle? Earn Weapon Shards (2 on a win, 1 on a loss), or salvage unwanted drops, and forge a weapon for any class.</p>
+      <div id="forgeTypes" class="forge-types"></div>
+      <div id="forgeTiers" class="forge-tiers"></div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <h2>Weapons</h2>
+        <p class="sub">Click any weapon you own to switch your class. Starters are locked to your account; battle drops are marked Tradable for future trading.</p>
+        <div id="weaponList" class="weapon-list"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="skillHeading">Main skill</h2>
+        <p class="sub">All 3 skills are unlocked from battle 1. Click a skill to equip it immediately.</p>
+        <div id="skillList" class="skill-list"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Weapon mastery</h2>
+      <p class="sub">Raise weapons to max rank in battle. Fuse max rank weapons to unlock new classes.</p>
+      <div id="masteryGrid" class="mastery-grid"></div>
+      <div id="comboGrid" class="combo-grid"></div>
+    </div>
+  </section>
+</div>
+
+<script>window.S2_API_BASE = "https://thegobone-battle-s2.thegobone.workers.dev";</script>
+<script type="module">
+  import { AVATAR_OPTIONS, defaultAvatar, renderAvatarSvg, renderWeaponSvg } from "./shared/avatar.mjs";
+  import { formatModLabel } from "./shared/catalog.mjs";
+
+  // Set window.S2_API_BASE when hosting this page on GitHub Pages against a Cloudflare Worker.
+  const API_BASE = (window.S2_API_BASE || "").replace(/\/$/, "");
+  const TOKEN_KEY = "s2Token";
+
+  const state = {
+    health: null,
+    catalog: null,
+    token: localStorage.getItem(TOKEN_KEY) || "",
+    hero: null,
+    items: [],
+    weaponSkills: {},
+    discoveredCombos: [],
+    forgeWeaponType: "",
+    highestWave: 0
+  };
+
+  const el = id => document.getElementById(id);
+
+  function readTokenFromHash() {
+    if (!window.location.hash) return;
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const token = params.get("token");
+    if (token) {
+      state.token = token;
+      localStorage.setItem(TOKEN_KEY, token);
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  }
+
+  async function api(path, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    if (state.token) headers.authorization = `Bearer ${state.token}`;
+    if (options.body && !headers["content-type"]) headers["content-type"] = "application/json";
+    const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
+
+  function setSaveStatus(text, isError = false) {
+    const pill = el("savePill");
+    pill.textContent = text;
+    pill.classList.toggle("err", isError);
+  }
+
+  function showToast(text) {
+    const box = el("toast");
+    if (!text) {
+      box.classList.add("hidden");
+      return;
+    }
+    box.textContent = text;
+    box.classList.remove("hidden");
+  }
+
+  function masteryStats(weaponType) {
+    const rec = state.weaponSkills[weaponType] || { level: 1, xp: 0, mastered: 0 };
+    const levels = state.catalog.levelXp;
+    const maxLv = state.catalog.maxWeaponLevel;
+    const lv = Math.max(1, Math.min(maxLv, rec.level || 1));
+    const floor = levels[lv - 1] || 0;
+    const next = lv < maxLv ? levels[lv] : levels[maxLv - 1];
+    const pct = lv >= maxLv ? 100 : Math.max(0, Math.min(100, Math.round(((rec.xp - floor) / Math.max(1, next - floor)) * 100)));
+    return { level: lv, xp: rec.xp || 0, next, mastered: lv >= maxLv || Boolean(rec.mastered), pct };
+  }
+
+  function equippedItem() {
+    return state.items.find(item => item.id === state.hero.equippedWeaponId) || state.items[0] || null;
+  }
+
+  function clearChildren(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function makeTag(text, className = "") {
+    const span = document.createElement("span");
+    span.className = `tag ${className}`.trim();
+    span.textContent = text;
+    return span;
+  }
+
+  function renderRecordPill() {
+    const pill = el("recordPill");
+    if (state.highestWave > 0) {
+      pill.textContent = `Channel Record: Wave ${state.highestWave}`;
+      pill.classList.remove("hidden");
+    } else {
+      pill.classList.add("hidden");
+    }
+  }
+
+  function renderLogin() {
+    renderRecordPill();
+    el("loginView").classList.remove("hidden");
+    el("appView").classList.add("hidden");
+    el("userPill").classList.add("hidden");
+    el("logoutBtn").classList.add("hidden");
+
+    const preview = el("starterPreview");
+    clearChildren(preview);
+    for (const type of state.catalog.starterOrder) {
+      const def = state.catalog.weapons[type];
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      const dot = document.createElement("i");
+      dot.style.background = def.color;
+      chip.appendChild(dot);
+      chip.appendChild(document.createTextNode(`${def.weaponName} (${def.className})`));
+      preview.appendChild(chip);
+    }
+
+    el("devLoginCard").classList.toggle("hidden", !state.health.devMode);
+    el("twitchLoginBtn").disabled = Boolean(state.health.devMode && !API_BASE);
+    if (state.health.devMode && !API_BASE) {
+      el("twitchLoginBtn").textContent = "Log in with Twitch (configure Worker to enable)";
+    } else {
+      el("twitchLoginBtn").textContent = "Log in with Twitch";
+    }
+  }
+
+  function renderApp() {
+    renderRecordPill();
+    el("loginView").classList.add("hidden");
+    el("appView").classList.remove("hidden");
+    el("userPill").classList.remove("hidden");
+    el("logoutBtn").classList.remove("hidden");
+    el("devBanner").classList.toggle("hidden", !state.health.devMode);
+
+    const userPill = el("userPill");
+    clearChildren(userPill);
+    const dot = document.createElement("i");
+    dot.style.background = state.hero.color || "#60BE20";
+    userPill.appendChild(dot);
+    userPill.appendChild(document.createTextNode(state.hero.displayName));
+
+    const active = equippedItem();
+    const def = state.catalog.weapons[active.weaponType];
+    const rarity = state.catalog.rarities[active.rarity] || state.catalog.rarities.starter;
+    const m = masteryStats(active.weaponType);
+    const rawSkill = def.skills.find(s => s.id === state.hero.equippedSkillId);
+    const skill = rawSkill && (rawSkill.unlockLevel || 1) <= m.level ? rawSkill : def.skills[0];
+
+    el("statClass").textContent = `${def.className} [${def.tag}]`;
+    el("statClass").style.color = def.color;
+    el("statRole").textContent = `${def.role} · ${def.weaponName}`;
+
+    el("statWeapon").textContent = active.name;
+    el("statWeapon").style.color = rarity.color;
+    el("statWeaponMeta").textContent = `${rarity.label} · Power ${active.power}${active.tradable ? " · Tradable" : " · Starter"}`;
+    const activeMods = el("statWeaponMods");
+    clearChildren(activeMods);
+    if (Array.isArray(active.mods)) {
+      for (const mod of active.mods) {
+        const tag = makeTag(formatModLabel(mod), `mod${mod.rolled !== undefined && mod.rolled === mod.max ? " max-roll" : ""}`);
+        if (typeof mod.min === "number" && typeof mod.max === "number") {
+          const suf = mod.unit === "pct" ? "%" : "";
+          tag.title = `Range: ${mod.min}${suf} to ${mod.max}${suf}`;
+        }
+        activeMods.appendChild(tag);
+      }
+    }
+
+    el("statSkill").textContent = skill.name;
+    el("statSkillTags").textContent = skill.tags.join(" · ");
+
+    el("statMastery").textContent = m.mastered ? "MASTERED" : `LV ${m.level} / ${state.catalog.maxWeaponLevel}`;
+    el("statMastery").style.color = m.mastered ? "#FFD700" : "#F2F7EE";
+    el("statMasteryBar").classList.toggle("mastered", m.mastered);
+    el("statMasteryBar").firstElementChild.style.width = `${m.pct}%`;
+    el("statMasteryMeta").textContent = m.mastered ? `${m.xp} weapon XP` : `${m.xp} / ${m.next} weapon XP`;
+
+    const shards = Math.max(0, Math.floor(Number(state.hero.shards) || 0));
+    el("heroStatsText").textContent = `${state.hero.battles} ${state.hero.battles === 1 ? "battle" : "battles"} · ${shards} Weapon Shard${shards === 1 ? "" : "s"}`;
+    renderForge(active, shards);
+
+    // Custom pixel avatar + held weapon preview
+    const curAvatar = state.hero.avatar || defaultAvatar(state.hero.login);
+    el("avatarPreview").innerHTML = renderAvatarSvg(curAvatar, active.weaponType, active.rarity, {
+      seed: state.hero.login
+    });
+    renderAvatarControls(curAvatar);
+
+    // First-login starter class picker
+    const pickerCard = el("starterPickerCard");
+    const showPicker = !state.hero.starterPicked && (Number(state.hero.battles) || 0) === 0;
+    pickerCard.classList.toggle("hidden", !showPicker);
+    if (showPicker) {
+      const pickerGrid = el("starterPickerGrid");
+      clearChildren(pickerGrid);
+      for (const type of state.catalog.starterOrder) {
+        const wDef = state.catalog.weapons[type];
+        const starterItem =
+          state.items.find(i => i.weaponType === type && !i.tradable) ||
+          state.items.find(i => i.weaponType === type);
+        if (!starterItem) continue;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "starter-pick-card";
+        const spr = document.createElement("div");
+        spr.className = "starter-pick-spr";
+        spr.innerHTML = renderAvatarSvg(curAvatar, type, "starter", { seed: state.hero.login });
+        const nm = document.createElement("div");
+        nm.className = "starter-pick-name";
+        nm.style.color = wDef.color;
+        nm.textContent = wDef.className;
+        const role = document.createElement("div");
+        role.className = "starter-pick-role";
+        role.textContent = `${wDef.role} · ${wDef.weaponName}`;
+        const fl = document.createElement("div");
+        fl.className = "starter-pick-flavor";
+        fl.textContent = wDef.flavor;
+        btn.appendChild(spr);
+        btn.appendChild(nm);
+        btn.appendChild(role);
+        btn.appendChild(fl);
+        btn.addEventListener("click", async () => {
+          await saveLoadout(starterItem.id, wDef.skills[0].id);
+          showToast(`Picked ${wDef.className} (${wDef.weaponName})!`);
+        });
+        pickerGrid.appendChild(btn);
+      }
+    }
+
+    // Weapons grid
+    const weaponList = el("weaponList");
+    clearChildren(weaponList);
+    for (const item of state.items) {
+      const wDef = state.catalog.weapons[item.weaponType];
+      const rInfo = state.catalog.rarities[item.rarity] || state.catalog.rarities.starter;
+      const wm = masteryStats(item.weaponType);
+      const isSelected = item.id === active.id;
+
+      const card = document.createElement("div");
+      card.setAttribute("role", "button");
+      card.tabIndex = item.lockedTradeId ? -1 : 0;
+      card.className = `weapon-card${isSelected ? " active" : ""}${item.lockedTradeId ? " locked" : ""}`;
+      card.style.borderColor = isSelected ? "#60BE20" : rInfo.color === "#9EB09A" ? "#233827" : rInfo.color;
+      if (item.lockedTradeId) card.setAttribute("aria-disabled", "true");
+
+      const top = document.createElement("div");
+      top.className = "w-top";
+      const titleRow = document.createElement("div");
+      titleRow.className = "w-title-row";
+      const iconBox = document.createElement("div");
+      iconBox.className = "w-icon";
+      iconBox.innerHTML = renderWeaponSvg(item.weaponType, item.rarity);
+      const name = document.createElement("span");
+      name.className = "w-name";
+      name.style.color = rInfo.color;
+      name.textContent = item.name;
+      titleRow.appendChild(iconBox);
+      titleRow.appendChild(name);
+      top.appendChild(titleRow);
+      top.appendChild(makeTag(wDef.tag));
+
+      const sub = document.createElement("div");
+      sub.className = "w-sub";
+      sub.textContent = `${wDef.className} · Power ${item.power} · Lv ${wm.level}`;
+
+      const badges = document.createElement("div");
+      badges.className = "w-badges";
+      badges.appendChild(makeTag(rInfo.label));
+      badges.appendChild(makeTag(item.tradable ? "Tradable" : "Starter", item.tradable ? "tradable" : ""));
+      if (Array.isArray(item.mods)) {
+        for (const mod of item.mods) {
+          const tag = makeTag(formatModLabel(mod), `mod${mod.rolled !== undefined && mod.rolled === mod.max ? " max-roll" : ""}`);
+          if (typeof mod.min === "number" && typeof mod.max === "number") {
+            const suf = mod.unit === "pct" ? "%" : "";
+            tag.title = `Range: ${mod.min}${suf} to ${mod.max}${suf}`;
+          }
+          badges.appendChild(tag);
+        }
+      }
+      if (wm.mastered) badges.appendChild(makeTag("Mastered", "mastered"));
+      if (item.lockedTradeId) badges.appendChild(makeTag("In Trade"));
+      const salvageValues = state.catalog.salvageValues || { uncommon: 2, rare: 4, epic: 8 };
+      const salvageVal = salvageValues[item.rarity] || 0;
+      if (item.tradable && !isSelected && !item.lockedTradeId && salvageVal > 0) {
+        const sBtn = document.createElement("button");
+        sBtn.type = "button";
+        sBtn.className = "salvage-btn";
+        sBtn.textContent = `Salvage (+${salvageVal})`;
+        sBtn.addEventListener("click", ev => {
+          ev.stopPropagation();
+          salvageWeapon(item);
+        });
+        badges.appendChild(sBtn);
+      }
+
+      card.appendChild(top);
+      card.appendChild(sub);
+      card.appendChild(badges);
+      if (!item.lockedTradeId) {
+        card.addEventListener("click", () => selectWeapon(item));
+        card.addEventListener("keydown", ev => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            selectWeapon(item);
+          }
+        });
+      }
+      weaponList.appendChild(card);
+    }
+
+    // Main skills list
+    el("skillHeading").textContent = `${def.className} skills`;
+    const skillList = el("skillList");
+    clearChildren(skillList);
+    for (const s of def.skills) {
+      const reqLv = s.unlockLevel || 1;
+      const unlocked = reqLv <= m.level;
+      const isSelected = unlocked && s.id === skill.id;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `skill-card${isSelected ? " active" : ""}${unlocked ? "" : " locked"}`;
+      card.disabled = !unlocked;
+
+      const top = document.createElement("div");
+      top.className = "s-top";
+      const name = document.createElement("span");
+      name.className = "s-name";
+      name.textContent = s.name;
+      const tags = document.createElement("div");
+      tags.className = "s-tags";
+      if (!unlocked) {
+        tags.appendChild(makeTag(`Unlocks Lv ${reqLv}`, reqLv >= 10 ? "mastered" : "mod"));
+      } else if (reqLv >= 5) {
+        tags.appendChild(makeTag(`Lv ${reqLv}`, reqLv >= 10 ? "mastered" : "mod"));
+      }
+      if (typeof s.castTime === "number") tags.appendChild(makeTag(`${s.castTime.toFixed(1)}s cast`));
+      for (const t of s.tags) tags.appendChild(makeTag(t));
+      if (isSelected) tags.appendChild(makeTag("Equipped", "mastered"));
+      top.appendChild(name);
+      top.appendChild(tags);
+
+      const desc = document.createElement("p");
+      desc.className = "s-desc";
+      desc.textContent = s.summary;
+
+      card.appendChild(top);
+      card.appendChild(desc);
+      if (unlocked) card.addEventListener("click", () => saveLoadout(active.id, s.id));
+      skillList.appendChild(card);
+    }
+
+    // Mastery tracker
+    const masteryGrid = el("masteryGrid");
+    clearChildren(masteryGrid);
+    for (const type of state.catalog.starterOrder) {
+      const wDef = state.catalog.weapons[type];
+      const wm = masteryStats(type);
+      const box = document.createElement("div");
+      box.className = "mastery-item";
+      const head = document.createElement("div");
+      head.className = "m-head";
+      const left = document.createElement("span");
+      left.style.color = wDef.color;
+      left.textContent = wDef.weaponName;
+      const right = document.createElement("span");
+      right.textContent = wm.mastered ? "MAX" : `Lv ${wm.level}`;
+      if (wm.mastered) right.style.color = "#FFD700";
+      head.appendChild(left);
+      head.appendChild(right);
+
+      const mSub = document.createElement("div");
+      mSub.className = "m-sub";
+      mSub.textContent = wm.mastered ? `${wDef.className} mastered` : `${wm.xp} / ${wm.next} XP`;
+
+      const bar = document.createElement("div");
+      bar.className = `bar${wm.mastered ? " mastered" : ""}`;
+      const fill = document.createElement("i");
+      fill.style.width = `${wm.pct}%`;
+      bar.appendChild(fill);
+
+      box.appendChild(head);
+      box.appendChild(mSub);
+      box.appendChild(bar);
+      masteryGrid.appendChild(box);
+    }
+
+    // Secret fused classes: only show discovered classes
+    const comboGrid = el("comboGrid");
+    clearChildren(comboGrid);
+    const discovered = Array.isArray(state.discoveredCombos) ? state.discoveredCombos : [];
+    for (const combo of discovered) {
+      const card = document.createElement("div");
+      card.className = "combo-card ready";
+      const top = document.createElement("div");
+      top.className = "combo-top";
+      const name = document.createElement("span");
+      name.className = "combo-name";
+      name.textContent = combo.name;
+      top.appendChild(name);
+      top.appendChild(makeTag("DISCOVERED!", "mastered"));
+      const desc = document.createElement("p");
+      desc.className = "combo-desc";
+      desc.textContent = combo.summary;
+      card.appendChild(top);
+      card.appendChild(desc);
+      comboGrid.appendChild(card);
+    }
+  }
+
+  function renderForge(active, shards) {
+    el("shardPill").textContent = `Weapon Shards: ${shards}`;
+    if (!state.forgeWeaponType || !state.catalog.weapons[state.forgeWeaponType]) {
+      state.forgeWeaponType = active ? active.weaponType : state.catalog.starterOrder[0];
+    }
+    const typesBox = el("forgeTypes");
+    clearChildren(typesBox);
+    for (const type of state.catalog.starterOrder) {
+      const def = state.catalog.weapons[type];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `forge-type-btn${state.forgeWeaponType === type ? " active" : ""}`;
+      btn.textContent = `${def.weaponName} (${def.className})`;
+      btn.addEventListener("click", () => {
+        state.forgeWeaponType = type;
+        renderForge(equippedItem(), Math.max(0, Math.floor(Number(state.hero.shards) || 0)));
+      });
+      typesBox.appendChild(btn);
+    }
+
+    const tiersBox = el("forgeTiers");
+    clearChildren(tiersBox);
+    const costs = state.catalog.craftCosts || { uncommon: 6, rare: 14, epic: 30 };
+    const tierDesc = { uncommon: "Stronger base", rare: "1 Prefix mod", epic: "Prefix + Suffix" };
+    for (const rarity of state.catalog.dropRarities || ["uncommon", "rare", "epic"]) {
+      const rInfo = state.catalog.rarities[rarity];
+      const cost = costs[rarity];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "forge-tier-btn";
+      btn.style.borderColor = shards >= cost && rInfo ? rInfo.color : "";
+      btn.disabled = shards < cost;
+      const title = document.createElement("div");
+      title.className = "forge-tier-title";
+      title.style.color = rInfo ? rInfo.color : "#F2F7EE";
+      title.textContent = `Forge ${rInfo ? rInfo.label : rarity}`;
+      const meta = document.createElement("div");
+      meta.className = "forge-tier-meta";
+      meta.textContent = `${cost} shards · ${tierDesc[rarity] || "Forged weapon"}`;
+      btn.appendChild(title);
+      btn.appendChild(meta);
+      btn.addEventListener("click", () => craftWeapon(state.forgeWeaponType, rarity));
+      tiersBox.appendChild(btn);
+    }
+  }
+
+  async function craftWeapon(weaponType, rarity) {
+    try {
+      setSaveStatus("Forging...");
+      const data = await api("/api/craft", {
+        method: "POST",
+        body: JSON.stringify({ weaponType, rarity })
+      });
+      state.hero = data.hero;
+      state.items = data.items;
+      const modsText = Array.isArray(data.item.mods) && data.item.mods.length
+        ? ` (${data.item.mods.map(formatModLabel).join(", ")})`
+        : "";
+      showToast(`Forged ${data.item.name}${modsText} for ${data.shardsSpent} Weapon Shards!`);
+      setSaveStatus("Saved for next battle");
+      renderApp();
+    } catch (err) {
+      setSaveStatus(err.message, true);
+    }
+  }
+
+  async function salvageWeapon(item) {
+    try {
+      setSaveStatus("Salvaging...");
+      const data = await api("/api/salvage", {
+        method: "POST",
+        body: JSON.stringify({ weaponItemId: item.id })
+      });
+      state.hero = data.hero;
+      state.items = data.items;
+      showToast(`Salvaged ${item.name} for +${data.shardsGained} Weapon Shard${data.shardsGained === 1 ? "" : "s"}!`);
+      setSaveStatus("Saved for next battle");
+      renderApp();
+    } catch (err) {
+      setSaveStatus(err.message, true);
+    }
+  }
+
+  function renderAvatarControls(cur) {
+    const fillButtons = (id, list, field) => {
+      const box = el(id);
+      clearChildren(box);
+      for (const item of list) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `hat-btn${cur[field] === item.id ? " active" : ""}`;
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => saveAvatar({ ...cur, [field]: item.id }));
+        box.appendChild(btn);
+      }
+    };
+
+    fillButtons("avHats", AVATAR_OPTIONS.hats, "hat");
+    fillButtons("avCapes", AVATAR_OPTIONS.capes, "cape");
+    fillButtons("avEyes", AVATAR_OPTIONS.eyes, "eyes");
+
+    const fillSwatches = (id, list, field) => {
+      const box = el(id);
+      clearChildren(box);
+      for (const sw of list) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `swatch${cur[field] === sw.hex ? " active" : ""}`;
+        btn.style.background = sw.hex;
+        btn.title = sw.name;
+        btn.setAttribute("aria-label", sw.name);
+        btn.addEventListener("click", () => saveAvatar({ ...cur, [field]: sw.hex }));
+        box.appendChild(btn);
+      }
+    };
+
+    fillSwatches("avHair", AVATAR_OPTIONS.hairColors, "hairColor");
+    fillSwatches("avArmor", AVATAR_OPTIONS.armorColors, "armorColor");
+    fillSwatches("avSkin", AVATAR_OPTIONS.skins, "skin");
+    fillSwatches("avAccent", AVATAR_OPTIONS.accentColors, "accentColor");
+  }
+
+  async function saveAvatar(avatar) {
+    setSaveStatus("Saving avatar...");
+    try {
+      const data = await api("/api/avatar", {
+        method: "POST",
+        body: JSON.stringify({ avatar })
+      });
+      state.hero = data.hero;
+      setSaveStatus("Saved for next battle");
+      renderApp();
+    } catch (err) {
+      setSaveStatus(err.message, true);
+    }
+  }
+
+  el("randomAvatarBtn").addEventListener("click", () => {
+    const pick = list => list[Math.floor(Math.random() * list.length)];
+    saveAvatar({
+      hat: pick(AVATAR_OPTIONS.hats).id,
+      cape: pick(AVATAR_OPTIONS.capes).id,
+      eyes: pick(AVATAR_OPTIONS.eyes).id,
+      hairColor: pick(AVATAR_OPTIONS.hairColors).hex,
+      armorColor: pick(AVATAR_OPTIONS.armorColors).hex,
+      skin: pick(AVATAR_OPTIONS.skins).hex,
+      accentColor: pick(AVATAR_OPTIONS.accentColors).hex
+    });
+  });
+
+  async function saveLoadout(weaponItemId, skillId) {
+    setSaveStatus("Saving...");
+    try {
+      const data = await api("/api/loadout", {
+        method: "POST",
+        body: JSON.stringify({ weaponItemId, skillId })
+      });
+      state.hero = data.hero;
+      setSaveStatus("Saved for next battle");
+      renderApp();
+    } catch (err) {
+      setSaveStatus(err.message, true);
+    }
+  }
+
+  function selectWeapon(item) {
+    const active = equippedItem();
+    const def = state.catalog.weapons[item.weaponType];
+    const wm = masteryStats(item.weaponType);
+    const keepSkill =
+      active &&
+      active.weaponType === item.weaponType &&
+      def.skills.some(s => s.id === state.hero.equippedSkillId && (s.unlockLevel || 1) <= wm.level);
+    const skillId = keepSkill ? state.hero.equippedSkillId : def.skills[0].id;
+    saveLoadout(item.id, skillId);
+  }
+
+  async function doDevLogin(login) {
+    const clean = login.trim();
+    if (!clean) return;
+    const data = await api("/auth/dev-login", {
+      method: "POST",
+      body: JSON.stringify({ login: clean, displayName: clean })
+    });
+    state.token = data.token;
+    localStorage.setItem(TOKEN_KEY, data.token);
+    showToast("");
+    await loadMe();
+  }
+
+  async function loadMe() {
+    if (!state.token) {
+      renderLogin();
+      return;
+    }
+    try {
+      const data = await api("/api/me");
+      state.hero = data.hero;
+      state.items = data.items;
+      state.weaponSkills = data.weaponSkills;
+      state.discoveredCombos = Array.isArray(data.discoveredCombos) ? data.discoveredCombos : [];
+      if (typeof data.highestWave === "number") state.highestWave = data.highestWave;
+      renderApp();
+    } catch {
+      state.token = "";
+      localStorage.removeItem(TOKEN_KEY);
+      renderLogin();
+    }
+  }
+
+  el("twitchLoginBtn").addEventListener("click", () => {
+    window.location.href = `${API_BASE}/auth/twitch`;
+  });
+
+  el("devLoginForm").addEventListener("submit", event => {
+    event.preventDefault();
+    doDevLogin(el("devLoginInput").value).catch(err => alert(err.message));
+  });
+
+  for (const btn of document.querySelectorAll("[data-quick-login]")) {
+    btn.addEventListener("click", () => {
+      doDevLogin(btn.dataset.quickLogin).catch(err => alert(err.message));
+    });
+  }
+
+  async function logout() {
+    try {
+      if (state.token) await api("/auth/logout", { method: "POST" });
+    } catch {}
+    state.token = "";
+    state.hero = null;
+    state.discoveredCombos = [];
+    localStorage.removeItem(TOKEN_KEY);
+    showToast("");
+    el("battleCard").classList.add("hidden");
+    renderLogin();
+  }
+
+  function renderBattleReport(battle, drops) {
+    const card = el("battleCard");
+    if (!battle) {
+      card.classList.add("hidden");
+      return;
+    }
+    card.classList.remove("hidden");
+    const up = battle.partySummary.filter(h => !h.down).length;
+    el("battleHeading").textContent = battle.won
+      ? `Victory vs ${battle.foe.name} (${battle.durationSec.toFixed(1)}s)`
+      : `Defeat vs ${battle.foe.name} (${battle.durationSec.toFixed(1)}s)`;
+
+    const badges = el("battleBadges");
+    clearChildren(badges);
+    badges.appendChild(makeTag(battle.won ? "VICTORY" : "DEFEAT", battle.won ? "win" : "loss"));
+    badges.appendChild(makeTag(`${up}/${battle.partySummary.length} standing`));
+    if (battle.enraged) badges.appendChild(makeTag("ENRAGED", "loss"));
+
+    clearChildren(el("waveStrip"));
+
+    const board = el("battleScoreboard");
+    clearChildren(board);
+    for (const h of battle.partySummary) {
+      const row = document.createElement("div");
+      row.className = `score-row${h.twitchId === state.hero.twitchId ? " me" : ""}`;
+
+      const top = document.createElement("div");
+      top.className = "score-top";
+      const name = document.createElement("span");
+      name.style.color = h.color;
+      name.textContent = h.displayName;
+      top.appendChild(name);
+      top.appendChild(makeTag(h.down ? "DOWN" : h.tag, h.down ? "loss" : ""));
+
+      const bar = document.createElement("div");
+      bar.className = `bar hp${h.down ? " down" : ""}`;
+      const fill = document.createElement("i");
+      fill.style.width = `${h.maxHp ? Math.max(0, Math.round((h.hp / h.maxHp) * 100)) : 0}%`;
+      bar.appendChild(fill);
+
+      const stats = document.createElement("div");
+      stats.className = "score-stats";
+      const bits = [`HP ${h.hp}/${h.maxHp}`, `DMG ${h.damageDealt}`];
+      if (h.healingDone > 0) bits.push(`HEAL ${h.healingDone}`);
+      if (h.damageBlocked > 0) bits.push(`BLK ${h.damageBlocked}`);
+      if (h.encores > 0) bits.push(`ENC ${h.encores}`);
+      stats.textContent = bits.join(" · ");
+
+      row.appendChild(top);
+      row.appendChild(bar);
+      row.appendChild(stats);
+      board.appendChild(row);
+    }
+
+    const logBox = el("battleLog");
+    clearChildren(logBox);
+    if (battle.highlights && battle.highlights.length) {
+      for (const h of battle.highlights) {
+        const line = document.createElement("div");
+        line.className = "round-item";
+        line.textContent = h;
+        logBox.appendChild(line);
+      }
+    }
+    if (drops && drops.length) {
+      const dropLine = document.createElement("div");
+      dropLine.className = "round-item";
+      const b = document.createElement("b");
+      b.style.color = "#6CE5FF";
+      b.textContent = "LOOT: ";
+      dropLine.appendChild(b);
+      const desc = drops
+        .map(d => `${d.name} (${d.rarity}${Array.isArray(d.mods) && d.mods.length ? ", " + d.mods.map(formatModLabel).join(", ") : ""})`)
+        .join(", ");
+      dropLine.appendChild(document.createTextNode(`Found tradable ${desc}!`));
+      logBox.appendChild(dropLine);
+    }
+  }
+
+  async function runTestBattle() {
+    try {
+      const partySize = Number(el("partySizeSelect").value) || 5;
+      const activeBefore = equippedItem();
+      const prevLevel = activeBefore ? masteryStats(activeBefore.weaponType).level : 1;
+      const data = await api("/api/dev/simulate-battle", {
+        method: "POST",
+        body: JSON.stringify({ partySize })
+      });
+      state.hero = data.hero;
+      state.items = data.items;
+      state.weaponSkills = data.weaponSkills;
+      if (Array.isArray(data.discoveredCombos)) state.discoveredCombos = data.discoveredCombos;
+      const parts = [
+        `${data.battle.won ? "Victory" : "Defeat"} vs ${data.battle.foe.name} (${data.battle.durationSec.toFixed(1)}s)`
+      ];
+      if (data.skillUpdate) {
+        const wDef = state.catalog.weapons[data.skillUpdate.weaponType];
+        const wName = wDef.weaponName;
+        parts.push(`+${data.skillUpdate.xpGain} ${wName} XP`);
+        if (data.skillUpdate.mastered && data.skillUpdate.leveledUp) {
+          parts.push(`${wName} MASTERED!`);
+        } else if (data.skillUpdate.leveledUp) {
+          parts.push(`${wName} reached Lv ${data.skillUpdate.level}!`);
+        }
+        if (activeBefore && activeBefore.weaponType === data.skillUpdate.weaponType && data.skillUpdate.level > prevLevel) {
+          for (const s of wDef.skills) {
+            const reqLv = s.unlockLevel || 1;
+            if (reqLv > prevLevel && reqLv <= data.skillUpdate.level) {
+              parts.push(`Unlocked ${s.name}!`);
+            }
+          }
+        }
+      }
+      if (data.drops && data.drops.length) {
+        parts.push(`Found tradable ${data.drops.map(d => d.name).join(", ")}!`);
+      } else if (data.shardsGain > 0) {
+        parts.push(`+${data.shardsGain} Weapon Shard${data.shardsGain === 1 ? "" : "s"}`);
+      }
+      showToast(parts.join(" · "));
+      setSaveStatus("Saved for next battle");
+      renderBattleReport(data.battle, data.drops);
+      renderApp();
+    } catch (err) {
+      setSaveStatus(err.message, true);
+    }
+  }
+
+  el("logoutBtn").addEventListener("click", logout);
+  el("switchUserBtn").addEventListener("click", logout);
+  el("simGauntletBtn").addEventListener("click", runTestBattle);
+
+  async function init() {
+    readTokenFromHash();
+    const [health, catalog] = await Promise.all([api("/api/health"), api("/api/catalog")]);
+    state.health = health;
+    state.catalog = catalog;
+    if (typeof health.highestWave === "number") state.highestWave = health.highestWave;
+    await loadMe();
+  }
+
+  init().catch(err => {
+    document.body.innerHTML = `<div class="shell"><div class="card"><h2>Could not load page</h2><p class="sub">${err.message}</p></div></div>`;
+  });
+</script>
+</body>
+</html>
