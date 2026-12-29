@@ -277,9 +277,9 @@
   .w-title-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .avatar-card {
     display: grid;
-    grid-template-columns: 168px minmax(0, 1fr);
+    grid-template-columns: 184px minmax(0, 1fr);
     gap: 18px;
-    align-items: center;
+    align-items: start;
   }
   .avatar-stage {
     background: radial-gradient(circle at 50% 42%, rgba(255, 154, 60, 0.24), rgba(18, 19, 30, 0.96));
@@ -292,11 +292,40 @@
     align-items: center;
     gap: 8px;
   }
-  .avatar-preview { width: 132px; height: 118px; display: flex; align-items: center; justify-content: center; }
+  .avatar-preview { width: 148px; height: 132px; display: flex; align-items: center; justify-content: center; }
   .avatar-preview svg { width: 100%; height: 100%; image-rendering: pixelated; }
-  .avatar-controls { display: flex; flex-direction: column; gap: 10px; }
-  .av-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-  .av-label { width: 82px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); font-weight: 700; flex: none; }
+  .av-states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; }
+  .av-state-btn {
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 2px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .av-state-btn:hover { color: var(--text); border-color: var(--border-hi); }
+  .av-state-btn.active { background: rgba(255, 215, 0, 0.14); border-color: var(--gold); color: var(--gold); }
+  .avatar-controls { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .av-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .av-tab {
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .av-tab:hover { color: var(--text); border-color: var(--border-hi); }
+  .av-tab.active { background: rgba(96, 190, 32, 0.16); border-color: var(--green); color: #D8FFBA; }
+  .av-panel { display: flex; flex-direction: column; gap: 10px; }
+  .av-panel.hidden { display: none; }
+  .av-row { display: flex; align-items: flex-start; gap: 8px; }
+  .av-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+  .av-label { width: 98px; padding-top: 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim); font-weight: 700; flex: none; }
   .swatch {
     width: 24px;
     height: 24px;
@@ -308,6 +337,27 @@
   }
   .swatch:hover { transform: scale(1.1); }
   .swatch.active { border-color: var(--gold); box-shadow: 0 0 0 1px #000, 0 0 10px rgba(255, 215, 0, 0.55); }
+  .color-pick-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 2px;
+    font-size: 11px;
+    color: var(--dim);
+    font-weight: 600;
+  }
+  .color-pick {
+    width: 30px;
+    height: 24px;
+    padding: 0;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-2);
+    cursor: pointer;
+  }
+  .color-pick::-webkit-color-swatch-wrapper { padding: 1px; }
+  .color-pick::-webkit-color-swatch { border: none; border-radius: 3px; }
+  .color-pick:hover { border-color: var(--border-hi); }
   .hat-btn {
     background: var(--surface-2);
     color: var(--muted);
@@ -728,20 +778,40 @@
       <div class="avatar-card">
         <div class="avatar-stage">
           <div id="avatarPreview" class="avatar-preview"></div>
+          <div id="avatarPoseBtns" class="av-states" role="group" aria-label="Preview battle state">
+            <button type="button" class="av-state-btn active" data-pose="normal">Normal</button>
+            <button type="button" class="av-state-btn" data-pose="low">Low HP</button>
+            <button type="button" class="av-state-btn" data-pose="down">Down</button>
+          </div>
           <button id="randomAvatarBtn" class="btn" type="button" style="width:100%">Randomize</button>
         </div>
         <div class="avatar-controls">
           <div>
             <h2>Your hero avatar</h2>
-            <p class="sub" style="margin-bottom:0">Customize how you look in battle. Your avatar always holds your equipped weapon with its rarity color.</p>
+            <p class="sub" style="margin-bottom:0">Customize your look in battle. Pick presets or use any custom color. Your avatar always holds your equipped weapon with its rarity color.</p>
           </div>
-          <div class="av-row"><span class="av-label">Headgear</span><div id="avHats" class="av-row"></div></div>
-          <div class="av-row"><span class="av-label">Cape</span><div id="avCapes" class="av-row"></div></div>
-          <div class="av-row"><span class="av-label">Eyes</span><div id="avEyes" class="av-row"></div></div>
-          <div class="av-row"><span class="av-label">Hair / Hat</span><div id="avHair" class="av-row"></div></div>
-          <div class="av-row"><span class="av-label">Armor</span><div id="avArmor" class="av-row"></div></div>
-          <div class="av-row"><span class="av-label">Skin</span><div id="avSkin" class="av-row"></div></div>
-          <div class="av-row"><span class="av-label">Accent</span><div id="avAccent" class="av-row"></div></div>
+          <div id="avTabs" class="av-tabs" role="tablist" aria-label="Avatar categories">
+            <button type="button" class="av-tab active" role="tab" data-av-tab="head">Head &amp; Face</button>
+            <button type="button" class="av-tab" role="tab" data-av-tab="outfit">Outfit &amp; Back</button>
+            <button type="button" class="av-tab" role="tab" data-av-tab="colors">Colors</button>
+          </div>
+          <div id="avPanelHead" class="av-panel">
+            <div class="av-row"><span class="av-label">Headgear / Hair</span><div id="avHats" class="av-opts"></div></div>
+            <div class="av-row"><span class="av-label">Eyes</span><div id="avEyes" class="av-opts"></div></div>
+            <div class="av-row"><span class="av-label">Face &amp; Beard</span><div id="avFaces" class="av-opts"></div></div>
+          </div>
+          <div id="avPanelOutfit" class="av-panel hidden">
+            <div class="av-row"><span class="av-label">Armor Style</span><div id="avOutfits" class="av-opts"></div></div>
+            <div class="av-row"><span class="av-label">Back &amp; Cape</span><div id="avCapes" class="av-opts"></div></div>
+            <div class="av-row"><span class="av-label">Aura</span><div id="avAuras" class="av-opts"></div></div>
+          </div>
+          <div id="avPanelColors" class="av-panel hidden">
+            <div class="av-row"><span class="av-label">Skin</span><div id="avSkin" class="av-opts"></div></div>
+            <div class="av-row"><span class="av-label">Hair / Hat</span><div id="avHair" class="av-opts"></div></div>
+            <div class="av-row"><span class="av-label">Armor</span><div id="avArmor" class="av-opts"></div></div>
+            <div class="av-row"><span class="av-label">Accent / Cape</span><div id="avAccent" class="av-opts"></div></div>
+            <div class="av-row"><span class="av-label">Eye Color</span><div id="avEyeColor" class="av-opts"></div></div>
+          </div>
         </div>
       </div>
     </div>
@@ -823,8 +893,11 @@
     weaponSkills: {},
     discoveredCombos: [],
     forgeWeaponType: "",
-    highestWave: 0
+    highestWave: 0,
+    avatarTab: "head",
+    avatarPreviewState: "normal"
   };
+  let avatarSaveTimer = null;
 
   const el = id => document.getElementById(id);
 
@@ -987,9 +1060,7 @@
 
     // Custom pixel avatar + held weapon preview
     const curAvatar = state.hero.avatar || defaultAvatar(state.hero.login);
-    el("avatarPreview").innerHTML = renderAvatarSvg(curAvatar, active.weaponType, active.rarity, {
-      seed: state.hero.login
-    });
+    renderAvatarPreview(curAvatar, active);
     renderAvatarControls(curAvatar);
 
     // First-login starter class picker
@@ -1296,7 +1367,55 @@
     }
   }
 
+  function renderAvatarPreview(cur, activeItem) {
+    const active =
+      activeItem ||
+      state.items.find(i => i.id === state.hero.equippedWeaponId) ||
+      state.items[0] || { weaponType: "greatsword", rarity: "starter" };
+    el("avatarPreview").innerHTML = renderAvatarSvg(cur, active.weaponType, active.rarity, {
+      seed: state.hero.login,
+      state: state.avatarPreviewState
+    });
+    for (const btn of document.querySelectorAll("#avatarPoseBtns .av-state-btn")) {
+      btn.classList.toggle("active", btn.dataset.pose === state.avatarPreviewState);
+    }
+  }
+
+  function applyAvatarTab() {
+    const tab = state.avatarTab || "head";
+    for (const btn of document.querySelectorAll("#avTabs .av-tab")) {
+      btn.classList.toggle("active", btn.dataset.avTab === tab);
+    }
+    el("avPanelHead").classList.toggle("hidden", tab !== "head");
+    el("avPanelOutfit").classList.toggle("hidden", tab !== "outfit");
+    el("avPanelColors").classList.toggle("hidden", tab !== "colors");
+  }
+
+  for (const btn of document.querySelectorAll("#avTabs .av-tab")) {
+    btn.addEventListener("click", () => {
+      state.avatarTab = btn.dataset.avTab;
+      applyAvatarTab();
+    });
+  }
+
+  for (const btn of document.querySelectorAll("#avatarPoseBtns .av-state-btn")) {
+    btn.addEventListener("click", () => {
+      state.avatarPreviewState = btn.dataset.pose;
+      if (state.hero) renderAvatarPreview(state.hero.avatar || defaultAvatar(state.hero.login));
+    });
+  }
+
+  function scheduleAvatarSave(avatar) {
+    if (avatarSaveTimer) clearTimeout(avatarSaveTimer);
+    avatarSaveTimer = setTimeout(() => {
+      avatarSaveTimer = null;
+      saveAvatar(avatar);
+    }, 250);
+  }
+
   function renderAvatarControls(cur) {
+    applyAvatarTab();
+
     const fillButtons = (id, list, field) => {
       const box = el(id);
       clearChildren(box);
@@ -1311,31 +1430,68 @@
     };
 
     fillButtons("avHats", AVATAR_OPTIONS.hats, "hat");
-    fillButtons("avCapes", AVATAR_OPTIONS.capes, "cape");
     fillButtons("avEyes", AVATAR_OPTIONS.eyes, "eyes");
+    fillButtons("avFaces", AVATAR_OPTIONS.faces, "face");
+    fillButtons("avOutfits", AVATAR_OPTIONS.outfits, "outfit");
+    fillButtons("avCapes", AVATAR_OPTIONS.capes, "cape");
+    fillButtons("avAuras", AVATAR_OPTIONS.auras, "aura");
 
     const fillSwatches = (id, list, field) => {
       const box = el(id);
       clearChildren(box);
+      const curHex = String(cur[field] || "").toUpperCase();
       for (const sw of list) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `swatch${cur[field] === sw.hex ? " active" : ""}`;
+        btn.className = `swatch${curHex === sw.hex.toUpperCase() ? " active" : ""}`;
         btn.style.background = sw.hex;
+        btn.dataset.hex = sw.hex.toUpperCase();
         btn.title = sw.name;
         btn.setAttribute("aria-label", sw.name);
         btn.addEventListener("click", () => saveAvatar({ ...cur, [field]: sw.hex }));
         box.appendChild(btn);
       }
+      const wrap = document.createElement("label");
+      wrap.className = "color-pick-wrap";
+      const picker = document.createElement("input");
+      picker.type = "color";
+      picker.className = "color-pick";
+      picker.value = /^#[0-9A-F]{6}$/i.test(curHex) ? curHex : list[0].hex;
+      picker.setAttribute("aria-label", `Custom ${field} color`);
+      picker.addEventListener("input", () => {
+        const nextHex = picker.value.toUpperCase();
+        const nextAvatar = { ...(state.hero.avatar || cur), [field]: nextHex };
+        state.hero.avatar = nextAvatar;
+        for (const swBtn of box.querySelectorAll(".swatch")) {
+          swBtn.classList.toggle("active", swBtn.dataset.hex === nextHex);
+        }
+        renderAvatarPreview(nextAvatar);
+      });
+      picker.addEventListener("change", () => {
+        const nextHex = picker.value.toUpperCase();
+        const nextAvatar = { ...(state.hero.avatar || cur), [field]: nextHex };
+        state.hero.avatar = nextAvatar;
+        scheduleAvatarSave(nextAvatar);
+      });
+      const txt = document.createElement("span");
+      txt.textContent = "Custom";
+      wrap.appendChild(picker);
+      wrap.appendChild(txt);
+      box.appendChild(wrap);
     };
 
+    fillSwatches("avSkin", AVATAR_OPTIONS.skins, "skin");
     fillSwatches("avHair", AVATAR_OPTIONS.hairColors, "hairColor");
     fillSwatches("avArmor", AVATAR_OPTIONS.armorColors, "armorColor");
-    fillSwatches("avSkin", AVATAR_OPTIONS.skins, "skin");
     fillSwatches("avAccent", AVATAR_OPTIONS.accentColors, "accentColor");
+    fillSwatches("avEyeColor", AVATAR_OPTIONS.eyeColors, "eyeColor");
   }
 
   async function saveAvatar(avatar) {
+    if (avatarSaveTimer) {
+      clearTimeout(avatarSaveTimer);
+      avatarSaveTimer = null;
+    }
     setSaveStatus("Saving avatar...");
     try {
       const data = await api("/api/avatar", {
@@ -1354,12 +1510,16 @@
     const pick = list => list[Math.floor(Math.random() * list.length)];
     saveAvatar({
       hat: pick(AVATAR_OPTIONS.hats).id,
-      cape: pick(AVATAR_OPTIONS.capes).id,
       eyes: pick(AVATAR_OPTIONS.eyes).id,
+      face: pick(AVATAR_OPTIONS.faces).id,
+      outfit: pick(AVATAR_OPTIONS.outfits).id,
+      cape: pick(AVATAR_OPTIONS.capes).id,
+      aura: pick(AVATAR_OPTIONS.auras).id,
       hairColor: pick(AVATAR_OPTIONS.hairColors).hex,
       armorColor: pick(AVATAR_OPTIONS.armorColors).hex,
       skin: pick(AVATAR_OPTIONS.skins).hex,
-      accentColor: pick(AVATAR_OPTIONS.accentColors).hex
+      accentColor: pick(AVATAR_OPTIONS.accentColors).hex,
+      eyeColor: pick(AVATAR_OPTIONS.eyeColors).hex
     });
   });
 
