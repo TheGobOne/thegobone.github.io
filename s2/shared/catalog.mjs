@@ -498,6 +498,23 @@ export function starterItemId(twitchId, weaponType) {
   return `starter:${twitchId}:${weaponType}`;
 }
 
+export function normalizeHeroName(raw) {
+  if (raw === null || raw === undefined) return { ok: true, heroName: null };
+  if (typeof raw !== "string") return { ok: false, error: "Hero name must be text." };
+  const cleaned = raw
+    .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200D\uFEFF\u{E0000}-\u{E007F}]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return { ok: true, heroName: null };
+  if (cleaned.length < 2 || cleaned.length > 18) {
+    return { ok: false, error: "Hero name must be 2 to 18 characters." };
+  }
+  if (!/^[\p{L}\p{N} '\-_.]+$/u.test(cleaned)) {
+    return { ok: false, error: "Use letters, numbers, spaces, apostrophes, hyphens, underscores, or periods." };
+  }
+  return { ok: true, heroName: cleaned };
+}
+
 export function formatModLabel(mod) {
   if (!mod || typeof mod !== "object") return "";
   const def = WEAPON_MODS.find(m => m.stat === mod.stat);
