@@ -717,12 +717,11 @@
         <img class="brand-icon" src="./favicon.svg" alt="" width="42" height="42">
         <div>
           <h1>THEGOBONE <span>!BATTLE</span> S2</h1>
-          <p>Pick your weapon to set your class, choose one of its 3 skills, and level weapons toward combined classes.</p>
+          <p>Pick your weapon to set your class, choose from 5 skills per weapon, and level weapons toward combined classes.</p>
         </div>
       </div>
     </div>
     <div class="header-right">
-      <span id="recordPill" class="tag mastered hidden"></span>
       <span id="userPill" class="chip hidden"></span>
       <button id="logoutBtn" class="btn hidden" type="button">Log out</button>
     </div>
@@ -732,7 +731,7 @@
     <div class="login-grid">
       <div class="card" style="margin-top:0">
         <h2>Log in to manage gear</h2>
-        <p class="sub">Every viewer starts with 7 weapons and all 3 skills unlocked on each weapon. Your choices apply to your next battle automatically.</p>
+        <p class="sub">Every viewer starts with 7 weapons and 3 starter skills on each weapon, plus unlockable Lv 5 and Lv 10 skills. Your choices apply to your next battle automatically.</p>
         <div id="starterPreview" class="starter-chips"></div>
         <button id="twitchLoginBtn" class="btn btn-primary" type="button">Log in with Twitch</button>
       </div>
@@ -853,7 +852,6 @@
         <h2 id="battleHeading">Last Boss Battle</h2>
         <div id="battleBadges" class="battle-badges"></div>
       </div>
-      <div id="waveStrip" class="wave-strip"></div>
       <div id="battleScoreboard" class="scoreboard"></div>
       <div id="battleLog" class="round-log"></div>
     </div>
@@ -877,7 +875,7 @@
 
       <div class="card">
         <h2 id="skillHeading">Main skill</h2>
-        <p class="sub">All 3 skills are unlocked from battle 1. Click a skill to equip it immediately.</p>
+        <p class="sub">3 starter skills are unlocked at Lv 1. Reach Lv 5 and Lv 10 on this weapon to unlock more. Click a skill to equip it.</p>
         <div id="skillList" class="skill-list"></div>
       </div>
     </div>
@@ -909,11 +907,14 @@
     weaponSkills: {},
     discoveredCombos: [],
     forgeWeaponType: "",
-    highestWave: 0,
     avatarTab: "head",
-    avatarPreviewState: "normal"
+    avatarPreviewState: "normal",
+    saving: false
   };
   let avatarSaveTimer = null;
+  let saveSeq = 0;
+  let salvageConfirmId = null;
+  let salvageConfirmTimer = null;
 
   const el = id => document.getElementById(id);
 
@@ -934,7 +935,11 @@
     if (options.body && !headers["content-type"]) headers["content-type"] = "application/json";
     const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    if (!res.ok) {
+      const err = new Error(data.error || `Request failed (${res.status})`);
+      err.status = res.status;
+      throw err;
+    }
     return data;
   }
 
@@ -980,18 +985,7 @@
     return span;
   }
 
-  function renderRecordPill() {
-    const pill = el("recordPill");
-    if (state.highestWave > 0) {
-      pill.textContent = `Channel Record: Wave ${state.highestWave}`;
-      pill.classList.remove("hidden");
-    } else {
-      pill.classList.add("hidden");
-    }
-  }
-
   function renderLogin() {
-    renderRecordPill();
     el("loginView").classList.remove("hidden");
     el("appView").classList.add("hidden");
     el("userPill").classList.add("hidden");
@@ -1020,7 +1014,6 @@
   }
 
   function renderApp() {
-    renderRecordPill();
     el("loginView").classList.add("hidden");
     el("appView").classList.remove("hidden");
     el("userPill").classList.remove("hidden");
@@ -1113,8 +1106,8 @@
         btn.appendChild(role);
         btn.appendChild(fl);
         btn.addEventListener("click", async () => {
-          await saveLoadout(starterItem.id, wDef.skills[0].id);
-          showToast(`Picked ${wDef.className} (${wDef.weaponName})!`);
+          const ok = await saveLoadout(starterItem.id, wDef.skills[0].id);
+          if (ok) showToast(`Picked ${wDef.className} (${wDef.weaponName})!`);
         });
         pickerGrid.appendChild(btn);
       }
@@ -1175,12 +1168,29 @@
       const salvageValues = state.catalog.salvageValues || { uncommon: 2, rare: 4, epic: 8 };
       const salvageVal = salvageValues[item.rarity] || 0;
       if (item.tradable && !isSelected && !item.lockedTradeId && salvageVal > 0) {
+        const confirming = salvageConfirmId === item.id;
         const sBtn = document.createElement("button");
         sBtn.type = "button";
         sBtn.className = "salvage-btn";
-        sBtn.textContent = `Salvage (+${salvageVal})`;
+        sBtn.disabled = state.saving;
+        sBtn.textContent = confirming ? `Confirm? (+${salvageVal})` : `Salvage (+${salvageVal})`;
         sBtn.addEventListener("click", ev => {
           ev.stopPropagation();
+          if (salvageConfirmId !== item.id) {
+            salvageConfirmId = item.id;
+            if (salvageConfirmTimer) clearTimeout(salvageConfirmTimer);
+            salvageConfirmTimer = setTimeout(() => {
+              salvageConfirmId = null;
+              if (state.hero) renderApp();
+            }, 3500);
+            renderApp();
+            return;
+          }
+          salvageConfirmId = null;
+          if (salvageConfirmTimer) {
+            clearTimeout(salvageConfirmTimer);
+            salvageConfirmTimer = null;
+          }
           salvageWeapon(item);
         });
         badges.appendChild(sBtn);
@@ -1192,6 +1202,7 @@
       if (!item.lockedTradeId) {
         card.addEventListener("click", () => selectWeapon(item));
         card.addEventListener("keydown", ev => {
+          if (ev.target !== card) return;
           if (ev.key === "Enter" || ev.key === " ") {
             ev.preventDefault();
             selectWeapon(item);
@@ -1331,7 +1342,7 @@
       btn.type = "button";
       btn.className = "forge-tier-btn";
       btn.style.borderColor = shards >= cost && rInfo ? rInfo.color : "";
-      btn.disabled = shards < cost;
+      btn.disabled = state.saving || shards < cost;
       const title = document.createElement("div");
       title.className = "forge-tier-title";
       title.style.color = rInfo ? rInfo.color : "#F2F7EE";
@@ -1347,12 +1358,17 @@
   }
 
   async function craftWeapon(weaponType, rarity) {
+    if (state.saving) return;
+    state.saving = true;
+    const mySeq = ++saveSeq;
+    renderForge(equippedItem(), Math.max(0, Math.floor(Number(state.hero.shards) || 0)));
     try {
       setSaveStatus("Forging...");
       const data = await api("/api/craft", {
         method: "POST",
         body: JSON.stringify({ weaponType, rarity })
       });
+      if (mySeq !== saveSeq || !state.hero) return;
       state.hero = data.hero;
       state.items = data.items;
       const modsText = Array.isArray(data.item.mods) && data.item.mods.length
@@ -1360,26 +1376,38 @@
         : "";
       showToast(`Forged ${data.item.name}${modsText} for ${data.shardsSpent} Weapon Shards!`);
       setSaveStatus("Saved for next battle");
-      renderApp();
     } catch (err) {
-      setSaveStatus(err.message, true);
+      if (mySeq === saveSeq) setSaveStatus(err.message, true);
+    } finally {
+      if (mySeq === saveSeq) {
+        state.saving = false;
+        if (state.hero) renderApp();
+      }
     }
   }
 
   async function salvageWeapon(item) {
+    if (state.saving) return;
+    state.saving = true;
+    const mySeq = ++saveSeq;
     try {
       setSaveStatus("Salvaging...");
       const data = await api("/api/salvage", {
         method: "POST",
         body: JSON.stringify({ weaponItemId: item.id })
       });
+      if (mySeq !== saveSeq || !state.hero) return;
       state.hero = data.hero;
       state.items = data.items;
       showToast(`Salvaged ${item.name} for +${data.shardsGained} Weapon Shard${data.shardsGained === 1 ? "" : "s"}!`);
       setSaveStatus("Saved for next battle");
-      renderApp();
     } catch (err) {
-      setSaveStatus(err.message, true);
+      if (mySeq === saveSeq) setSaveStatus(err.message, true);
+    } finally {
+      if (mySeq === saveSeq) {
+        state.saving = false;
+        if (state.hero) renderApp();
+      }
     }
   }
 
@@ -1440,7 +1468,10 @@
         btn.type = "button";
         btn.className = `hat-btn${cur[field] === item.id ? " active" : ""}`;
         btn.textContent = item.label;
-        btn.addEventListener("click", () => saveAvatar({ ...cur, [field]: item.id }));
+        btn.addEventListener("click", () => {
+          const latest = (state.hero && state.hero.avatar) || defaultAvatar(state.hero.login);
+          saveAvatar({ ...latest, [field]: item.id });
+        });
         box.appendChild(btn);
       }
     };
@@ -1464,7 +1495,10 @@
         btn.dataset.hex = sw.hex.toUpperCase();
         btn.title = sw.name;
         btn.setAttribute("aria-label", sw.name);
-        btn.addEventListener("click", () => saveAvatar({ ...cur, [field]: sw.hex }));
+        btn.addEventListener("click", () => {
+          const latest = (state.hero && state.hero.avatar) || defaultAvatar(state.hero.login);
+          saveAvatar({ ...latest, [field]: sw.hex });
+        });
         box.appendChild(btn);
       }
       const wrap = document.createElement("label");
@@ -1508,17 +1542,24 @@
       clearTimeout(avatarSaveTimer);
       avatarSaveTimer = null;
     }
+    if (!state.hero) return false;
+    state.hero.avatar = avatar;
+    renderAvatarPreview(avatar);
+    const mySeq = ++saveSeq;
     setSaveStatus("Saving avatar...");
     try {
       const data = await api("/api/avatar", {
         method: "POST",
         body: JSON.stringify({ avatar })
       });
+      if (mySeq !== saveSeq || !state.hero) return true;
       state.hero = data.hero;
       setSaveStatus("Saved for next battle");
       renderApp();
+      return true;
     } catch (err) {
-      setSaveStatus(err.message, true);
+      if (mySeq === saveSeq) setSaveStatus(err.message, true);
+      return false;
     }
   }
 
@@ -1540,17 +1581,27 @@
   });
 
   async function saveLoadout(weaponItemId, skillId) {
+    if (state.saving || !state.hero) return false;
+    state.saving = true;
+    const mySeq = ++saveSeq;
     setSaveStatus("Saving...");
     try {
       const data = await api("/api/loadout", {
         method: "POST",
         body: JSON.stringify({ weaponItemId, skillId })
       });
+      if (mySeq !== saveSeq || !state.hero) return false;
       state.hero = data.hero;
       setSaveStatus("Saved for next battle");
-      renderApp();
+      return true;
     } catch (err) {
-      setSaveStatus(err.message, true);
+      if (mySeq === saveSeq) setSaveStatus(err.message, true);
+      return false;
+    } finally {
+      if (mySeq === saveSeq) {
+        state.saving = false;
+        if (state.hero) renderApp();
+      }
     }
   }
 
@@ -1579,6 +1630,31 @@
     await loadMe();
   }
 
+  function renderFatalError(titleText, detailText, onRetry = null) {
+    clearChildren(document.body);
+    const shell = document.createElement("div");
+    shell.className = "shell";
+    const card = document.createElement("div");
+    card.className = "card";
+    const h2 = document.createElement("h2");
+    h2.textContent = titleText;
+    const p = document.createElement("p");
+    p.className = "sub";
+    p.textContent = detailText;
+    card.appendChild(h2);
+    card.appendChild(p);
+    if (onRetry) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-green";
+      btn.textContent = "Retry";
+      btn.addEventListener("click", onRetry);
+      card.appendChild(btn);
+    }
+    shell.appendChild(card);
+    document.body.appendChild(shell);
+  }
+
   async function loadMe() {
     if (!state.token) {
       renderLogin();
@@ -1590,12 +1666,21 @@
       state.items = data.items;
       state.weaponSkills = data.weaponSkills;
       state.discoveredCombos = Array.isArray(data.discoveredCombos) ? data.discoveredCombos : [];
-      if (typeof data.highestWave === "number") state.highestWave = data.highestWave;
       renderApp();
-    } catch {
-      state.token = "";
-      localStorage.removeItem(TOKEN_KEY);
-      renderLogin();
+    } catch (err) {
+      if (err && err.status === 401) {
+        state.token = "";
+        localStorage.removeItem(TOKEN_KEY);
+        renderLogin();
+      } else {
+        setSaveStatus(err && err.message ? err.message : "Could not load hero.", true);
+        showToast("Could not reach the server. Your login is still saved. Reload or try again in a moment.");
+        renderFatalError(
+          "Could not reach server",
+          err && err.message ? err.message : "Temporary connection error. Your Twitch login is still saved.",
+          () => window.location.reload()
+        );
+      }
     }
   }
 
@@ -1615,6 +1700,17 @@
   }
 
   async function logout() {
+    if (avatarSaveTimer) {
+      clearTimeout(avatarSaveTimer);
+      avatarSaveTimer = null;
+    }
+    if (salvageConfirmTimer) {
+      clearTimeout(salvageConfirmTimer);
+      salvageConfirmTimer = null;
+    }
+    salvageConfirmId = null;
+    saveSeq++;
+    state.saving = false;
     try {
       if (state.token) await api("/auth/logout", { method: "POST" });
     } catch {}
@@ -1644,8 +1740,6 @@
     badges.appendChild(makeTag(battle.won ? "VICTORY" : "DEFEAT", battle.won ? "win" : "loss"));
     badges.appendChild(makeTag(`${up}/${battle.partySummary.length} standing`));
     if (battle.enraged) badges.appendChild(makeTag("ENRAGED", "loss"));
-
-    clearChildren(el("waveStrip"));
 
     const board = el("battleScoreboard");
     clearChildren(board);
@@ -1763,12 +1857,11 @@
     const [health, catalog] = await Promise.all([api("/api/health"), api("/api/catalog")]);
     state.health = health;
     state.catalog = catalog;
-    if (typeof health.highestWave === "number") state.highestWave = health.highestWave;
     await loadMe();
   }
 
   init().catch(err => {
-    document.body.innerHTML = `<div class="shell"><div class="card"><h2>Could not load page</h2><p class="sub">${err.message}</p></div></div>`;
+    renderFatalError("Could not load page", err && err.message ? err.message : "Unexpected error.");
   });
 </script>
 </body>

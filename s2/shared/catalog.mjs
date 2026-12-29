@@ -49,7 +49,7 @@ export const RARITY_POWER_BONUS = {
 };
 
 export const WEAPON_MODS = [
-  { stat: "dmgMult", slot: "prefix", affix: "Fierce", min: 6, max: 16, unit: "pct", label: v => `+${v}% Skill Damage`, weapons: STARTER_ORDER },
+  { stat: "powerBonus", slot: "prefix", affix: "Fierce", min: 1, max: 4, unit: "flat", label: v => `+${v} Power`, weapons: STARTER_ORDER },
   { stat: "bossMult", slot: "prefix", affix: "Sacred", min: 10, max: 24, unit: "pct", label: v => `+${v}% Boss Damage`, weapons: STARTER_ORDER },
   { stat: "critBonus", slot: "prefix", affix: "Shadow", min: 6, max: 16, unit: "pct", label: v => `+${v}% Crit Chance`, weapons: ["greatsword", "dagger", "staff", "bow", "flute"] },
   { stat: "dotMult", slot: "prefix", affix: "Din's", min: 12, max: 28, unit: "pct", label: v => `+${v}% Burn & Poison`, weapons: ["dagger", "staff"] },
@@ -574,4 +574,36 @@ export function createRolledWeapon({
     power,
     mods
   };
+}
+
+export function pickAutoStarterWeapon(joined) {
+  const counts = Object.fromEntries(STARTER_ORDER.map(t => [t, 0]));
+  const list = joined instanceof Map ? [...joined.values()] : Array.isArray(joined) ? joined : [];
+  for (const h of list) {
+    const wt = (h && h.weapon && h.weapon.weaponType) || (h && h.weaponType);
+    if (Object.prototype.hasOwnProperty.call(counts, wt)) counts[wt]++;
+  }
+  const n = list.length;
+  if (n >= 1 && counts.shield === 0) return "shield";
+  if (n >= 2 && counts.sceptre === 0) return "sceptre";
+  if (n >= 5 && counts.sceptre < Math.ceil((n + 1) / 6)) return "sceptre";
+  if (n >= 7 && counts.shield < Math.ceil((n + 1) / 8)) return "shield";
+  return [...STARTER_ORDER].sort((a, b) => counts[a] - counts[b])[0];
+}
+
+export function pickAutoStarterSkill(weaponType, joined) {
+  const def = WEAPONS[weaponType] || WEAPONS[DEFAULT_WEAPON_TYPE];
+  const starters = def.skills.filter(s => (s.unlockLevel || 1) <= 1);
+  if (!starters.length) return def.skills[0].id;
+  const list = joined instanceof Map ? [...joined.values()] : Array.isArray(joined) ? joined : [];
+  const sameClassCount = list.filter(h => ((h && h.weapon && h.weapon.weaponType) || (h && h.weaponType)) === weaponType).length;
+  if (weaponType === "sceptre") {
+    const order = ["radiant_pulse", "smite_mend", "sanctuary_ward"];
+    return order[sameClassCount % order.length];
+  }
+  if (weaponType === "shield") {
+    const order = ["aegis_wall", "taunt_slam", "shield_bash"];
+    return order[sameClassCount % order.length];
+  }
+  return starters[sameClassCount % starters.length].id;
 }
