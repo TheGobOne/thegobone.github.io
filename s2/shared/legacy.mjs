@@ -114,7 +114,7 @@ export const SEASON1_ROWS = {
 
 export function getSeason1Honor(login) {
   const key = String(login || "").trim().toLowerCase();
-  const row = key ? SEASON1_ROWS[key] : null;
+  const row = key && Object.hasOwn(SEASON1_ROWS, key) ? SEASON1_ROWS[key] : null;
   if (!row) return null;
   const [rank, prestige, battles] = row;
   if (rank === 1) {
