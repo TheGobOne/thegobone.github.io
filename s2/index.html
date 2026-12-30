@@ -414,6 +414,11 @@
     border-color: rgba(108, 229, 255, 0.45);
     background: rgba(108, 229, 255, 0.1);
   }
+  .tag.new {
+    color: #0D160B;
+    border-color: #FFD74A;
+    background: #FFD74A;
+  }
   .tag.win {
     color: var(--green);
     border-color: var(--green);
@@ -762,7 +767,7 @@
     .avatar-preview { width: 170px; height: 152px; }
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-rQJA8bHjwpuD4eJDJKNDfrfghDn09sVqHfMEBxDr/2U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-8XNKgTLpJAVOnW1wi/9eYXx6CZseBy9/lwqgObsIiyA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -868,6 +873,7 @@
             <button id="saveHeroNameBtn" class="btn btn-green" type="submit">Save name</button>
             <button id="resetHeroNameBtn" class="btn" type="button">Reset</button>
             <span class="hero-name-hint">Optional (2 to 18 characters). Shown on the overlay and meters while keeping your Twitch account linked.</span>
+            <span id="heroNameLockNote" class="hero-name-hint hidden" style="color:#FF8E82;"></span>
           </form>
           <div id="avTabs" class="av-tabs" role="tablist" aria-label="Avatar categories">
             <button type="button" class="av-tab active" role="tab" data-av-tab="head">Head &amp; Face</button>
@@ -971,6 +977,7 @@
     items: [],
     weaponSkills: {},
     discoveredCombos: [],
+    newItemIds: new Set(),
     forgeWeaponType: "",
     avatarTab: "head",
     avatarPreviewState: "normal",
@@ -978,6 +985,8 @@
   };
   let avatarSaveTimer = null;
   let avatarInFlight = false;
+  let bgRefreshInFlight = false;
+  let lastBgRefreshAt = 0;
   let saveSeq = 0;
   let avatarSeq = 0;
   let nameSeq = 0;
@@ -1159,6 +1168,15 @@
     el("devBanner").classList.toggle("hidden", !state.health.devMode);
 
     updateUserPill();
+    const nameLocked = Boolean(state.hero.nameLocked);
+    el("heroNameInput").disabled = nameLocked;
+    el("saveHeroNameBtn").disabled = nameLocked;
+    el("resetHeroNameBtn").disabled = nameLocked;
+    const lockNote = el("heroNameLockNote");
+    if (lockNote) {
+      lockNote.textContent = nameLocked ? "Custom hero names are locked for this account." : "";
+      lockNote.classList.toggle("hidden", !nameLocked);
+    }
     if (document.activeElement !== el("heroNameInput")) {
       el("heroNameInput").value = state.hero.heroName || "";
     }
@@ -1249,10 +1267,11 @@
       }
     }
 
-    // Weapons grid
+    // Weapons grid (newly dropped items first, keeping server newest-first order underneath)
     const weaponList = el("weaponList");
     clearChildren(weaponList);
-    for (const item of state.items) {
+    const orderedItems = [...state.items].sort((a, b) => Number(state.newItemIds.has(b.id)) - Number(state.newItemIds.has(a.id)));
+    for (const item of orderedItems) {
       const wDef = state.catalog.weapons[item.weaponType];
       const rInfo = state.catalog.rarities[item.rarity] || state.catalog.rarities.starter;
       const wm = masteryStats(item.weaponType);
@@ -1288,6 +1307,7 @@
       const badges = document.createElement("div");
       badges.className = "w-badges";
       badges.appendChild(makeTag(rInfo.label));
+      if (state.newItemIds.has(item.id)) badges.appendChild(makeTag("NEW", "new"));
       badges.appendChild(makeTag(item.tradable ? "Tradable" : "Starter", item.tradable ? "tradable" : ""));
       if (Array.isArray(item.mods)) {
         for (const mod of item.mods) {
@@ -1533,6 +1553,7 @@
       if (mySeq !== saveSeq || !state.hero) return;
       mergeServerHero(data.hero);
       state.items = data.items;
+      state.newItemIds.delete(item.id);
       showToast(`Salvaged ${item.name} for +${data.shardsGained} Weapon Shard${data.shardsGained === 1 ? "" : "s"}!`);
       setSaveStatus("Saved for next battle");
     } catch (err) {
@@ -1757,6 +1778,7 @@
       });
       if (mySeq !== saveSeq || !state.hero) return false;
       mergeServerHero(data.hero);
+      state.newItemIds.delete(weaponItemId);
       setSaveStatus("Saved for next battle");
       return true;
     } catch (err) {
@@ -1818,6 +1840,66 @@
     document.body.appendChild(shell);
   }
 
+  function snapshotKeyFor(twitchId) {
+    return `s2VisitSnap:${twitchId}`;
+  }
+
+  function makeVisitSnapshot(hero, items, weaponSkills) {
+    const skills = {};
+    for (const [k, v] of Object.entries(weaponSkills || {})) {
+      skills[k] = { level: Number(v && v.level) || 1, xp: Number(v && v.xp) || 0 };
+    }
+    return {
+      battles: Number(hero && hero.battles) || 0,
+      shards: Number(hero && hero.shards) || 0,
+      itemIds: (Array.isArray(items) ? items : []).filter(i => i && i.tradable).map(i => i.id),
+      skills
+    };
+  }
+
+  function applyVisitSnapshot(hero, items, weaponSkills) {
+    if (!hero || !hero.twitchId) return "";
+    const key = snapshotKeyFor(hero.twitchId);
+    let prev = null;
+    try {
+      prev = JSON.parse(localStorage.getItem(key) || "null");
+    } catch {
+      prev = null;
+    }
+    const next = makeVisitSnapshot(hero, items, weaponSkills);
+    if (prev && typeof prev === "object") {
+      const prevIds = new Set(Array.isArray(prev.itemIds) ? prev.itemIds : []);
+      const addedDrops = (Array.isArray(items) ? items : []).filter(i => i && i.tradable && !prevIds.has(i.id));
+      for (const d of addedDrops) state.newItemIds.add(d.id);
+      const parts = [];
+      const bDiff = next.battles - (Number(prev.battles) || 0);
+      const sDiff = next.shards - (Number(prev.shards) || 0);
+      if (bDiff > 0) parts.push(`+${bDiff} battle${bDiff === 1 ? "" : "s"}`);
+      if (sDiff > 0) parts.push(`+${sDiff} shard${sDiff === 1 ? "" : "s"}`);
+      if (addedDrops.length > 0) parts.push(`${addedDrops.length} new drop${addedDrops.length === 1 ? "" : "s"}`);
+      if (prev.skills && typeof prev.skills === "object") {
+        let xpGain = 0;
+        let lvUps = 0;
+        for (const [k, sk] of Object.entries(next.skills)) {
+          const oldSk = prev.skills[k] || { level: 1, xp: 0 };
+          const dXp = sk.xp - (Number(oldSk.xp) || 0);
+          if (dXp > 0) xpGain += dXp;
+          if (sk.level > (Number(oldSk.level) || 1)) lvUps++;
+        }
+        if (xpGain > 0) parts.push(`+${xpGain} weapon XP`);
+        if (lvUps > 0) parts.push(`${lvUps} level-up${lvUps === 1 ? "" : "s"}`);
+      }
+      try {
+        localStorage.setItem(key, JSON.stringify(next));
+      } catch {}
+      return parts.length ? `Since your last visit: ${parts.join(" · ")}` : "";
+    }
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {}
+    return "";
+  }
+
   async function loadMe() {
     if (!state.token) {
       renderLogin();
@@ -1829,6 +1911,9 @@
       state.items = data.items;
       state.weaponSkills = data.weaponSkills;
       state.discoveredCombos = Array.isArray(data.discoveredCombos) ? data.discoveredCombos : [];
+      state.newItemIds = new Set();
+      const visitNote = applyVisitSnapshot(data.hero, data.items, data.weaponSkills);
+      if (visitNote) showToast(visitNote);
       renderApp();
     } catch (err) {
       if (err && err.status === 401) {
@@ -1846,6 +1931,63 @@
       }
     }
   }
+
+  async function refreshMeSilent() {
+    const now = Date.now();
+    if (
+      document.hidden ||
+      !state.token ||
+      !state.hero ||
+      state.saving ||
+      avatarInFlight ||
+      avatarSaveTimer ||
+      bgRefreshInFlight ||
+      document.activeElement === el("heroNameInput") ||
+      now - lastBgRefreshAt < 15000
+    ) {
+      return;
+    }
+    lastBgRefreshAt = now;
+    bgRefreshInFlight = true;
+    const startSaveSeq = saveSeq;
+    const startAvatarSeq = avatarSeq;
+    const startNameSeq = nameSeq;
+    try {
+      const data = await api("/api/me");
+      if (
+        !state.hero ||
+        !state.token ||
+        state.saving ||
+        avatarInFlight ||
+        avatarSaveTimer ||
+        saveSeq !== startSaveSeq ||
+        avatarSeq !== startAvatarSeq ||
+        nameSeq !== startNameSeq
+      ) {
+        return;
+      }
+      state.hero = data.hero;
+      state.items = data.items;
+      state.weaponSkills = data.weaponSkills;
+      state.discoveredCombos = Array.isArray(data.discoveredCombos) ? data.discoveredCombos : [];
+      const visitNote = applyVisitSnapshot(data.hero, data.items, data.weaponSkills);
+      if (visitNote) showToast(visitNote);
+      renderApp();
+    } catch (err) {
+      if (err && err.status === 401) {
+        state.token = "";
+        state.hero = null;
+        localStorage.removeItem(TOKEN_KEY);
+        renderLogin();
+      }
+    } finally {
+      bgRefreshInFlight = false;
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshMeSilent();
+  });
 
   el("twitchLoginBtn").addEventListener("click", () => {
     const n = randomNonce();
