@@ -1142,7 +1142,7 @@
     .modal-actions { margin-left: 0; width: 100%; }
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-YMyFdcynoOBtVJpLzT6k4hUyVxlvSrIIZi2Nh0VDdwQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-lw6sHqssgS/EqGrRfk/q2ArrvifHa3hUP8zw4QpZ/eA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1526,6 +1526,9 @@
     tradePlayers: [],
     tradeTarget: null,
     tradeBidListingId: null,
+    tradeBidDraft: { itemId: "", note: "" },
+    tradeSelectedReq: "",
+    tradeUnavailableReq: false,
     tradeBusy: false,
     saving: false,
     view: "hero",
@@ -2515,6 +2518,7 @@
           toggle.textContent = openBid ? "Close" : (available.length ? "Make offer" : "No items to offer");
           toggle.addEventListener("click", () => {
             state.tradeBidListingId = openBid ? null : listing.id;
+            state.tradeBidDraft = { itemId: "", note: "" };
             renderTrades();
           });
           acts.appendChild(toggle);
@@ -2525,16 +2529,39 @@
             const sel = document.createElement("select");
             sel.className = "trade-select";
             fillItemSelect(sel, available, "No items available");
+            const draftItemId = state.tradeBidDraft && state.tradeBidDraft.itemId ? state.tradeBidDraft.itemId : "";
+            const draftItemMissing = Boolean(draftItemId && !available.some(i => i.id === draftItemId));
+            if (draftItemMissing) {
+              const badOpt = document.createElement("option");
+              badOpt.value = "";
+              badOpt.disabled = true;
+              badOpt.selected = true;
+              badOpt.textContent = "Selected item unavailable - pick another";
+              sel.insertBefore(badOpt, sel.firstChild);
+              sel.value = "";
+            } else if (draftItemId) {
+              sel.value = draftItemId;
+            } else if (sel.value) {
+              state.tradeBidDraft = { ...(state.tradeBidDraft || { note: "" }), itemId: sel.value };
+            }
             const noteIn = document.createElement("input");
             noteIn.type = "text";
             noteIn.className = "trade-input";
             noteIn.maxLength = 80;
             noteIn.placeholder = "Optional note";
+            noteIn.value = (state.tradeBidDraft && state.tradeBidDraft.note) || "";
             const sendBtn = document.createElement("button");
             sendBtn.type = "submit";
             sendBtn.className = "btn btn-green";
-            sendBtn.disabled = state.tradeBusy || !available.length;
+            sendBtn.disabled = state.tradeBusy || !available.length || !sel.value;
             sendBtn.textContent = "Send offer";
+            sel.addEventListener("change", () => {
+              state.tradeBidDraft = { ...(state.tradeBidDraft || { note: "" }), itemId: sel.value };
+              sendBtn.disabled = state.tradeBusy || !available.length || !sel.value;
+            });
+            noteIn.addEventListener("input", () => {
+              state.tradeBidDraft = { ...(state.tradeBidDraft || { itemId: sel.value }), note: noteIn.value };
+            });
             bidForm.appendChild(sel);
             bidForm.appendChild(noteIn);
             bidForm.appendChild(sendBtn);
@@ -2546,7 +2573,11 @@
                 { listingId: listing.id, offeredItemId: sel.value, note: noteIn.value },
                 "Offer sent! View it under Offers."
               );
-              if (ok) state.tradeBidListingId = null;
+              if (ok) {
+                state.tradeBidListingId = null;
+                state.tradeBidDraft = { itemId: "", note: "" };
+                renderTrades();
+              }
             });
             card.appendChild(bidForm);
           }
@@ -2580,28 +2611,55 @@
       el("tradeTargetLabel").textContent = `Trading with ${tradePlayerLabel(state.tradeTarget.hero)}`;
       fillItemSelect(el("tradeOfferSelect"), available, "No tradable unequipped items");
       const reqSel = el("tradeRequestSelect");
-      const prevReq = reqSel.value;
+      const targetItems = state.tradeTarget.items || [];
+      if (state.tradeSelectedReq && state.tradeSelectedReq !== "__unavailable__" && !targetItems.some(i => i.id === state.tradeSelectedReq)) {
+        state.tradeUnavailableReq = true;
+        state.tradeSelectedReq = "__unavailable__";
+      }
       clearChildren(reqSel);
+      if (state.tradeUnavailableReq) {
+        const unavailOpt = document.createElement("option");
+        unavailOpt.value = "__unavailable__";
+        unavailOpt.disabled = true;
+        unavailOpt.textContent = "Requested item unavailable (pick another or Gift)";
+        reqSel.appendChild(unavailOpt);
+      }
       const giftOpt = document.createElement("option");
       giftOpt.value = "";
       giftOpt.textContent = "Nothing (Send as 1-way Gift)";
       reqSel.appendChild(giftOpt);
-      for (const item of state.tradeTarget.items || []) {
+      for (const item of targetItems) {
         const opt = document.createElement("option");
         opt.value = item.id;
         opt.textContent = tradeItemLabel(item);
         reqSel.appendChild(opt);
       }
-      if ((state.tradeTarget.items || []).some(i => i.id === prevReq)) reqSel.value = prevReq;
-      el("tradeSendBtn").textContent = reqSel.value ? "Send Trade Offer" : "Send Gift";
-      el("tradeSendBtn").disabled = state.tradeBusy || !available.length;
+      reqSel.value = state.tradeUnavailableReq
+        ? "__unavailable__"
+        : (state.tradeSelectedReq && targetItems.some(i => i.id === state.tradeSelectedReq) ? state.tradeSelectedReq : "");
+      if (reqSel.value === "__unavailable__") {
+        el("tradeSendBtn").textContent = "Pick an item or Gift";
+        el("tradeSendBtn").disabled = true;
+      } else {
+        el("tradeSendBtn").textContent = reqSel.value ? "Send Trade Offer" : "Send Gift";
+        el("tradeSendBtn").disabled = state.tradeBusy || !available.length;
+      }
     } else {
       directForm.classList.add("hidden");
     }
   }
 
   el("tradeRequestSelect").addEventListener("change", () => {
-    el("tradeSendBtn").textContent = el("tradeRequestSelect").value ? "Send Trade Offer" : "Send Gift";
+    const val = el("tradeRequestSelect").value;
+    state.tradeSelectedReq = val;
+    state.tradeUnavailableReq = val === "__unavailable__";
+    if (val === "__unavailable__") {
+      el("tradeSendBtn").textContent = "Pick an item or Gift";
+      el("tradeSendBtn").disabled = true;
+    } else {
+      el("tradeSendBtn").textContent = val ? "Send Trade Offer" : "Send Gift";
+      el("tradeSendBtn").disabled = state.tradeBusy || !myTradableUnlockedItems().length;
+    }
   });
 
   async function loadTrades(silent = true) {
@@ -2609,7 +2667,12 @@
     try {
       const data = await api("/api/trades");
       state.trades = data;
-      if (state.hero) renderTrades();
+      if (Array.isArray(data.items)) {
+        state.items = data.items;
+        if (state.hero) renderApp();
+      } else if (state.hero) {
+        renderTrades();
+      }
     } catch (err) {
       if (!silent) setSaveStatus(err.message, true);
     }
@@ -2629,14 +2692,29 @@
 
   async function selectTradeTarget(twitchId, preselectItemId = "") {
     if (!state.token || !state.hero || !twitchId) return;
+    const prevTargetId = state.tradeTarget && state.tradeTarget.hero ? state.tradeTarget.hero.twitchId : "";
+    const prevReq = el("tradeRequestSelect").value;
+    const sameTarget = prevTargetId === twitchId;
+    const wantedId = preselectItemId || (sameTarget && prevReq && prevReq !== "__unavailable__" ? prevReq : "");
     try {
       const data = await api(`/api/trades/player?twitchId=${encodeURIComponent(twitchId)}`);
-      state.tradeTarget = { hero: data.hero, items: Array.isArray(data.items) ? data.items : [] };
-      renderTrades();
-      if (preselectItemId && state.tradeTarget.items.some(i => i.id === preselectItemId)) {
-        el("tradeRequestSelect").value = preselectItemId;
-        el("tradeSendBtn").textContent = "Send Trade Offer";
+      const items = Array.isArray(data.items) ? data.items : [];
+      state.tradeTarget = { hero: data.hero, items };
+      if (wantedId) {
+        if (items.some(i => i.id === wantedId)) {
+          state.tradeUnavailableReq = false;
+          state.tradeSelectedReq = wantedId;
+        } else {
+          state.tradeUnavailableReq = true;
+          state.tradeSelectedReq = "__unavailable__";
+          showToast("That requested item is no longer available to trade.");
+          setSaveStatus("That requested item is no longer available.", true);
+        }
+      } else {
+        state.tradeUnavailableReq = false;
+        state.tradeSelectedReq = "";
       }
+      renderTrades();
     } catch (err) {
       setSaveStatus(err.message, true);
     }
@@ -3122,10 +3200,10 @@
     for (const t of skill.tags || []) sTags.appendChild(makeTag(t));
     const sDesc = document.createElement("div");
     sDesc.className = "inspect-skill-desc";
-    sDesc.textContent = skill.desc || "";
+    sDesc.textContent = skill.summary || "";
     sBox.appendChild(sName);
     sBox.appendChild(sTags);
-    if (skill.desc) sBox.appendChild(sDesc);
+    if (skill.summary) sBox.appendChild(sDesc);
 
     // Weapon mastery grid (no fusion hints)
     const mGrid = el("inspectMasteryGrid");
@@ -3261,6 +3339,7 @@
   }
 
   function applyRouteFromHash() {
+    if (!el("rosterView")) return;
     const route = parseRouteHash();
     if (route.heroSlug) {
       setView("roster", { updateHash: false });
@@ -3335,7 +3414,9 @@
     ev.preventDefault();
     if (!state.tradeTarget || !state.tradeTarget.hero) return;
     const offeredItemId = el("tradeOfferSelect").value;
-    const requestedItemId = el("tradeRequestSelect").value || null;
+    const rawReq = el("tradeRequestSelect").value;
+    if (rawReq === "__unavailable__") return;
+    const requestedItemId = rawReq || null;
     if (!offeredItemId) return;
     const ok = await tradeAction(
       "/api/trades/offer",
@@ -3349,6 +3430,8 @@
     );
     if (ok) {
       el("tradeDirectNote").value = "";
+      state.tradeSelectedReq = "";
+      state.tradeUnavailableReq = false;
       state.tradeTab = "offers";
       renderTrades();
     }
@@ -3817,7 +3900,7 @@
   async function loadMe() {
     if (!state.token) {
       renderLogin();
-      return;
+      return true;
     }
     try {
       const data = await api("/api/me");
@@ -3830,20 +3913,27 @@
       if (visitNote) showToast(visitNote);
       renderApp();
       loadTrades(true);
+      return true;
     } catch (err) {
       if (err && err.status === 401) {
         state.token = "";
         localStorage.removeItem(TOKEN_KEY);
         renderLogin();
-      } else {
-        setSaveStatus(err && err.message ? err.message : "Could not load hero.", true);
-        showToast("Could not reach the server. Your login is still saved. Reload or try again in a moment.");
-        renderFatalError(
-          "Could not reach server",
-          err && err.message ? err.message : "Temporary connection error. Your Twitch login is still saved.",
-          () => window.location.reload()
-        );
+        return true;
       }
+      if (state.view === "roster") {
+        renderLogin();
+        showToast("Could not load your account right now; showing public Hero Roster.");
+        return true;
+      }
+      setSaveStatus(err && err.message ? err.message : "Could not load hero.", true);
+      showToast("Could not reach the server. Your login is still saved. Reload or try again in a moment.");
+      renderFatalError(
+        "Could not reach server",
+        err && err.message ? err.message : "Temporary connection error. Your Twitch login is still saved.",
+        () => window.location.reload()
+      );
+      return false;
     }
   }
 
@@ -3858,6 +3948,7 @@
       avatarSaveTimer ||
       bgRefreshInFlight ||
       document.activeElement === el("heroNameInput") ||
+      Boolean(document.activeElement && document.activeElement.closest("#tradeCard")) ||
       now - lastBgRefreshAt < 15000
     ) {
       return;
@@ -3950,6 +4041,9 @@
     state.tradeTarget = null;
     state.tradePlayers = [];
     state.tradeBidListingId = null;
+    state.tradeBidDraft = { itemId: "", note: "" };
+    state.tradeSelectedReq = "";
+    state.tradeUnavailableReq = false;
     localStorage.removeItem(TOKEN_KEY);
     pendingLoginError = logoutWarning;
     showToast("");
@@ -4112,8 +4206,9 @@
       state.view = "roster";
       syncMainView();
     }
-    await loadMe();
-    if (initialRoute.view === "roster") {
+    const meOk = await loadMe();
+    if (!meOk) return;
+    if (initialRoute.view === "roster" && el("rosterView")) {
       applyRouteFromHash();
     }
   }
