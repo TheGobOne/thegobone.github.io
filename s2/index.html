@@ -1204,8 +1204,78 @@
   .bar.pure i { background: linear-gradient(90deg, #FFD700, #5CE8FF); }
   .tag.pure { border-color: #5CE8FF; color: #5CE8FF; background: rgba(92, 232, 255, 0.14); }
   .tag.debut { border-color: var(--gold); color: var(--gold); background: rgba(255, 215, 74, 0.16); }
+  .px-icon { flex: none; image-rendering: pixelated; display: block; }
+  .s1-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .s1-badge.s1-gold { background: rgba(255, 215, 74, 0.16); border: 1px solid rgba(255, 215, 74, 0.65); color: #FFE47A; }
+  .s1-badge.s1-silver { background: rgba(212, 224, 240, 0.14); border: 1px solid rgba(212, 224, 240, 0.52); color: #E3ECF8; }
+  .s1-badge.s1-bronze { background: rgba(224, 145, 82, 0.16); border: 1px solid rgba(224, 145, 82, 0.58); color: #F5BA86; }
+  .s1-badge.s1-top10 { background: rgba(255, 215, 74, 0.10); border: 1px solid rgba(255, 215, 74, 0.36); color: #E6CF7E; }
+  .s1-badge.s1-veteran { background: rgba(154, 165, 194, 0.12); border: 1px solid rgba(154, 165, 194, 0.35); color: #C2CBE0; }
+  .roster-card.s1-champ {
+    border-color: rgba(255, 215, 74, 0.55);
+    box-shadow: inset 0 0 18px rgba(255, 215, 74, 0.06);
+  }
+  .trophy-banner {
+    padding: 11px 14px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border: 1px solid rgba(255, 215, 74, 0.45);
+    background: linear-gradient(90deg, rgba(255, 215, 74, 0.14) 0%, rgba(255, 180, 40, 0.05) 100%);
+  }
+  .trophy-banner.s1-silver {
+    border-color: rgba(212, 224, 240, 0.48);
+    background: linear-gradient(90deg, rgba(212, 224, 240, 0.14) 0%, rgba(124, 142, 166, 0.05) 100%);
+  }
+  .trophy-banner.s1-bronze {
+    border-color: rgba(224, 145, 82, 0.5);
+    background: linear-gradient(90deg, rgba(224, 145, 82, 0.14) 0%, rgba(138, 75, 32, 0.05) 100%);
+  }
+  .trophy-banner.s1-top10 {
+    border-color: rgba(255, 215, 74, 0.34);
+    background: linear-gradient(90deg, rgba(255, 215, 74, 0.10) 0%, rgba(255, 215, 74, 0.03) 100%);
+  }
+  .trophy-banner.s1-veteran {
+    border-color: rgba(154, 165, 194, 0.36);
+    background: linear-gradient(90deg, rgba(154, 165, 194, 0.10) 0%, rgba(154, 165, 194, 0.03) 100%);
+  }
+  .trophy-left { display: flex; align-items: center; gap: 10px; }
+  .trophy-title { font-family: "Press Start 2P", monospace; font-size: 11px; color: #FFD74A; letter-spacing: 0.03em; }
+  .trophy-banner.s1-silver .trophy-title { color: #E3ECF8; }
+  .trophy-banner.s1-bronze .trophy-title { color: #F5BA86; }
+  .trophy-banner.s1-veteran .trophy-title { color: #CBD5E1; }
+  .trophy-desc { font-size: 12px; color: #D5DCF0; margin-top: 3px; }
+  .trophy-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: #FFE47A;
+    background: rgba(255, 215, 74, 0.12);
+    border: 1px solid rgba(255, 215, 74, 0.35);
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .trophy-banner.s1-silver .trophy-pill { color: #E3ECF8; background: rgba(212, 224, 240, 0.12); border-color: rgba(212, 224, 240, 0.35); }
+  .trophy-banner.s1-bronze .trophy-pill { color: #F5BA86; background: rgba(224, 145, 82, 0.12); border-color: rgba(224, 145, 82, 0.35); }
+  .trophy-banner.s1-veteran .trophy-pill { color: #CBD5E1; background: rgba(154, 165, 194, 0.12); border-color: rgba(154, 165, 194, 0.32); }
+  .hat-btn.legacy-opt { border-color: rgba(255, 215, 74, 0.55); color: #FFE47A; }
+  #inspectName { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-tDQHskVgKs6SYMRddbBeH1s/AG9ANrvB4y09Ryvp3VU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-TaDnteyg2GQ5YBXzd9x4odPn09iYY5N5O0bj5Pngin0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1258,6 +1328,7 @@
 
   <section id="appView" class="hidden">
     <div id="fusionDebutBanner" class="debut-banner hidden"></div>
+    <div id="myTrophyBanner" class="trophy-banner hidden" style="margin-bottom:14px"></div>
     <div id="starterPickerCard" class="card starter-picker-card hidden">
       <h2>Choose your starter class</h2>
       <p class="sub">Your weapon sets your class and skills. You own all 7 starters and can switch anytime.</p>
@@ -1577,6 +1648,7 @@
     </div>
     <p id="inspectStatus" class="roster-status hidden" style="margin-top:12px"></p>
     <div id="inspectContent">
+      <div id="inspectTrophyBanner" class="trophy-banner hidden" style="margin-top:12px"></div>
       <div class="inspect-section">
         <div class="inspect-grid">
           <div class="inspect-box">
@@ -1608,6 +1680,7 @@
 <script>window.S2_API_BASE = "https://thegobone-battle-s2.thegobone.workers.dev";</script>
 <script type="module">
   import { AVATAR_OPTIONS, defaultAvatar, renderAvatarSvg, renderRingSvg, renderWeaponSvg, registerWeaponSprites } from "./shared/avatar.mjs";
+  import { canUseChampionAura, getSeason1Honor, renderLegacyIconSvg } from "./shared/legacy.mjs";
   import { DOUBLE_MASTERY_XP, formatModLabel, getRegisteredTier2Order, isRingType, isTier2WeaponType, lowestRarity, registerTier2Catalog } from "./shared/catalog.mjs";
 
   // Set window.S2_API_BASE when hosting this page on GitHub Pages against a Cloudflare Worker.
@@ -1899,10 +1972,55 @@
     showLoginError(pendingLoginError);
   }
 
+  function makeLegacyBadge(honor) {
+    const span = document.createElement("span");
+    span.className = `s1-badge s1-${honor.tier}`;
+    if (honor.rank <= 10) {
+      span.innerHTML = renderLegacyIconSvg(honor.tier, 12, 11);
+    }
+    span.appendChild(document.createTextNode(honor.badgeLabel));
+    return span;
+  }
+
+  function renderTrophyBanner(box, honor, { showAuraHint = false } = {}) {
+    if (!box) return;
+    clearChildren(box);
+    if (!honor) {
+      box.classList.add("hidden");
+      return;
+    }
+    box.className = `trophy-banner s1-${honor.tier}`;
+    const left = document.createElement("div");
+    left.className = "trophy-left";
+    if (honor.rank <= 10) {
+      const icon = document.createElement("span");
+      icon.className = "px-icon";
+      icon.innerHTML = renderLegacyIconSvg(honor.tier, 24, 22);
+      left.appendChild(icon);
+    }
+    const textWrap = document.createElement("div");
+    const title = document.createElement("div");
+    title.className = "trophy-title";
+    title.textContent = honor.title;
+    const desc = document.createElement("div");
+    desc.className = "trophy-desc";
+    const prestigePart = honor.prestige > 0 ? ` · ${honor.prestige}★ Prestige` : "";
+    desc.textContent = `Finished #${honor.rank} on the Season 1 leaderboard${prestigePart} · ${honor.battles} ${honor.battles === 1 ? "battle" : "battles"}`;
+    textWrap.appendChild(title);
+    textWrap.appendChild(desc);
+    left.appendChild(textWrap);
+    const pill = document.createElement("span");
+    pill.className = "trophy-pill";
+    pill.textContent = showAuraHint && honor.canChampionAura ? "Legacy Trophy · Aura Unlocked" : "Legacy Trophy";
+    box.appendChild(left);
+    box.appendChild(pill);
+  }
+
   function renderApp() {
     el("userPill").classList.remove("hidden");
     el("logoutBtn").classList.remove("hidden");
     el("devBanner").classList.toggle("hidden", !state.health.devMode);
+    renderTrophyBanner(el("myTrophyBanner"), getSeason1Honor(state.hero && state.hero.login), { showAuraHint: true });
     syncMainView();
 
     updateUserPill();
@@ -3397,10 +3515,11 @@
       const wRarityId = (h.weapon && h.weapon.rarity) || "starter";
       const ws = h.weaponSkill || { level: 1, mastered: 0 };
       const isMe = Boolean(state.hero && state.hero.twitchId === h.twitchId);
+      const honor = getSeason1Honor(h.login);
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "roster-card";
+      btn.className = `roster-card${honor && honor.rank === 1 ? " s1-champ" : ""}`;
 
       const av = document.createElement("div");
       av.className = "roster-avatar";
@@ -3416,6 +3535,7 @@
       nm.style.color = h.color || "#F4F5F8";
       nm.textContent = h.heroName || h.displayName || h.login;
       nameRow.appendChild(nm);
+      if (honor && honor.rank <= 10) nameRow.appendChild(makeLegacyBadge(honor));
       if (isMe) nameRow.appendChild(makeTag("YOU", "mastered"));
       info.appendChild(nameRow);
 
@@ -3583,10 +3703,20 @@
     const wRarityId = (weapon && weapon.rarity) || "starter";
     const wRarity = state.catalog.rarities[wRarityId] || state.catalog.rarities.starter;
     const isMe = Boolean(state.hero && state.hero.twitchId === hero.twitchId);
+    const honor = getSeason1Honor(hero.login);
 
     el("inspectAvatar").innerHTML = renderAvatarSvg(hero.avatar || defaultAvatar(hero.login), wType, wRarityId, { seed: hero.login });
-    el("inspectName").textContent = hero.heroName || hero.displayName || hero.login;
-    el("inspectName").style.color = hero.color || "#FFD74A";
+    const inspName = el("inspectName");
+    clearChildren(inspName);
+    if (honor && honor.rank <= 10) {
+      const icon = document.createElement("span");
+      icon.className = "px-icon";
+      icon.innerHTML = renderLegacyIconSvg(honor.tier, 20, 18);
+      inspName.appendChild(icon);
+    }
+    inspName.appendChild(document.createTextNode(hero.heroName || hero.displayName || hero.login));
+    inspName.style.color = hero.color || "#FFD74A";
+    renderTrophyBanner(el("inspectTrophyBanner"), honor);
     el("inspectSub").textContent = hero.heroName
       ? `Twitch: @${hero.login} · ${hero.battles} ${hero.battles === 1 ? "battle" : "battles"}`
       : `@${hero.login} · ${hero.battles} ${hero.battles === 1 ? "battle" : "battles"}`;
@@ -4088,7 +4218,7 @@
       for (const item of list) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `hat-btn${cur[field] === item.id ? " active" : ""}`;
+        btn.className = `hat-btn${cur[field] === item.id ? " active" : ""}${item.legacyTier ? " legacy-opt" : ""}`;
         btn.textContent = item.label;
         btn.addEventListener("click", () => {
           const latest = (state.hero && state.hero.avatar) || defaultAvatar(state.hero.login);
@@ -4103,7 +4233,8 @@
     fillButtons("avFaces", AVATAR_OPTIONS.faces, "face");
     fillButtons("avOutfits", AVATAR_OPTIONS.outfits, "outfit");
     fillButtons("avCapes", AVATAR_OPTIONS.capes, "cape");
-    fillButtons("avAuras", AVATAR_OPTIONS.auras, "aura");
+    const unlockedAuras = AVATAR_OPTIONS.auras.filter(a => !a.legacyTier || canUseChampionAura(state.hero && state.hero.login));
+    fillButtons("avAuras", unlockedAuras, "aura");
 
     const fillSwatches = (id, list, field) => {
       const box = el(id);
@@ -4220,13 +4351,14 @@
 
   el("randomAvatarBtn").addEventListener("click", () => {
     const pick = list => list[Math.floor(Math.random() * list.length)];
+    const unlockedAuras = AVATAR_OPTIONS.auras.filter(a => !a.legacyTier || canUseChampionAura(state.hero && state.hero.login));
     saveAvatar({
       hat: pick(AVATAR_OPTIONS.hats).id,
       eyes: pick(AVATAR_OPTIONS.eyes).id,
       face: pick(AVATAR_OPTIONS.faces).id,
       outfit: pick(AVATAR_OPTIONS.outfits).id,
       cape: pick(AVATAR_OPTIONS.capes).id,
-      aura: pick(AVATAR_OPTIONS.auras).id,
+      aura: pick(unlockedAuras).id,
       hairColor: pick(AVATAR_OPTIONS.hairColors).hex,
       armorColor: pick(AVATAR_OPTIONS.armorColors).hex,
       skin: pick(AVATAR_OPTIONS.skins).hex,

@@ -1,4 +1,5 @@
 import { RARITIES, getWeaponType } from "./catalog.mjs";
+import { canUseChampionAura } from "./legacy.mjs";
 
 export const AVATAR_OPTIONS = {
   skins: [
@@ -164,7 +165,8 @@ export const AVATAR_OPTIONS = {
     { id: "arcane", label: "Arcane" },
     { id: "holy", label: "Radiant" },
     { id: "shadow", label: "Shadow Mist" },
-    { id: "accent", label: "Accent Aura" }
+    { id: "accent", label: "Accent Aura" },
+    { id: "s1_gold", label: "Champion Sparkle", legacyTier: "podium" }
   ]
 };
 
@@ -208,9 +210,13 @@ export function defaultAvatar(seed = "hero") {
   };
 }
 
-export function sanitizeAvatar(raw, fallbackSeed = "hero") {
+export function sanitizeAvatar(raw, fallbackSeed = "hero", opts = null) {
   const base = defaultAvatar(fallbackSeed);
   if (!raw || typeof raw !== "object") return base;
+  let aura = VALID_AURAS.has(raw.aura) ? raw.aura : "none";
+  if (opts && opts.enforceUnlocks && aura === "s1_gold" && !canUseChampionAura(opts.login || fallbackSeed)) {
+    aura = "none";
+  }
   return {
     skin: cleanHex(raw.skin, base.skin),
     hat: VALID_HATS.has(raw.hat) ? raw.hat : base.hat,
@@ -222,7 +228,7 @@ export function sanitizeAvatar(raw, fallbackSeed = "hero") {
     eyes: VALID_EYES.has(raw.eyes) ? raw.eyes : base.eyes,
     face: VALID_FACES.has(raw.face) ? raw.face : "none",
     outfit: VALID_OUTFITS.has(raw.outfit) ? raw.outfit : "tunic",
-    aura: VALID_AURAS.has(raw.aura) ? raw.aura : "none"
+    aura
   };
 }
 
@@ -641,6 +647,23 @@ function buildAuraSvg(aura, accentColor) {
       `<rect x="3" y="7" width="12" height="6" fill="#4C3575" opacity="0.24"/>` +
       `<rect x="2" y="9" width="2" height="2" fill="#7B6B9E" opacity="0.5"/>` +
       `<rect x="13" y="10" width="2" height="2" fill="#5D448A" opacity="0.5"/>`
+    );
+  }
+  if (aura === "s1_gold") {
+    return (
+      `<rect x="2" y="3" width="14" height="16" fill="#FFD74A" opacity="0.16"/>` +
+      `<rect x="4" y="2" width="10" height="18" fill="#FFF3A8" opacity="0.14"/>` +
+      `<rect x="1" y="5" width="3" height="1" fill="#FFF8CC" opacity="0.92"/>` +
+      `<rect x="2" y="4" width="1" height="3" fill="#FFD74A" opacity="0.95"/>` +
+      `<rect x="14" y="4" width="3" height="1" fill="#FFF8CC" opacity="0.92"/>` +
+      `<rect x="15" y="3" width="1" height="3" fill="#FFD74A" opacity="0.95"/>` +
+      `<rect x="1" y="13" width="2" height="1" fill="#FFD74A" opacity="0.88"/>` +
+      `<rect x="2" y="12" width="1" height="2" fill="#FF9A1F" opacity="0.85"/>` +
+      `<rect x="14" y="12" width="3" height="1" fill="#FFF8CC" opacity="0.9"/>` +
+      `<rect x="15" y="11" width="1" height="3" fill="#FF9A1F" opacity="0.85"/>` +
+      `<rect x="6" y="2" width="1" height="1" fill="#FFFFFF" opacity="0.95"/>` +
+      `<rect x="11" y="2" width="1" height="1" fill="#FFF8CC" opacity="0.9"/>` +
+      `<rect x="3" y="18" width="12" height="1" fill="#FFD74A" opacity="0.48"/>`
     );
   }
   if (aura === "accent") {
