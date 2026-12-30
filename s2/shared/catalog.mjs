@@ -523,6 +523,25 @@ export function starterItemId(twitchId, weaponType) {
   return `starter:${twitchId}:${weaponType}`;
 }
 
+export const TRADE_OFFER_TTL_MS = 48 * 60 * 60 * 1000;
+export const TRADE_LISTING_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export const MAX_OPEN_OFFERS = 5;
+export const MAX_OPEN_LISTINGS = 3;
+
+export function normalizeTradeText(raw, maxLen = 80) {
+  if (raw === null || raw === undefined) return { ok: true, text: null };
+  if (typeof raw !== "string") return { ok: false, error: "Text must be a string." };
+  const cleaned = raw
+    .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200D\uFEFF\u{E0000}-\u{E007F}]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return { ok: true, text: null };
+  if (cleaned.length > maxLen) {
+    return { ok: false, error: `Keep text under ${maxLen} characters.` };
+  }
+  return { ok: true, text: cleaned };
+}
+
 export function normalizeHeroName(raw) {
   if (raw === null || raw === undefined) return { ok: true, heroName: null };
   if (typeof raw !== "string") return { ok: false, error: "Hero name must be text." };

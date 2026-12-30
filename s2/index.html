@@ -772,6 +772,119 @@
     font-size: 12px;
     color: var(--dim);
   }
+  /* Trading panel */
+  .trade-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .trade-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .trade-badge-in {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(255, 215, 74, 0.18);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+  }
+  .trade-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+  .trade-tab {
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .trade-tab:hover { color: var(--text); border-color: var(--border-hi); }
+  .trade-tab.active { background: rgba(92, 232, 255, 0.12); border-color: var(--blue); color: var(--blue); }
+  .trade-panel.hidden { display: none; }
+  .trade-section { margin-top: 14px; }
+  .trade-section:first-child { margin-top: 0; }
+  .trade-section h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); }
+  .trade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .trade-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .trade-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+  .trade-pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: stretch; }
+  .trade-arrow { display: flex; align-items: center; color: var(--dim); font-weight: 800; font-size: 14px; }
+  .trade-item-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+  }
+  .trade-item-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .trade-item-name { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+  .trade-item-sub { font-size: 11px; color: var(--muted); }
+  .trade-note { font-size: 12px; color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
+  .trade-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .trade-form {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-end;
+    margin-bottom: 14px;
+  }
+  .trade-field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 200px; min-width: 0; }
+  .trade-field label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim); font-weight: 700; }
+  .trade-select, .trade-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-hi);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+  }
+  .trade-players { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .trade-player-btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .trade-player-btn:hover { border-color: var(--blue); }
+  .trade-player-btn.active { border-color: var(--gold); background: rgba(255, 215, 74, 0.14); color: var(--gold); }
+  .trade-inline-offer { border-top: 1px solid var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .trade-recent-list { display: flex; flex-direction: column; gap: 6px; }
+  .trade-recent-row {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .trade-empty { font-size: 13px; color: var(--muted); margin: 0; }
+  @media (max-width: 620px) {
+    .trade-pair { grid-template-columns: 1fr; }
+    .trade-arrow { justify-content: center; }
+  }
   @media (max-width: 820px) {
     .main-grid { grid-template-columns: 1fr; }
   }
@@ -781,7 +894,7 @@
     .avatar-preview { width: 170px; height: 152px; }
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-k+45RwqOspZ9EL+N4wBdAjZP2WRB3PyYKsItfE1J/0o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-tRCSv4Kcq/+zAcpvNyMum4sZDgK8gVR2/D+6j08ZELQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -962,7 +1075,7 @@
     <div class="main-grid">
       <div class="card">
         <h2>Weapons</h2>
-        <p class="sub">Click any weapon you own to switch your class. Starters are locked to your account; battle drops are marked Tradable for future trading.</p>
+        <p class="sub">Click any weapon you own to switch your class. Starters are locked to your account; battle drops and forged weapons can be traded below.</p>
         <div id="weaponList" class="weapon-list"></div>
       </div>
 
@@ -977,6 +1090,79 @@
       <h2>Rings</h2>
       <p class="sub">Rings work with any class and stay equipped when you switch weapons. Click a ring to equip or unequip it.</p>
       <div id="ringList" class="weapon-list"></div>
+    </div>
+
+    <div id="tradeCard" class="card">
+      <div class="trade-head">
+        <div class="trade-title-row">
+          <h2 style="margin:0">Trading</h2>
+          <span id="tradeIncomingBadge" class="trade-badge-in hidden"></span>
+        </div>
+        <button id="tradeRefreshBtn" class="btn" type="button" style="padding:6px 12px;font-size:12px">Refresh trades</button>
+      </div>
+      <p class="sub" style="margin-top:6px">Trade dropped or forged weapons and Rings with other viewers, send 1-way gifts, or post to the public Trade Board. Unequip an item first to trade it.</p>
+      <div id="tradeTabs" class="trade-tabs" role="tablist" aria-label="Trading views">
+        <button type="button" class="trade-tab active" role="tab" data-trade-tab="offers">Offers</button>
+        <button type="button" class="trade-tab" role="tab" data-trade-tab="board">Trade Board</button>
+        <button type="button" class="trade-tab" role="tab" data-trade-tab="direct">Direct Trade / Gift</button>
+      </div>
+      <div id="tradePanelOffers" class="trade-panel">
+        <div class="trade-section">
+          <h3>Incoming offers</h3>
+          <div id="tradeIncomingList" class="trade-grid"></div>
+        </div>
+        <div class="trade-section">
+          <h3>Outgoing offers</h3>
+          <div id="tradeOutgoingList" class="trade-grid"></div>
+        </div>
+        <div class="trade-section">
+          <h3>Recent history</h3>
+          <div id="tradeRecentList" class="trade-recent-list"></div>
+        </div>
+      </div>
+      <div id="tradePanelBoard" class="trade-panel hidden">
+        <form id="tradeListForm" class="trade-form">
+          <div class="trade-field">
+            <label for="tradeListItem">Item to list</label>
+            <select id="tradeListItem" class="trade-select"></select>
+          </div>
+          <div class="trade-field">
+            <label for="tradeListNote">Looking for (optional)</label>
+            <input id="tradeListNote" class="trade-input" type="text" maxlength="80" placeholder="e.g. Rare Bow or any Ring">
+          </div>
+          <button id="tradeListBtn" class="btn btn-green" type="submit">Post listing</button>
+        </form>
+        <div id="tradeBoardMeta" class="sub" style="margin-bottom:8px"></div>
+        <div id="tradeBoardList" class="trade-grid"></div>
+      </div>
+      <div id="tradePanelDirect" class="trade-panel hidden">
+        <form id="tradeSearchForm" class="trade-form" style="margin-bottom:10px">
+          <div class="trade-field">
+            <label for="tradeSearchInput">Find player</label>
+            <input id="tradeSearchInput" class="trade-input" type="search" maxlength="30" placeholder="Search Twitch name or hero name">
+          </div>
+          <button class="btn" type="submit">Search</button>
+        </form>
+        <div id="tradePlayers" class="trade-players"></div>
+        <form id="tradeDirectForm" class="trade-form hidden">
+          <div class="trade-field" style="flex:1 1 100%">
+            <label id="tradeTargetLabel">Trading with</label>
+          </div>
+          <div class="trade-field">
+            <label for="tradeOfferSelect">You give</label>
+            <select id="tradeOfferSelect" class="trade-select"></select>
+          </div>
+          <div class="trade-field">
+            <label for="tradeRequestSelect">You request</label>
+            <select id="tradeRequestSelect" class="trade-select"></select>
+          </div>
+          <div class="trade-field">
+            <label for="tradeDirectNote">Note (optional)</label>
+            <input id="tradeDirectNote" class="trade-input" type="text" maxlength="80" placeholder="e.g. Happy to swap for your Bow">
+          </div>
+          <button id="tradeSendBtn" class="btn btn-green" type="submit">Send Gift</button>
+        </form>
+      </div>
     </div>
 
     <div class="card">
@@ -1010,6 +1196,12 @@
     forgeWeaponType: "",
     avatarTab: "head",
     avatarPreviewState: "normal",
+    trades: { incoming: [], outgoing: [], recent: [], listings: [], limits: { maxOpenOffers: 5, maxOpenListings: 3 } },
+    tradeTab: "offers",
+    tradePlayers: [],
+    tradeTarget: null,
+    tradeBidListingId: null,
+    tradeBusy: false,
     saving: false
   };
   let avatarSaveTimer = null;
@@ -1646,7 +1838,530 @@
       card.appendChild(desc);
       comboGrid.appendChild(card);
     }
+
+    renderTrades();
   }
+
+  function myTradableUnlockedItems() {
+    if (!state.hero) return [];
+    return state.items.filter(
+      item =>
+        item &&
+        item.tradable &&
+        !item.lockedTradeId &&
+        item.id !== state.hero.equippedWeaponId &&
+        item.id !== state.hero.equippedRingId
+    );
+  }
+
+  function tradePlayerLabel(p) {
+    if (!p) return "Player";
+    return p.heroName ? `${p.heroName} (@${p.login})` : (p.displayName || p.login || "Player");
+  }
+
+  function tradeItemLabel(item) {
+    const rInfo = state.catalog.rarities[item.rarity] || state.catalog.rarities.uncommon;
+    const stat = isRingType(item.weaponType) ? `+${item.power} Max HP` : `Power ${item.power}`;
+    return `${item.name} (${rInfo.label}, ${stat})`;
+  }
+
+  function tradeTimeLeft(expiresAt) {
+    const ms = Number(expiresAt) - Date.now();
+    if (ms <= 0) return "Expired";
+    const mins = Math.round(ms / 60000);
+    if (mins < 60) return `${Math.max(1, mins)}m left`;
+    const hours = Math.round(mins / 60);
+    if (hours < 48) return `${hours}h left`;
+    return `${Math.round(hours / 24)}d left`;
+  }
+
+  function buildTradeItemBox(item, fallbackText = "Gift (nothing)") {
+    const box = document.createElement("div");
+    box.className = "trade-item-box";
+    if (!item) {
+      const txt = document.createElement("span");
+      txt.className = "trade-item-sub";
+      txt.textContent = fallbackText;
+      box.appendChild(txt);
+      return box;
+    }
+    const rInfo = state.catalog.rarities[item.rarity] || state.catalog.rarities.uncommon;
+    const icon = document.createElement("div");
+    icon.className = "w-icon";
+    icon.style.width = "30px";
+    icon.style.height = "34px";
+    icon.innerHTML = isRingType(item.weaponType)
+      ? renderRingSvg(item.rarity)
+      : renderWeaponSvg(item.weaponType, item.rarity);
+    const meta = document.createElement("div");
+    meta.className = "trade-item-meta";
+    const nm = document.createElement("span");
+    nm.className = "trade-item-name";
+    nm.style.color = rInfo.color;
+    nm.textContent = item.name;
+    const sub = document.createElement("span");
+    sub.className = "trade-item-sub";
+    sub.textContent = `${rInfo.label} · ${isRingType(item.weaponType) ? `+${item.power} Max HP` : `Power ${item.power}`}`;
+    meta.appendChild(nm);
+    meta.appendChild(sub);
+    if (Array.isArray(item.mods) && item.mods.length) {
+      const mods = document.createElement("div");
+      mods.className = "w-badges";
+      for (const mod of item.mods) mods.appendChild(makeTag(formatModLabel(mod), "mod"));
+      meta.appendChild(mods);
+    }
+    box.appendChild(icon);
+    box.appendChild(meta);
+    return box;
+  }
+
+  function applyTradeTab() {
+    const tab = state.tradeTab || "offers";
+    for (const btn of document.querySelectorAll("#tradeTabs .trade-tab")) {
+      btn.classList.toggle("active", btn.dataset.tradeTab === tab);
+    }
+    el("tradePanelOffers").classList.toggle("hidden", tab !== "offers");
+    el("tradePanelBoard").classList.toggle("hidden", tab !== "board");
+    el("tradePanelDirect").classList.toggle("hidden", tab !== "direct");
+  }
+
+  for (const btn of document.querySelectorAll("#tradeTabs .trade-tab")) {
+    btn.addEventListener("click", () => {
+      state.tradeTab = btn.dataset.tradeTab;
+      applyTradeTab();
+      if (state.tradeTab === "direct" && !state.tradePlayers.length) {
+        loadTradePlayers("");
+      }
+    });
+  }
+
+  function fillItemSelect(selectEl, items, emptyText) {
+    const prev = selectEl.value;
+    clearChildren(selectEl);
+    if (!items.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = emptyText;
+      selectEl.appendChild(opt);
+      selectEl.disabled = true;
+      return;
+    }
+    selectEl.disabled = false;
+    for (const item of items) {
+      const opt = document.createElement("option");
+      opt.value = item.id;
+      opt.textContent = tradeItemLabel(item);
+      selectEl.appendChild(opt);
+    }
+    if (items.some(i => i.id === prev)) selectEl.value = prev;
+  }
+
+  function renderTrades() {
+    if (!state.hero || !state.catalog) return;
+    applyTradeTab();
+    const tr = state.trades || { incoming: [], outgoing: [], recent: [], listings: [], limits: { maxOpenOffers: 5, maxOpenListings: 3 } };
+    const inCount = (tr.incoming || []).length;
+    const badge = el("tradeIncomingBadge");
+    if (inCount > 0) {
+      badge.textContent = `${inCount} incoming offer${inCount === 1 ? "" : "s"}`;
+      badge.classList.remove("hidden");
+    } else {
+      badge.classList.add("hidden");
+    }
+
+    const available = myTradableUnlockedItems();
+
+    // Incoming offers
+    const inList = el("tradeIncomingList");
+    clearChildren(inList);
+    if (!inCount) {
+      const p = document.createElement("p");
+      p.className = "trade-empty";
+      p.textContent = "No incoming trade offers right now.";
+      inList.appendChild(p);
+    } else {
+      for (const offer of tr.incoming) {
+        const card = document.createElement("div");
+        card.className = "trade-card";
+        const top = document.createElement("div");
+        top.className = "trade-card-top";
+        const who = document.createElement("span");
+        who.textContent = `From ${tradePlayerLabel(offer.from)}`;
+        who.style.color = (offer.from && offer.from.color) || "#F4F5F8";
+        const right = document.createElement("div");
+        right.className = "w-badges";
+        if (!offer.requestedItemId) right.appendChild(makeTag("GIFT", "mastered"));
+        else if (offer.listingId) right.appendChild(makeTag("BOARD", "tradable"));
+        right.appendChild(makeTag(tradeTimeLeft(offer.expiresAt)));
+        top.appendChild(who);
+        top.appendChild(right);
+
+        const pair = document.createElement("div");
+        pair.className = "trade-pair";
+        pair.appendChild(buildTradeItemBox(offer.offeredItem, "Item unavailable"));
+        const arrow = document.createElement("div");
+        arrow.className = "trade-arrow";
+        arrow.textContent = offer.requestedItemId ? "⇄" : "→";
+        pair.appendChild(arrow);
+        pair.appendChild(buildTradeItemBox(offer.requestedItem, offer.requestedItemId ? "Item unavailable" : "Gift (free)"));
+
+        card.appendChild(top);
+        card.appendChild(pair);
+        if (offer.note) {
+          const nt = document.createElement("div");
+          nt.className = "trade-note";
+          nt.textContent = `"${offer.note}"`;
+          card.appendChild(nt);
+        }
+        const acts = document.createElement("div");
+        acts.className = "trade-actions";
+        const acc = document.createElement("button");
+        acc.type = "button";
+        acc.className = "btn btn-green";
+        acc.disabled = state.tradeBusy;
+        acc.textContent = offer.requestedItemId ? "Accept trade" : "Accept gift";
+        acc.addEventListener("click", () => tradeAction("/api/trades/accept", { tradeId: offer.id }, offer.requestedItemId ? "Trade complete!" : "Gift received!"));
+        const dec = document.createElement("button");
+        dec.type = "button";
+        dec.className = "btn";
+        dec.disabled = state.tradeBusy;
+        dec.textContent = "Decline";
+        dec.addEventListener("click", () => tradeAction("/api/trades/decline", { tradeId: offer.id }, "Trade offer declined."));
+        acts.appendChild(acc);
+        acts.appendChild(dec);
+        card.appendChild(acts);
+        inList.appendChild(card);
+      }
+    }
+
+    // Outgoing offers
+    const outList = el("tradeOutgoingList");
+    clearChildren(outList);
+    if (!(tr.outgoing || []).length) {
+      const p = document.createElement("p");
+      p.className = "trade-empty";
+      p.textContent = "No outgoing trade offers.";
+      outList.appendChild(p);
+    } else {
+      for (const offer of tr.outgoing) {
+        const card = document.createElement("div");
+        card.className = "trade-card";
+        const top = document.createElement("div");
+        top.className = "trade-card-top";
+        const who = document.createElement("span");
+        who.textContent = `To ${tradePlayerLabel(offer.to)}`;
+        who.style.color = (offer.to && offer.to.color) || "#F4F5F8";
+        const right = document.createElement("div");
+        right.className = "w-badges";
+        if (!offer.requestedItemId) right.appendChild(makeTag("GIFT", "mastered"));
+        else if (offer.listingId) right.appendChild(makeTag("BOARD", "tradable"));
+        right.appendChild(makeTag(tradeTimeLeft(offer.expiresAt)));
+        top.appendChild(who);
+        top.appendChild(right);
+
+        const pair = document.createElement("div");
+        pair.className = "trade-pair";
+        pair.appendChild(buildTradeItemBox(offer.offeredItem, "Item unavailable"));
+        const arrow = document.createElement("div");
+        arrow.className = "trade-arrow";
+        arrow.textContent = offer.requestedItemId ? "⇄" : "→";
+        pair.appendChild(arrow);
+        pair.appendChild(buildTradeItemBox(offer.requestedItem, offer.requestedItemId ? "Item unavailable" : "Gift (free)"));
+        card.appendChild(top);
+        card.appendChild(pair);
+        if (offer.note) {
+          const nt = document.createElement("div");
+          nt.className = "trade-note";
+          nt.textContent = `"${offer.note}"`;
+          card.appendChild(nt);
+        }
+        const acts = document.createElement("div");
+        acts.className = "trade-actions";
+        const cxl = document.createElement("button");
+        cxl.type = "button";
+        cxl.className = "btn";
+        cxl.disabled = state.tradeBusy;
+        cxl.textContent = "Cancel offer";
+        cxl.addEventListener("click", () => tradeAction("/api/trades/cancel", { tradeId: offer.id }, "Offer cancelled and item unlocked."));
+        acts.appendChild(cxl);
+        card.appendChild(acts);
+        outList.appendChild(card);
+      }
+    }
+
+    // Recent trade history
+    const recList = el("tradeRecentList");
+    clearChildren(recList);
+    if (!(tr.recent || []).length) {
+      const p = document.createElement("p");
+      p.className = "trade-empty";
+      p.textContent = "No completed trades yet.";
+      recList.appendChild(p);
+    } else {
+      for (const offer of tr.recent.slice(0, 10)) {
+        const row = document.createElement("div");
+        row.className = "trade-recent-row";
+        const tagCls = offer.status === "accepted" ? "win" : offer.status === "declined" ? "loss" : "";
+        row.appendChild(makeTag(offer.status.toUpperCase(), tagCls));
+        const desc = document.createElement("span");
+        const offName = offer.offeredItem ? offer.offeredItem.name : "an item";
+        const reqName = offer.requestedItem ? offer.requestedItem.name : (offer.requestedItemId ? "an item" : "a gift");
+        const other = offer.fromTwitchId === state.hero.twitchId ? offer.to : offer.from;
+        desc.textContent = `${offer.fromTwitchId === state.hero.twitchId ? "You" : tradePlayerLabel(other)} offered ${offName} for ${reqName}`;
+        row.appendChild(desc);
+        recList.appendChild(row);
+      }
+    }
+
+    // Trade Board listing form & listings
+    const myOpenListings = (tr.listings || []).filter(l => l.isMine).length;
+    const maxListings = (tr.limits && tr.limits.maxOpenListings) || 3;
+    fillItemSelect(el("tradeListItem"), available, "No tradable unequipped items");
+    el("tradeListBtn").disabled = state.tradeBusy || !available.length || myOpenListings >= maxListings;
+    el("tradeBoardMeta").textContent = `${myOpenListings} / ${maxListings} active listings · ${(tr.listings || []).length} open on the board`;
+
+    const boardList = el("tradeBoardList");
+    clearChildren(boardList);
+    if (!(tr.listings || []).length) {
+      const p = document.createElement("p");
+      p.className = "trade-empty";
+      p.textContent = "The Trade Board is empty. Post an item above to start trading!";
+      boardList.appendChild(p);
+    } else {
+      for (const listing of tr.listings) {
+        const card = document.createElement("div");
+        card.className = "trade-card";
+        const top = document.createElement("div");
+        top.className = "trade-card-top";
+        const who = document.createElement("span");
+        who.textContent = listing.isMine ? "Your listing" : `By ${tradePlayerLabel(listing.owner)}`;
+        who.style.color = (listing.owner && listing.owner.color) || "#F4F5F8";
+        const badges = document.createElement("div");
+        badges.className = "w-badges";
+        if (listing.offerCount > 0) badges.appendChild(makeTag(`${listing.offerCount} offer${listing.offerCount === 1 ? "" : "s"}`, "tradable"));
+        badges.appendChild(makeTag(tradeTimeLeft(listing.expiresAt)));
+        top.appendChild(who);
+        top.appendChild(badges);
+        card.appendChild(top);
+        card.appendChild(buildTradeItemBox(listing.item, "Item unavailable"));
+        if (listing.lookingFor) {
+          const lf = document.createElement("div");
+          lf.className = "trade-note";
+          lf.textContent = `Looking for: ${listing.lookingFor}`;
+          card.appendChild(lf);
+        }
+        const acts = document.createElement("div");
+        acts.className = "trade-actions";
+        if (listing.isMine) {
+          const cxl = document.createElement("button");
+          cxl.type = "button";
+          cxl.className = "btn";
+          cxl.disabled = state.tradeBusy;
+          cxl.textContent = "Cancel listing";
+          cxl.addEventListener("click", () => tradeAction("/api/trades/listings/cancel", { listingId: listing.id }, "Listing removed and item unlocked."));
+          acts.appendChild(cxl);
+          card.appendChild(acts);
+        } else {
+          const openBid = state.tradeBidListingId === listing.id;
+          const toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "btn btn-green";
+          toggle.disabled = !available.length;
+          toggle.textContent = openBid ? "Close" : (available.length ? "Make offer" : "No items to offer");
+          toggle.addEventListener("click", () => {
+            state.tradeBidListingId = openBid ? null : listing.id;
+            renderTrades();
+          });
+          acts.appendChild(toggle);
+          card.appendChild(acts);
+          if (openBid) {
+            const bidForm = document.createElement("form");
+            bidForm.className = "trade-inline-offer";
+            const sel = document.createElement("select");
+            sel.className = "trade-select";
+            fillItemSelect(sel, available, "No items available");
+            const noteIn = document.createElement("input");
+            noteIn.type = "text";
+            noteIn.className = "trade-input";
+            noteIn.maxLength = 80;
+            noteIn.placeholder = "Optional note";
+            const sendBtn = document.createElement("button");
+            sendBtn.type = "submit";
+            sendBtn.className = "btn btn-green";
+            sendBtn.disabled = state.tradeBusy || !available.length;
+            sendBtn.textContent = "Send offer";
+            bidForm.appendChild(sel);
+            bidForm.appendChild(noteIn);
+            bidForm.appendChild(sendBtn);
+            bidForm.addEventListener("submit", async ev => {
+              ev.preventDefault();
+              if (!sel.value) return;
+              const ok = await tradeAction(
+                "/api/trades/offer",
+                { listingId: listing.id, offeredItemId: sel.value, note: noteIn.value },
+                "Offer sent! View it under Offers."
+              );
+              if (ok) state.tradeBidListingId = null;
+            });
+            card.appendChild(bidForm);
+          }
+        }
+        boardList.appendChild(card);
+      }
+    }
+
+    // Direct Trade / Gift tab
+    const playersBox = el("tradePlayers");
+    clearChildren(playersBox);
+    if (!state.tradePlayers.length) {
+      const p = document.createElement("p");
+      p.className = "trade-empty";
+      p.textContent = "No other players found yet. Try searching above once friends log in or play a battle.";
+      playersBox.appendChild(p);
+    } else {
+      for (const pl of state.tradePlayers) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `trade-player-btn${state.tradeTarget && state.tradeTarget.hero.twitchId === pl.twitchId ? " active" : ""}`;
+        b.textContent = tradePlayerLabel(pl);
+        b.addEventListener("click", () => selectTradeTarget(pl.twitchId));
+        playersBox.appendChild(b);
+      }
+    }
+
+    const directForm = el("tradeDirectForm");
+    if (state.tradeTarget && state.tradeTarget.hero) {
+      directForm.classList.remove("hidden");
+      el("tradeTargetLabel").textContent = `Trading with ${tradePlayerLabel(state.tradeTarget.hero)}`;
+      fillItemSelect(el("tradeOfferSelect"), available, "No tradable unequipped items");
+      const reqSel = el("tradeRequestSelect");
+      const prevReq = reqSel.value;
+      clearChildren(reqSel);
+      const giftOpt = document.createElement("option");
+      giftOpt.value = "";
+      giftOpt.textContent = "Nothing (Send as 1-way Gift)";
+      reqSel.appendChild(giftOpt);
+      for (const item of state.tradeTarget.items || []) {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = tradeItemLabel(item);
+        reqSel.appendChild(opt);
+      }
+      if ((state.tradeTarget.items || []).some(i => i.id === prevReq)) reqSel.value = prevReq;
+      el("tradeSendBtn").textContent = reqSel.value ? "Send Trade Offer" : "Send Gift";
+      el("tradeSendBtn").disabled = state.tradeBusy || !available.length;
+    } else {
+      directForm.classList.add("hidden");
+    }
+  }
+
+  el("tradeRequestSelect").addEventListener("change", () => {
+    el("tradeSendBtn").textContent = el("tradeRequestSelect").value ? "Send Trade Offer" : "Send Gift";
+  });
+
+  async function loadTrades(silent = true) {
+    if (!state.token || !state.hero) return;
+    try {
+      const data = await api("/api/trades");
+      state.trades = data;
+      if (state.hero) renderTrades();
+    } catch (err) {
+      if (!silent) setSaveStatus(err.message, true);
+    }
+  }
+
+  async function loadTradePlayers(q) {
+    if (!state.token || !state.hero) return;
+    try {
+      const qs = q ? `?q=${encodeURIComponent(q)}` : "";
+      const data = await api(`/api/trades/player${qs}`);
+      state.tradePlayers = Array.isArray(data.players) ? data.players : [];
+      if (state.hero) renderTrades();
+    } catch (err) {
+      setSaveStatus(err.message, true);
+    }
+  }
+
+  async function selectTradeTarget(twitchId) {
+    if (!state.token || !state.hero || !twitchId) return;
+    try {
+      const data = await api(`/api/trades/player?twitchId=${encodeURIComponent(twitchId)}`);
+      state.tradeTarget = { hero: data.hero, items: Array.isArray(data.items) ? data.items : [] };
+      renderTrades();
+    } catch (err) {
+      setSaveStatus(err.message, true);
+    }
+  }
+
+  async function tradeAction(endpoint, payload, okMsg) {
+    if (state.tradeBusy || !state.hero) return false;
+    state.tradeBusy = true;
+    renderTrades();
+    try {
+      setSaveStatus("Updating trade...");
+      const data = await api(endpoint, { method: "POST", body: JSON.stringify(payload) });
+      if (Array.isArray(data.items)) state.items = data.items;
+      await loadTrades(true);
+      if (okMsg) showToast(okMsg);
+      setSaveStatus("Saved for next battle");
+      renderApp();
+      return true;
+    } catch (err) {
+      setSaveStatus(err.message, true);
+      await loadTrades(true);
+      return false;
+    } finally {
+      state.tradeBusy = false;
+      if (state.hero) renderTrades();
+    }
+  }
+
+  el("tradeRefreshBtn").addEventListener("click", async () => {
+    await Promise.all([refreshMeSilent(), loadTrades(false)]);
+    if (state.tradeTarget && state.tradeTarget.hero) {
+      await selectTradeTarget(state.tradeTarget.hero.twitchId);
+    }
+  });
+
+  el("tradeListForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const itemId = el("tradeListItem").value;
+    if (!itemId) return;
+    const ok = await tradeAction(
+      "/api/trades/listings",
+      { itemId, lookingFor: el("tradeListNote").value },
+      "Posted to Trade Board!"
+    );
+    if (ok) el("tradeListNote").value = "";
+  });
+
+  el("tradeSearchForm").addEventListener("submit", ev => {
+    ev.preventDefault();
+    loadTradePlayers(el("tradeSearchInput").value.trim());
+  });
+
+  el("tradeDirectForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    if (!state.tradeTarget || !state.tradeTarget.hero) return;
+    const offeredItemId = el("tradeOfferSelect").value;
+    const requestedItemId = el("tradeRequestSelect").value || null;
+    if (!offeredItemId) return;
+    const ok = await tradeAction(
+      "/api/trades/offer",
+      {
+        toTwitchId: state.tradeTarget.hero.twitchId,
+        offeredItemId,
+        requestedItemId,
+        note: el("tradeDirectNote").value
+      },
+      requestedItemId ? "Trade offer sent!" : "Gift sent! Waiting for recipient to accept."
+    );
+    if (ok) {
+      el("tradeDirectNote").value = "";
+      state.tradeTab = "offers";
+      renderTrades();
+    }
+  });
 
   function renderForge(active, shards) {
     el("shardPill").textContent = `Weapon Shards: ${shards}`;
@@ -2121,6 +2836,7 @@
       const visitNote = applyVisitSnapshot(data.hero, data.items, data.weaponSkills);
       if (visitNote) showToast(visitNote);
       renderApp();
+      loadTrades(true);
     } catch (err) {
       if (err && err.status === 401) {
         state.token = "";
@@ -2179,6 +2895,7 @@
       const visitNote = applyVisitSnapshot(data.hero, data.items, data.weaponSkills);
       if (visitNote) showToast(visitNote);
       renderApp();
+      loadTrades(true);
     } catch (err) {
       if (err && err.status === 401) {
         state.token = "";
@@ -2236,6 +2953,10 @@
     state.token = "";
     state.hero = null;
     state.discoveredCombos = [];
+    state.trades = { incoming: [], outgoing: [], recent: [], listings: [], limits: { maxOpenOffers: 5, maxOpenListings: 3 } };
+    state.tradeTarget = null;
+    state.tradePlayers = [];
+    state.tradeBidListingId = null;
     localStorage.removeItem(TOKEN_KEY);
     pendingLoginError = logoutWarning;
     showToast("");
