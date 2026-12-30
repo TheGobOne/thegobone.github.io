@@ -329,19 +329,35 @@
   .av-state-btn:hover { color: var(--text); border-color: var(--border-hi); }
   .av-state-btn.active { background: rgba(255, 215, 0, 0.14); border-color: var(--gold); color: var(--gold); }
   .avatar-controls { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .av-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-  .av-tab {
-    background: var(--surface-2);
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 12px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
+  .av-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border-hi);
+    border-radius: 10px;
   }
-  .av-tab:hover { color: var(--text); border-color: var(--border-hi); }
-  .av-tab.active { background: rgba(96, 190, 32, 0.16); border-color: var(--green); color: #D8FFBA; }
+  .av-tab {
+    flex: 1 1 130px;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 2px solid var(--border-hi);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s, color 0.14s, box-shadow 0.14s;
+  }
+  .av-tab:hover { background: var(--surface-3); border-color: var(--gold); color: var(--gold); }
+  .av-tab.active {
+    background: rgba(255, 215, 74, 0.18);
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 14px rgba(255, 215, 74, 0.22);
+  }
   .av-panel { display: flex; flex-direction: column; gap: 10px; }
   .av-panel.hidden { display: none; }
   .av-row { display: flex; align-items: flex-start; gap: 8px; }
@@ -1126,7 +1142,7 @@
     .modal-actions { margin-left: 0; width: 100%; }
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-8WmCi9wjkQfs2NFyBCcxH04tlFmw/1GNr6NcI1Gz+ww='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-RB8xPdlgtWc6ywoxNOReRvrWmw84PPYdBSDaR3LkBOQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -3443,7 +3459,9 @@
   function applyAvatarTab() {
     const tab = state.avatarTab || "head";
     for (const btn of document.querySelectorAll("#avTabs .av-tab")) {
-      btn.classList.toggle("active", btn.dataset.avTab === tab);
+      const isActive = btn.dataset.avTab === tab;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", String(isActive));
     }
     el("avPanelHead").classList.toggle("hidden", tab !== "head");
     el("avPanelOutfit").classList.toggle("hidden", tab !== "outfit");
