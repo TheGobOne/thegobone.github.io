@@ -1141,8 +1141,71 @@
     .inspect-grid { grid-template-columns: 1fr; }
     .modal-actions { margin-left: 0; width: 100%; }
   }
+  /* Tier 2 Fusion Altar, debut banner, & codex */
+  .debut-banner {
+    margin-top: 14px;
+    padding: 13px 16px;
+    border-radius: var(--radius);
+    background: linear-gradient(90deg, rgba(255, 215, 74, 0.16), rgba(92, 232, 255, 0.08));
+    border: 2px solid var(--gold);
+    color: #FFF4C2;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .debut-banner b { color: var(--gold); }
+  .fusion-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .fusion-preview {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    border: 1px dashed var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .fusion-preview-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .fusion-preview-title { font-family: "VT323", monospace; font-size: 24px; line-height: 1.05; color: var(--gold); }
+  .fusion-preview-sub { font-size: 12px; color: var(--muted); }
+  .fusion-t2-subhead { margin: 16px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); }
+  .codex-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .codex-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .codex-top { display: flex; align-items: center; gap: 9px; }
+  .codex-name { font-family: "VT323", monospace; font-size: 24px; line-height: 1; }
+  .codex-meta { font-size: 12px; color: var(--muted); }
+  .codex-first { font-size: 12px; color: var(--gold); }
+  .codex-skills { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .codex-skills summary { cursor: pointer; color: var(--text); font-weight: 600; }
+  .codex-skills ul { margin: 6px 0 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
+  @media (max-width: 640px) {
+    .fusion-form { grid-template-columns: 1fr; }
+  }
+  .bar.pure i { background: linear-gradient(90deg, #FFD700, #5CE8FF); }
+  .tag.pure { border-color: #5CE8FF; color: #5CE8FF; background: rgba(92, 232, 255, 0.14); }
+  .tag.debut { border-color: var(--gold); color: var(--gold); background: rgba(255, 215, 74, 0.16); }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-lw6sHqssgS/EqGrRfk/q2ArrvifHa3hUP8zw4QpZ/eA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-NugXtpwezknDt4Lq0hboqwD98GJCHkxSzvu9ADo60N8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1194,6 +1257,7 @@
   </section>
 
   <section id="appView" class="hidden">
+    <div id="fusionDebutBanner" class="debut-banner hidden"></div>
     <div id="starterPickerCard" class="card starter-picker-card hidden">
       <h2>Choose your starter class</h2>
       <p class="sub">Your weapon sets your class and skills. You own all 7 starters and can switch anytime.</p>
@@ -1346,9 +1410,42 @@
 
     <div class="card">
       <h2>Weapon mastery</h2>
-      <p class="sub">Raise weapons to max rank in battle. Fuse max rank weapons to unlock new classes.</p>
+      <p class="sub">Raise Tier 1 weapons to Lv 10 (540 XP) to unlock hybrid fusions, or fill a second mastery bar (1,080 XP) for a pure self-fusion.</p>
       <div id="masteryGrid" class="mastery-grid"></div>
-      <div id="comboGrid" class="combo-grid"></div>
+      <div id="tier2MasteryWrap" class="hidden">
+        <h3 class="fusion-t2-subhead">Tier 2 mastery</h3>
+        <div id="tier2MasteryGrid" class="mastery-grid"></div>
+      </div>
+    </div>
+
+    <div id="fusionCard" class="card">
+      <div class="forge-head">
+        <h2>Weapon Fusion</h2>
+        <span id="fusionCountPill" class="chip">0 / 28 discovered</span>
+      </div>
+      <p class="sub">Combine mastered Tier 1 weapons to forge a brand-new Tier 2 weapon and class. Your mastery XP stays saved, but the sacrificed Tier 1 item(s) are destroyed. Resulting rarity matches the lowest rarity used. New fusions stay secret from everyone else until your first live battle with them.</p>
+      <div class="fusion-form">
+        <div class="trade-field">
+          <label for="fuseItem1">Weapon 1 (mastered Tier 1)</label>
+          <select id="fuseItem1" class="trade-select"></select>
+        </div>
+        <div class="trade-field">
+          <label for="fuseItem2">Weapon 2 (or Pure Self-Fusion)</label>
+          <select id="fuseItem2" class="trade-select"></select>
+        </div>
+      </div>
+      <div id="fusionPreview" class="fusion-preview">
+        <div class="fusion-preview-info">
+          <div id="fusionPreviewIcon" class="w-icon" style="width:42px;height:48px"></div>
+          <div>
+            <div id="fusionPreviewTitle" class="fusion-preview-title">Select mastered weapons</div>
+            <div id="fusionPreviewSub" class="fusion-preview-sub">Master two Tier 1 weapons to Lv 10, or one weapon to 1,080 XP.</div>
+          </div>
+        </div>
+        <button id="fuseBtn" class="btn btn-primary" type="button" disabled>Fuse Weapons</button>
+      </div>
+      <h3 class="fusion-t2-subhead" style="margin-top:18px">Discovered Fusions</h3>
+      <div id="fusionCodexGrid" class="codex-grid"></div>
     </div>
 
     <div id="tradeCard" class="card">
@@ -1451,6 +1548,17 @@
       <p id="rosterStatus" class="roster-status hidden"></p>
       <div id="rosterGrid" class="roster-grid"></div>
     </div>
+
+    <div class="card">
+      <div class="roster-head">
+        <div class="roster-title-row">
+          <h2 style="margin:0">Discovered Fusions</h2>
+          <span id="rosterFusionCount" class="chip">0 / 28 discovered</span>
+        </div>
+      </div>
+      <p class="sub" style="margin-top:6px">Secret Tier 2 classes stay hidden until a hero reveals them live in battle. First hero to reveal a recipe earns World First credit.</p>
+      <div id="rosterCodexGrid" class="codex-grid"></div>
+    </div>
   </section>
 </div>
 
@@ -1501,8 +1609,8 @@
 
 <script>window.S2_API_BASE = "https://thegobone-battle-s2.thegobone.workers.dev";</script>
 <script type="module">
-  import { AVATAR_OPTIONS, defaultAvatar, renderAvatarSvg, renderRingSvg, renderWeaponSvg } from "./shared/avatar.mjs";
-  import { formatModLabel, isRingType } from "./shared/catalog.mjs";
+  import { AVATAR_OPTIONS, defaultAvatar, renderAvatarSvg, renderRingSvg, renderWeaponSvg, registerWeaponSprites } from "./shared/avatar.mjs";
+  import { DOUBLE_MASTERY_XP, formatModLabel, getRegisteredTier2Order, isRingType, isTier2WeaponType, lowestRarity, registerTier2Catalog } from "./shared/catalog.mjs";
 
   // Set window.S2_API_BASE when hosting this page on GitHub Pages against a Cloudflare Worker.
   const API_BASE = (window.S2_API_BASE || "").replace(/\/$/, "");
@@ -1516,7 +1624,11 @@
     hero: null,
     items: [],
     weaponSkills: {},
+    playerFusions: [],
+    discoveries: { totalCount: 28, discovered: [] },
     discoveredCombos: [],
+    fuseConfirmKey: "",
+    fuseConfirmTimer: null,
     newItemIds: new Set(),
     forgeWeaponType: "",
     avatarTab: "head",
@@ -1662,15 +1774,62 @@
     box.classList.remove("hidden");
   }
 
+  function syncTier2FromPayload(data) {
+    if (!data || typeof data !== "object") return;
+    if (Array.isArray(data.tier2Catalog) && data.tier2Catalog.length) {
+      registerTier2Catalog(data.tier2Catalog);
+      registerWeaponSprites(data.tier2Catalog);
+      if (state.catalog && state.catalog.weapons) {
+        for (const def of data.tier2Catalog) {
+          if (def && def.type) state.catalog.weapons[def.type] = { ...def, tier: 2 };
+        }
+      }
+    }
+    if (data.discoveries && Array.isArray(data.discoveries.discovered)) {
+      state.discoveries = {
+        totalCount: Number(data.discoveries.totalCount) || 28,
+        discovered: data.discoveries.discovered
+      };
+    } else if (Array.isArray(data.discovered)) {
+      state.discoveries = {
+        totalCount: Number(data.totalCount) || 28,
+        discovered: data.discovered
+      };
+    }
+    if (Array.isArray(data.playerFusions)) {
+      state.playerFusions = data.playerFusions;
+    }
+    if (state.catalog) populateRosterClassFilter();
+  }
+
+  function playerFusionFor(weaponType) {
+    return (state.playerFusions || []).find(pf => pf && pf.weaponType === weaponType) || null;
+  }
+
+  function isUnrevealedFusionItem(item) {
+    if (!item || !isTier2WeaponType(item.weaponType)) return false;
+    const pf = playerFusionFor(item.weaponType);
+    return Boolean(pf && pf.pendingReveal);
+  }
+
+  function isLockedTier2Item(item) {
+    return Boolean(item && isTier2WeaponType(item.weaponType) && !playerFusionFor(item.weaponType));
+  }
+
   function masteryStatsFor(skillsMap, weaponType) {
     const rec = (skillsMap && skillsMap[weaponType]) || { level: 1, xp: 0, mastered: 0 };
     const levels = state.catalog.levelXp;
     const maxLv = state.catalog.maxWeaponLevel;
+    const dblXp = state.catalog.doubleMasteryXp || DOUBLE_MASTERY_XP;
+    const xp = Number(rec.xp) || 0;
     const lv = Math.max(1, Math.min(maxLv, rec.level || 1));
     const floor = levels[lv - 1] || 0;
     const next = lv < maxLv ? levels[lv] : levels[maxLv - 1];
-    const pct = lv >= maxLv ? 100 : Math.max(0, Math.min(100, Math.round(((rec.xp - floor) / Math.max(1, next - floor)) * 100)));
-    return { level: lv, xp: rec.xp || 0, next, mastered: lv >= maxLv || Boolean(rec.mastered), pct };
+    const mastered = lv >= maxLv || Boolean(rec.mastered);
+    const doubleMastered = xp >= dblXp;
+    const pct = mastered ? 100 : Math.max(0, Math.min(100, Math.round(((xp - floor) / Math.max(1, next - floor)) * 100)));
+    const rank2Pct = !mastered ? 0 : Math.max(0, Math.min(100, Math.round(((xp - next) / Math.max(1, dblXp - next)) * 100)));
+    return { level: lv, xp, next, dblXp, mastered, doubleMastered, pct, rank2Pct };
   }
 
   function masteryStats(weaponType) {
@@ -1880,22 +2039,48 @@
       }
     }
 
+    // Secret debut banner for unrevealed personal fusions
+    const debutBanner = el("fusionDebutBanner");
+    if (debutBanner) {
+      const pendingPf = (state.playerFusions || []).find(pf => pf && pf.pendingReveal);
+      if (pendingPf) {
+        const dDef = state.catalog.weapons[pendingPf.weaponType];
+        const clsLabel = dDef ? `${dDef.className} (${dDef.weaponName})` : "new fused weapon";
+        clearChildren(debutBanner);
+        const bold = document.createElement("b");
+        bold.textContent = "Secret Fusion Ready! ";
+        debutBanner.appendChild(bold);
+        debutBanner.appendChild(
+          document.createTextNode(
+            `Join the next live battle to reveal your new ${clsLabel} on stream. It stays hidden from everyone else until debut.`
+          )
+        );
+        debutBanner.classList.remove("hidden");
+      } else {
+        debutBanner.classList.add("hidden");
+      }
+    }
+
     // Weapons grid (newly dropped items first, keeping server newest-first order underneath)
     const weaponList = el("weaponList");
     clearChildren(weaponList);
     const orderedItems = [...weaponItems()].sort((a, b) => Number(state.newItemIds.has(b.id)) - Number(state.newItemIds.has(a.id)));
     for (const item of orderedItems) {
       const wDef = state.catalog.weapons[item.weaponType];
+      if (!wDef) continue;
       const rInfo = state.catalog.rarities[item.rarity] || state.catalog.rarities.starter;
       const wm = masteryStats(item.weaponType);
       const isSelected = item.id === active.id;
+      const isUnrev = isUnrevealedFusionItem(item);
+      const isLockedT2 = isLockedTier2Item(item);
+      const disabledCard = Boolean(item.lockedTradeId || isLockedT2);
 
       const card = document.createElement("div");
       card.setAttribute("role", "button");
-      card.tabIndex = item.lockedTradeId ? -1 : 0;
-      card.className = `weapon-card${isSelected ? " active" : ""}${item.lockedTradeId ? " locked" : ""}`;
+      card.tabIndex = disabledCard ? -1 : 0;
+      card.className = `weapon-card${isSelected ? " active" : ""}${disabledCard ? " locked" : ""}`;
       card.style.borderColor = rInfo.color === "#9EB09A" ? "#2F3447" : rInfo.color;
-      if (item.lockedTradeId) card.setAttribute("aria-disabled", "true");
+      if (disabledCard) card.setAttribute("aria-disabled", "true");
 
       const top = document.createElement("div");
       top.className = "w-top";
@@ -1934,10 +2119,12 @@
         }
       }
       if (wm.mastered) badges.appendChild(makeTag("Mastered", "mastered"));
+      if (isUnrev) badges.appendChild(makeTag("Awaiting Debut", "debut"));
+      if (isLockedT2) badges.appendChild(makeTag("Fuse to unlock"));
       if (item.lockedTradeId) badges.appendChild(makeTag("In Trade"));
       const salvageValues = state.catalog.salvageValues || { uncommon: 2, rare: 4, epic: 8 };
       const salvageVal = salvageValues[item.rarity] || 0;
-      if (item.tradable && !isSelected && !item.lockedTradeId && salvageVal > 0) {
+      if (item.tradable && !isSelected && !item.lockedTradeId && !isUnrev && salvageVal > 0) {
         const confirming = salvageConfirmId === item.id;
         const sBtn = document.createElement("button");
         sBtn.type = "button";
@@ -1969,7 +2156,7 @@
       card.appendChild(top);
       card.appendChild(sub);
       card.appendChild(badges);
-      if (!item.lockedTradeId) {
+      if (!disabledCard) {
         card.addEventListener("click", () => selectWeapon(item));
         card.addEventListener("keydown", ev => {
           if (ev.target !== card) return;
@@ -2130,7 +2317,7 @@
       }
     }
 
-    // Mastery tracker
+    // Mastery tracker (Tier 1 with Rank II pure bar + unlocked Tier 2 mastery)
     const masteryGrid = el("masteryGrid");
     clearChildren(masteryGrid);
     for (const type of state.catalog.starterOrder) {
@@ -2144,19 +2331,30 @@
       left.style.color = wDef.color;
       left.textContent = wDef.weaponName;
       const right = document.createElement("span");
-      right.textContent = wm.mastered ? "MAX" : `Lv ${wm.level}`;
-      if (wm.mastered) right.style.color = "#FFD700";
+      if (wm.doubleMastered) {
+        right.textContent = "PURE READY";
+        right.style.color = "#5CE8FF";
+      } else if (wm.mastered) {
+        right.textContent = "MAX · Rank II";
+        right.style.color = "#FFD700";
+      } else {
+        right.textContent = `Lv ${wm.level}`;
+      }
       head.appendChild(left);
       head.appendChild(right);
 
       const mSub = document.createElement("div");
       mSub.className = "m-sub";
-      mSub.textContent = wm.mastered ? `${wDef.className} mastered` : `${wm.xp} / ${wm.next} XP`;
+      mSub.textContent = wm.doubleMastered
+        ? `Pure fusion ready (${wm.xp} XP)`
+        : wm.mastered
+          ? `${wm.xp} / ${wm.dblXp} XP (Pure fusion)`
+          : `${wm.xp} / ${wm.next} XP`;
 
       const bar = document.createElement("div");
-      bar.className = `bar${wm.mastered ? " mastered" : ""}`;
+      bar.className = `bar${wm.doubleMastered ? " pure" : wm.mastered ? " mastered" : ""}`;
       const fill = document.createElement("i");
-      fill.style.width = `${wm.pct}%`;
+      fill.style.width = `${wm.doubleMastered ? 100 : wm.mastered ? wm.rank2Pct : wm.pct}%`;
       bar.appendChild(fill);
 
       box.appendChild(head);
@@ -2165,30 +2363,311 @@
       masteryGrid.appendChild(box);
     }
 
-    // Secret fused classes: only show discovered classes
-    const comboGrid = el("comboGrid");
-    clearChildren(comboGrid);
-    const discovered = Array.isArray(state.discoveredCombos) ? state.discoveredCombos : [];
-    for (const combo of discovered) {
-      const card = document.createElement("div");
-      card.className = "combo-card ready";
-      const top = document.createElement("div");
-      top.className = "combo-top";
-      const name = document.createElement("span");
-      name.className = "combo-name";
-      name.textContent = combo.name;
-      top.appendChild(name);
-      top.appendChild(makeTag("DISCOVERED!", "mastered"));
-      const desc = document.createElement("p");
-      desc.className = "combo-desc";
-      desc.textContent = combo.summary;
-      card.appendChild(top);
-      card.appendChild(desc);
-      comboGrid.appendChild(card);
+    const t2Wrap = el("tier2MasteryWrap");
+    const t2Grid = el("tier2MasteryGrid");
+    const unlockedT2 = (state.playerFusions || []).map(pf => pf.weaponType).filter(t => state.catalog.weapons[t]);
+    if (unlockedT2.length) {
+      t2Wrap.classList.remove("hidden");
+      clearChildren(t2Grid);
+      for (const type of unlockedT2) {
+        const wDef = state.catalog.weapons[type];
+        const wm = masteryStats(type);
+        const pf = playerFusionFor(type);
+        const box = document.createElement("div");
+        box.className = "mastery-item";
+        const head = document.createElement("div");
+        head.className = "m-head";
+        const left = document.createElement("span");
+        left.style.color = wDef.color;
+        left.textContent = wDef.weaponName;
+        const right = document.createElement("span");
+        right.textContent = pf && pf.pendingReveal ? "DEBUT" : wm.mastered ? "MAX" : `Lv ${wm.level}`;
+        if (wm.mastered || (pf && pf.pendingReveal)) right.style.color = "#FFD700";
+        head.appendChild(left);
+        head.appendChild(right);
+        const mSub = document.createElement("div");
+        mSub.className = "m-sub";
+        mSub.textContent = wm.mastered ? `${wDef.className} mastered` : `${wm.xp} / ${wm.next} XP`;
+        const bar = document.createElement("div");
+        bar.className = `bar${wm.mastered ? " mastered" : ""}`;
+        const fill = document.createElement("i");
+        fill.style.width = `${wm.pct}%`;
+        bar.appendChild(fill);
+        box.appendChild(head);
+        box.appendChild(mSub);
+        box.appendChild(bar);
+        t2Grid.appendChild(box);
+      }
+    } else {
+      t2Wrap.classList.add("hidden");
     }
 
+    renderFusionAltar();
+    renderDiscoveredCodex("fusionCodexGrid", "fusionCountPill");
     renderTrades();
   }
+
+  function findKnownFusionDef(typeA, typeB) {
+    const key = [typeA, typeB].sort().join("+");
+    for (const type of getRegisteredTier2Order()) {
+      const def = state.catalog.weapons[type];
+      if (!def || !Array.isArray(def.parents) || def.parents.length !== 2) continue;
+      if ([...def.parents].sort().join("+") === key) return def;
+    }
+    return null;
+  }
+
+  function renderFusionAltar() {
+    const sel1 = el("fuseItem1");
+    const sel2 = el("fuseItem2");
+    const btn = el("fuseBtn");
+    const iconBox = el("fusionPreviewIcon");
+    const titleEl = el("fusionPreviewTitle");
+    const subEl = el("fusionPreviewSub");
+    if (!sel1 || !sel2 || !btn) return;
+
+    const eligible = state.items.filter(
+      it =>
+        it &&
+        state.catalog.starterOrder.includes(it.weaponType) &&
+        !it.lockedTradeId &&
+        masteryStats(it.weaponType).mastered
+    );
+    const prev1 = sel1.value;
+    const prev2 = sel2.value;
+    clearChildren(sel1);
+    if (!eligible.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "No Lv 10 Tier 1 weapons yet";
+      sel1.appendChild(opt);
+      sel1.disabled = true;
+      clearChildren(sel2);
+      const opt2 = document.createElement("option");
+      opt2.value = "";
+      opt2.textContent = "Master a Tier 1 weapon first";
+      sel2.appendChild(opt2);
+      sel2.disabled = true;
+      clearChildren(iconBox);
+      titleEl.textContent = "Fusion Altar locked";
+      titleEl.style.color = "#9DA4B8";
+      subEl.textContent = "Reach Lv 10 (540 XP) on two Tier 1 weapons, or 1,080 XP on one weapon.";
+      btn.disabled = true;
+      btn.textContent = "Fuse Weapons";
+      return;
+    }
+    sel1.disabled = false;
+    for (const it of eligible) {
+      const opt = document.createElement("option");
+      opt.value = it.id;
+      opt.textContent = `${it.name} (${state.catalog.rarities[it.rarity]?.label || it.rarity})`;
+      sel1.appendChild(opt);
+    }
+    if (eligible.some(i => i.id === prev1)) sel1.value = prev1;
+    const item1 = eligible.find(i => i.id === sel1.value) || eligible[0];
+    const m1 = masteryStats(item1.weaponType);
+
+    clearChildren(sel2);
+    const pureAllowed = m1.doubleMastered;
+    if (pureAllowed) {
+      const optPure = document.createElement("option");
+      optPure.value = "__pure__";
+      optPure.textContent = `Pure Self-Fusion (1 ${state.catalog.weapons[item1.weaponType].weaponName})`;
+      sel2.appendChild(optPure);
+    }
+    const others = eligible.filter(i => i.id !== item1.id && i.weaponType !== item1.weaponType);
+    for (const it of others) {
+      const opt = document.createElement("option");
+      opt.value = it.id;
+      opt.textContent = `${it.name} (${state.catalog.rarities[it.rarity]?.label || it.rarity})`;
+      sel2.appendChild(opt);
+    }
+    if (!sel2.options.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "Master a 2nd weapon (or reach 1,080 XP)";
+      sel2.appendChild(opt);
+      sel2.disabled = true;
+      clearChildren(iconBox);
+      titleEl.textContent = "Need a second mastered weapon";
+      titleEl.style.color = "#9DA4B8";
+      subEl.textContent = `${state.catalog.weapons[item1.weaponType].weaponName}: ${m1.xp} / ${m1.dblXp} XP toward Pure Fusion.`;
+      btn.disabled = true;
+      btn.textContent = "Fuse Weapons";
+      return;
+    }
+    sel2.disabled = false;
+    if ([...sel2.options].some(o => o.value === prev2)) sel2.value = prev2;
+    const isPure = sel2.value === "__pure__";
+    const item2 = isPure ? null : eligible.find(i => i.id === sel2.value);
+    const rarities = isPure ? [item1.rarity] : [item1.rarity, item2.rarity];
+    const outRarity = lowestRarity(rarities);
+    const outRInfo = state.catalog.rarities[outRarity] || state.catalog.rarities.starter;
+    const known = findKnownFusionDef(item1.weaponType, isPure ? item1.weaponType : item2.weaponType);
+    const fuseKey = isPure ? item1.id : [item1.id, item2.id].sort().join("|");
+
+    clearChildren(iconBox);
+    if (known) {
+      iconBox.innerHTML = renderWeaponSvg(known.type, outRarity);
+      titleEl.textContent = `${known.className} · ${known.weaponName}`;
+      titleEl.style.color = known.color;
+      subEl.textContent = `Output: ${outRInfo.label} ${known.weaponName} · Destroys ${isPure ? "1 selected item" : "both selected items"}.`;
+    } else {
+      const qMark = document.createElement("span");
+      qMark.textContent = "???";
+      qMark.style.cssText = "font-family:VT323,monospace;font-size:34px;color:#FFD74A;line-height:1;";
+      iconBox.appendChild(qMark);
+      titleEl.textContent = "??? (Undiscovered Fusion)";
+      titleEl.style.color = "#FFD74A";
+      subEl.textContent = `Output rarity: ${outRInfo.label} · Hidden from everyone until your first live battle!`;
+    }
+    btn.disabled = state.saving;
+    const confirming = state.fuseConfirmKey === fuseKey;
+    btn.textContent = confirming
+      ? `Confirm Fusion? (Destroys ${isPure ? "1 item" : "2 items"})`
+      : "Fuse Weapons";
+  }
+
+  function renderDiscoveredCodex(gridId, pillId) {
+    const grid = el(gridId);
+    const pill = el(pillId);
+    if (!grid || !state.catalog) return;
+    const total = Number(state.discoveries && state.discoveries.totalCount) || 28;
+    const list = (state.discoveries && Array.isArray(state.discoveries.discovered)) ? state.discoveries.discovered : [];
+    if (pill) pill.textContent = `${list.length} / ${total} discovered`;
+    clearChildren(grid);
+    if (!list.length) {
+      const p = document.createElement("p");
+      p.className = "trade-empty";
+      p.textContent = "No Tier 2 fusions have been revealed in battle yet. Be the first!";
+      grid.appendChild(p);
+      return;
+    }
+    for (const d of list) {
+      const def = state.catalog.weapons[d.weaponType];
+      if (!def) continue;
+      const card = document.createElement("div");
+      card.className = "codex-card";
+      card.style.borderColor = def.color || "#353A4A";
+
+      const top = document.createElement("div");
+      top.className = "codex-top";
+      const icon = document.createElement("div");
+      icon.className = "w-icon";
+      icon.style.width = "36px";
+      icon.style.height = "40px";
+      icon.innerHTML = renderWeaponSvg(def.type, "rare");
+      const titleWrap = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "codex-name";
+      name.style.color = def.color;
+      name.textContent = `${def.className} [${def.tag}]`;
+      const meta = document.createElement("div");
+      meta.className = "codex-meta";
+      const pA = state.catalog.weapons[def.parents[0]];
+      const pB = state.catalog.weapons[def.parents[1]];
+      const recipeLabel = def.parents[0] === def.parents[1]
+        ? `${pA ? pA.weaponName : def.parents[0]} ×2 (Pure)`
+        : `${pA ? pA.weaponName : def.parents[0]} + ${pB ? pB.weaponName : def.parents[1]}`;
+      meta.textContent = `${def.weaponName} · ${recipeLabel}`;
+      titleWrap.appendChild(name);
+      titleWrap.appendChild(meta);
+      top.appendChild(icon);
+      top.appendChild(titleWrap);
+      card.appendChild(top);
+
+      const first = document.createElement("div");
+      first.className = "codex-first";
+      first.textContent = `First discovered by ${d.firstHeroName || d.firstLogin}`;
+      card.appendChild(first);
+
+      const desc = document.createElement("div");
+      desc.className = "codex-meta";
+      desc.textContent = def.flavor;
+      card.appendChild(desc);
+
+      if (Array.isArray(def.skills) && def.skills.length) {
+        const det = document.createElement("details");
+        det.className = "codex-skills";
+        const sum = document.createElement("summary");
+        sum.textContent = `View ${def.skills.length} skills`;
+        det.appendChild(sum);
+        const ul = document.createElement("ul");
+        for (const s of def.skills) {
+          const li = document.createElement("li");
+          const b = document.createElement("b");
+          b.textContent = `${s.name}${s.unlockLevel > 1 ? ` (Lv ${s.unlockLevel})` : ""}: `;
+          li.appendChild(b);
+          li.appendChild(document.createTextNode(s.summary || ""));
+          ul.appendChild(li);
+        }
+        det.appendChild(ul);
+        card.appendChild(det);
+      }
+      grid.appendChild(card);
+    }
+  }
+
+  async function submitFusion() {
+    if (state.saving || !state.hero) return;
+    const id1 = el("fuseItem1").value;
+    const id2 = el("fuseItem2").value;
+    if (!id1 || !id2) return;
+    const isPure = id2 === "__pure__";
+    const fuseKey = isPure ? id1 : [id1, id2].sort().join("|");
+    if (state.fuseConfirmKey !== fuseKey) {
+      state.fuseConfirmKey = fuseKey;
+      if (state.fuseConfirmTimer) clearTimeout(state.fuseConfirmTimer);
+      state.fuseConfirmTimer = setTimeout(() => {
+        state.fuseConfirmKey = "";
+        if (state.hero) renderFusionAltar();
+      }, 4500);
+      renderFusionAltar();
+      return;
+    }
+    state.fuseConfirmKey = "";
+    if (state.fuseConfirmTimer) {
+      clearTimeout(state.fuseConfirmTimer);
+      state.fuseConfirmTimer = null;
+    }
+    state.saving = true;
+    const mySeq = ++saveSeq;
+    try {
+      setSaveStatus("Fusing weapons...");
+      const data = await api("/api/fuse", {
+        method: "POST",
+        body: JSON.stringify({ itemIds: isPure ? [id1] : [id1, id2] })
+      });
+      if (mySeq !== saveSeq || !state.hero) return;
+      syncTier2FromPayload(data);
+      mergeServerHero(data.hero);
+      state.items = data.items;
+      state.weaponSkills = data.weaponSkills;
+      const def = data.fusionDef || state.catalog.weapons[data.item.weaponType];
+      const clsTxt = def ? `${def.className} (${def.weaponName})` : data.item.name;
+      showToast(
+        data.pendingReveal
+          ? `Fused ${data.item.name} [${clsTxt}]! Hidden from everyone until your next live battle debut!`
+          : `Fused ${data.item.name} [${clsTxt}]!`
+      );
+      setSaveStatus("Saved for next battle");
+    } catch (err) {
+      if (mySeq === saveSeq) setSaveStatus(err.message, true);
+    } finally {
+      state.saving = false;
+      if (state.hero) renderApp();
+    }
+  }
+
+  el("fuseItem1").addEventListener("change", () => {
+    state.fuseConfirmKey = "";
+    renderFusionAltar();
+  });
+  el("fuseItem2").addEventListener("change", () => {
+    state.fuseConfirmKey = "";
+    renderFusionAltar();
+  });
+  el("fuseBtn").addEventListener("click", submitFusion);
 
   function myTradableUnlockedItems() {
     if (!state.hero) return [];
@@ -2197,6 +2676,7 @@
         item &&
         item.tradable &&
         !item.lockedTradeId &&
+        !isUnrevealedFusionItem(item) &&
         item.id !== state.hero.equippedWeaponId &&
         item.id !== state.hero.equippedRingId
     );
@@ -2666,6 +3146,7 @@
     if (!state.token || !state.hero) return;
     try {
       const data = await api("/api/trades");
+      syncTier2FromPayload(data);
       state.trades = data;
       if (Array.isArray(data.items)) {
         state.items = data.items;
@@ -2759,6 +3240,16 @@
       opt.textContent = `${def.className} (${def.weaponName})`;
       sel.appendChild(opt);
     }
+    const discSet = new Set(((state.discoveries && state.discoveries.discovered) || []).map(d => d.weaponType));
+    for (const type of getRegisteredTier2Order()) {
+      if (!discSet.has(type)) continue;
+      const def = state.catalog.weapons[type];
+      if (!def) continue;
+      const opt = document.createElement("option");
+      opt.value = type;
+      opt.textContent = `${def.className} (${def.weaponName}) [T2]`;
+      sel.appendChild(opt);
+    }
     sel.value = [...sel.options].some(o => o.value === prev) ? prev : "all";
   }
 
@@ -2792,6 +3283,7 @@
         auth: false,
         cache: force ? "no-store" : "default"
       });
+      syncTier2FromPayload(data);
       state.roster.heroes = Array.isArray(data.heroes) ? data.heroes : [];
       state.roster.loaded = true;
       state.roster.fetchedAt = Date.now();
@@ -2978,6 +3470,7 @@
       btn.addEventListener("click", () => openHeroInspect(h));
       grid.appendChild(btn);
     }
+    renderDiscoveredCodex("rosterCodexGrid", "rosterFusionCount");
   }
 
   async function openHeroInspect(target, { updateHash = true } = {}) {
@@ -3010,6 +3503,7 @@
         ? `twitchId=${encodeURIComponent(twitchId)}`
         : `login=${encodeURIComponent(login)}`;
       const data = await api(`/api/roster/hero?${qs}`, { auth: false });
+      syncTier2FromPayload(data);
       if (mySeq !== inspectSeq || !state.inspect.open) return;
       state.inspect.hero = data.hero;
       state.inspect.weapon = data.weapon || null;
@@ -3444,7 +3938,18 @@
     }
     const typesBox = el("forgeTypes");
     clearChildren(typesBox);
-    for (const type of state.catalog.starterOrder) {
+    const forgeableTypes = [
+      ...state.catalog.starterOrder,
+      ...(state.playerFusions || [])
+        .filter(pf => pf && pf.revealedAt && state.catalog.weapons[pf.weaponType])
+        .map(pf => pf.weaponType)
+    ];
+    if (!forgeableTypes.includes(state.forgeWeaponType)) {
+      state.forgeWeaponType = forgeableTypes.includes(active && active.weaponType)
+        ? active.weaponType
+        : state.catalog.starterOrder[0];
+    }
+    for (const type of forgeableTypes) {
       const def = state.catalog.weapons[type];
       const btn = document.createElement("button");
       btn.type = "button";
@@ -3904,6 +4409,7 @@
     }
     try {
       const data = await api("/api/me");
+      syncTier2FromPayload(data);
       state.hero = data.hero;
       state.items = data.items;
       state.weaponSkills = data.weaponSkills;
@@ -3972,6 +4478,7 @@
       ) {
         return;
       }
+      syncTier2FromPayload(data);
       state.hero = data.hero;
       state.items = data.items;
       state.weaponSkills = data.weaponSkills;
@@ -4152,6 +4659,7 @@
         method: "POST",
         body: JSON.stringify({ partySize })
       });
+      syncTier2FromPayload(data);
       state.hero = data.hero;
       state.items = data.items;
       state.weaponSkills = data.weaponSkills;
@@ -4196,9 +4704,14 @@
   el("simGauntletBtn").addEventListener("click", runTestBattle);
 
   async function init() {
-    const [health, catalog] = await Promise.all([api("/api/health"), api("/api/catalog")]);
+    const [health, catalog, disc] = await Promise.all([
+      api("/api/health"),
+      api("/api/catalog"),
+      api("/api/discoveries", { auth: false }).catch(() => null)
+    ]);
     state.health = health;
     state.catalog = catalog;
+    if (disc) syncTier2FromPayload(disc);
     populateRosterClassFilter();
     await handleAuthHash();
     const initialRoute = parseRouteHash();

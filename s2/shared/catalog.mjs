@@ -2,6 +2,27 @@ export const MAX_WEAPON_LEVEL = 10;
 
 // Index equals level minus 1. Reaching 540 XP unlocks level 10 mastery.
 export const LEVEL_XP = [0, 20, 50, 90, 140, 200, 270, 350, 440, 540];
+export const DOUBLE_MASTERY_XP = LEVEL_XP[LEVEL_XP.length - 1] * 2;
+
+export const RARITY_RANK = {
+  starter: 0,
+  uncommon: 1,
+  rare: 2,
+  epic: 3
+};
+
+export function lowestRarity(rarities) {
+  let best = "epic";
+  let bestRank = RARITY_RANK.epic;
+  for (const r of rarities || []) {
+    const rank = Object.prototype.hasOwnProperty.call(RARITY_RANK, r) ? RARITY_RANK[r] : 0;
+    if (rank < bestRank) {
+      best = Object.prototype.hasOwnProperty.call(RARITY_RANK, r) ? r : "starter";
+      bestRank = rank;
+    }
+  }
+  return best;
+}
 
 export const STARTER_ORDER = [
   "shield",
@@ -489,6 +510,41 @@ export function getWeaponType(type) {
   return Object.prototype.hasOwnProperty.call(WEAPONS, type) ? WEAPONS[type] : null;
 }
 
+export function isTier2WeaponType(type) {
+  const def = getWeaponType(type);
+  return Boolean(def && def.tier === 2);
+}
+
+const FORMATION_ROW_RANKS = {
+  tank: 0,
+  melee: 1,
+  ranged: 3,
+  caster: 4,
+  bard: 5,
+  healer: 6
+};
+
+export function registerTier2Catalog(defs) {
+  const list = Array.isArray(defs) ? defs : defs && typeof defs === "object" ? Object.values(defs) : [];
+  let added = 0;
+  for (const def of list) {
+    if (!def || typeof def.type !== "string" || !def.type || STARTER_ORDER.includes(def.type)) continue;
+    WEAPONS[def.type] = { ...def, tier: 2 };
+    const rowId = def.formationRow && Object.prototype.hasOwnProperty.call(FORMATION_ROW_RANKS, def.formationRow)
+      ? def.formationRow
+      : "melee";
+    FORMATION_ORDER[def.type] = FORMATION_ROW_RANKS[rowId];
+    const row = FORMATION_ROWS.find(r => r.id === rowId);
+    if (row && !row.types.includes(def.type)) row.types.push(def.type);
+    added++;
+  }
+  return added;
+}
+
+export function getRegisteredTier2Order() {
+  return Object.keys(WEAPONS).filter(k => WEAPONS[k] && WEAPONS[k].tier === 2);
+}
+
 export function isValidSkillForWeapon(weaponType, skillId) {
   const def = getWeaponType(weaponType);
   if (!def || typeof skillId !== "string") return false;
@@ -514,9 +570,10 @@ export function levelForWeaponXp(rawXp) {
     if (xp >= LEVEL_XP[i]) level = i + 1;
   }
   const mastered = level >= MAX_WEAPON_LEVEL ? 1 : 0;
+  const doubleMastered = xp >= DOUBLE_MASTERY_XP ? 1 : 0;
   const currentFloor = LEVEL_XP[level - 1];
   const nextXp = level < MAX_WEAPON_LEVEL ? LEVEL_XP[level] : LEVEL_XP[MAX_WEAPON_LEVEL - 1];
-  return { xp, level, mastered, currentFloor, nextXp };
+  return { xp, level, mastered, doubleMastered, currentFloor, nextXp };
 }
 
 export function starterItemId(twitchId, weaponType) {
@@ -593,13 +650,16 @@ export function rollModsForWeapon(weaponType, rarity, rng = Math.random) {
       label: mod.label(raw)
     };
   };
+  const def = getWeaponType(weaponType);
+  const allowMod = m =>
+    def && Array.isArray(def.modStats) ? def.modStats.includes(m.stat) : m.weapons.includes(weaponType);
   const picked = [];
   if (slots >= 1) {
-    const prefix = rollFromPool(WEAPON_MODS.filter(m => m.slot === "prefix" && m.weapons.includes(weaponType)));
+    const prefix = rollFromPool(WEAPON_MODS.filter(m => m.slot === "prefix" && allowMod(m)));
     if (prefix) picked.push(prefix);
   }
   if (slots >= 2) {
-    const suffix = rollFromPool(WEAPON_MODS.filter(m => m.slot === "suffix" && m.weapons.includes(weaponType)));
+    const suffix = rollFromPool(WEAPON_MODS.filter(m => m.slot === "suffix" && allowMod(m)));
     if (suffix) picked.push(suffix);
   }
   return picked.length ? picked : null;

@@ -676,6 +676,34 @@ export function renderRingSvg(rarity = "uncommon") {
   return gridToSvg(g);
 }
 
+export function registerWeaponSprites(defs) {
+  const list = Array.isArray(defs) ? defs : defs && typeof defs === "object" ? Object.values(defs) : [];
+  let added = 0;
+  for (const def of list) {
+    if (!def || typeof def.type !== "string" || !def.type) continue;
+    if (
+      Array.isArray(def.spriteGrid) &&
+      def.spriteGrid.length === 12 &&
+      def.spriteGrid.every(row => typeof row === "string" && row.length === 10)
+    ) {
+      WEAPON_GRIDS[def.type] = def.spriteGrid;
+      added++;
+    }
+    if (def.accentPalette && def.accentPalette.accent && def.accentPalette.bright) {
+      CLASS_WEAPON_ACCENTS[def.type] = {
+        accent: def.accentPalette.accent,
+        bright: def.accentPalette.bright
+      };
+    } else if (typeof def.color === "string" && HEX_COLOR_RE.test(def.color)) {
+      CLASS_WEAPON_ACCENTS[def.type] = {
+        accent: def.color,
+        bright: mixHex(def.color, "#FFFFFF", 0.55)
+      };
+    }
+  }
+  return added;
+}
+
 export function renderWeaponSvg(weaponType = "greatsword", rarity = "starter") {
   const type = getWeaponType(weaponType) ? weaponType : "greatsword";
   const grid = WEAPON_GRIDS[type] || WEAPON_GRIDS.greatsword;
