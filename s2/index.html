@@ -382,8 +382,8 @@
   }
   .weapon-card:hover { background: var(--surface-3); transform: translateY(-1px); }
   .weapon-card.active {
-    background: rgba(96, 190, 32, 0.11);
-    box-shadow: 0 0 0 1px var(--green), 0 0 16px rgba(96, 190, 32, 0.18);
+    background: rgba(255, 215, 74, 0.11);
+    box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(255, 215, 74, 0.28);
   }
   .weapon-card.locked { opacity: 0.6; }
   .w-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -767,7 +767,7 @@
     .avatar-preview { width: 170px; height: 152px; }
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-gptfQinAyKHLD9Jx3oLW804mvHEqfAExcHga/b0B0R0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-1mggUU/mgQ4nCuie8Pzrb0GEB21kEAWP2ey5u6TYAOA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1338,7 +1338,7 @@
       card.setAttribute("role", "button");
       card.tabIndex = item.lockedTradeId ? -1 : 0;
       card.className = `weapon-card${isSelected ? " active" : ""}${item.lockedTradeId ? " locked" : ""}`;
-      card.style.borderColor = isSelected ? "#60BE20" : rInfo.color === "#9EB09A" ? "#233827" : rInfo.color;
+      card.style.borderColor = rInfo.color === "#9EB09A" ? "#2F3447" : rInfo.color;
       if (item.lockedTradeId) card.setAttribute("aria-disabled", "true");
 
       const top = document.createElement("div");
@@ -1366,6 +1366,7 @@
       badges.appendChild(makeTag(rInfo.label));
       if (state.newItemIds.has(item.id)) badges.appendChild(makeTag("NEW", "new"));
       badges.appendChild(makeTag(item.tradable ? "Tradable" : "Starter", item.tradable ? "tradable" : ""));
+      if (isSelected) badges.appendChild(makeTag("Equipped", "mastered"));
       if (Array.isArray(item.mods)) {
         for (const mod of item.mods) {
           const tag = makeTag(formatModLabel(mod), `mod${mod.rolled !== undefined && mod.rolled === mod.max ? " max-roll" : ""}`);
@@ -1485,7 +1486,7 @@
         card.setAttribute("role", "button");
         card.tabIndex = item.lockedTradeId ? -1 : 0;
         card.className = `weapon-card${isSelected ? " active" : ""}${item.lockedTradeId ? " locked" : ""}`;
-        card.style.borderColor = isSelected ? "#60BE20" : rInfo.color;
+        card.style.borderColor = rInfo.color;
         if (item.lockedTradeId) card.setAttribute("aria-disabled", "true");
 
         const top = document.createElement("div");
