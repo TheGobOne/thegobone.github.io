@@ -48,6 +48,31 @@ export const RARITY_POWER_BONUS = {
   epic: 4
 };
 
+export const RING_TYPE = "ring";
+export const isRingType = type => type === RING_TYPE;
+export const RING_BASE_HP = {
+  uncommon: 2,
+  rare: 4,
+  epic: 6
+};
+export const RING_DEF = {
+  type: RING_TYPE,
+  name: "Ring",
+  tag: "RNG",
+  color: "#FFD74A",
+  baseHp: RING_BASE_HP
+};
+
+export const RING_MODS = [
+  { stat: "powerBonus", slot: "prefix", affix: "Fierce", min: 1, max: 2, unit: "flat", label: v => `+${v} Power` },
+  { stat: "bossMult", slot: "prefix", affix: "Sacred", min: 4, max: 10, unit: "pct", label: v => `+${v}% Boss Damage` },
+  { stat: "critBonus", slot: "prefix", affix: "Shadow", min: 3, max: 8, unit: "pct", label: v => `+${v}% Crit Chance` },
+  { stat: "blockBonus", slot: "prefix", affix: "Nayru's", min: 3, max: 8, unit: "pct", label: v => `+${v}% Block Chance` },
+  { stat: "castHaste", slot: "suffix", affix: "of Pegasus", min: 3, max: 8, unit: "pct", label: v => `+${v}% Cast Speed` },
+  { stat: "xpMult", slot: "suffix", affix: "of Sages", min: 6, max: 14, unit: "pct", label: v => `+${v}% Weapon XP` },
+  { stat: "hpBonus", slot: "suffix", affix: "of Hearts", min: 2, max: 6, unit: "flat", label: v => `+${v} Max HP` }
+];
+
 export const WEAPON_MODS = [
   { stat: "powerBonus", slot: "prefix", affix: "Fierce", min: 1, max: 4, unit: "flat", label: v => `+${v} Power`, weapons: STARTER_ORDER },
   { stat: "bossMult", slot: "prefix", affix: "Sacred", min: 10, max: 24, unit: "pct", label: v => `+${v}% Boss Damage`, weapons: STARTER_ORDER },
@@ -586,6 +611,64 @@ export function createRolledWeapon({
   return {
     id,
     weaponType: cleanType,
+    name,
+    rarity: cleanRarity,
+    power,
+    mods
+  };
+}
+
+export function rollModsForRing(rarity, rng = Math.random) {
+  const slots = MOD_SLOTS_BY_RARITY[rarity] || 0;
+  if (slots <= 0) return null;
+  const rollFromPool = pool => {
+    if (!pool.length) return null;
+    const mod = pool[Math.floor(rng() * pool.length)];
+    const raw = mod.min + Math.floor(rng() * (mod.max - mod.min + 1));
+    const value = mod.unit === "pct" ? Number((raw / 100).toFixed(2)) : raw;
+    return {
+      stat: mod.stat,
+      slot: mod.slot,
+      affix: mod.affix,
+      value,
+      rolled: raw,
+      min: mod.min,
+      max: mod.max,
+      unit: mod.unit,
+      label: mod.label(raw)
+    };
+  };
+  const picked = [];
+  if (slots >= 1) {
+    const prefix = rollFromPool(RING_MODS.filter(m => m.slot === "prefix"));
+    if (prefix) picked.push(prefix);
+  }
+  if (slots >= 2) {
+    const suffix = rollFromPool(RING_MODS.filter(m => m.slot === "suffix"));
+    if (suffix) picked.push(suffix);
+  }
+  return picked.length ? picked : null;
+}
+
+export function createRolledRing({
+  rarity = null,
+  rng = Math.random,
+  idPrefix = "drop"
+} = {}) {
+  const cleanRarity = DROP_RARITIES.includes(rarity) ? rarity : "uncommon";
+  const power = RING_BASE_HP[cleanRarity] || 2;
+  const mods = rollModsForRing(cleanRarity, rng);
+  const prefixMod = mods ? mods.find(m => m.slot === "prefix") : null;
+  const suffixMod = mods ? mods.find(m => m.slot === "suffix") : null;
+  const name = prefixMod && suffixMod
+    ? `${prefixMod.affix} Ring ${suffixMod.affix}`
+    : prefixMod
+      ? `${prefixMod.affix} Ring`
+      : "Fine Ring";
+  const id = `${idPrefix}:${Math.floor(rng() * 1e9).toString(36)}-${Date.now().toString(36)}`;
+  return {
+    id,
+    weaponType: RING_TYPE,
     name,
     rarity: cleanRarity,
     power,

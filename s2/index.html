@@ -767,7 +767,7 @@
     .avatar-preview { width: 170px; height: 152px; }
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-8XNKgTLpJAVOnW1wi/9eYXx6CZseBy9/lwqgObsIiyA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-gptfQinAyKHLD9Jx3oLW804mvHEqfAExcHga/b0B0R0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -832,6 +832,13 @@
           <div id="statWeapon" class="v" style="font-size:24px"></div>
           <div id="statWeaponMeta" class="meta"></div>
           <div id="statWeaponMods" class="w-badges" style="margin-top:6px"></div>
+        </div>
+        <div class="stat">
+          <div class="k">Equipped ring</div>
+          <div id="statRing" class="v" style="font-size:24px"></div>
+          <div id="statRingMeta" class="meta"></div>
+          <div id="statRingMods" class="w-badges" style="margin-top:6px"></div>
+          <button id="unequipRingBtn" class="btn hidden" type="button" style="margin-top:8px;padding:5px 10px;font-size:12px">Unequip ring</button>
         </div>
         <div class="stat">
           <div class="k">Main skill</div>
@@ -902,7 +909,7 @@
     </div>
 
     <div id="devBanner" class="dev-banner hidden">
-      <span>Local test mode: fight a real-time cast-timer Boss Battle with your current weapon, mods, and skill.</span>
+      <span>Local test mode: fight a real-time cast-timer Boss Battle with your current weapon, ring, mods, and skill.</span>
       <div class="dev-actions">
         <select id="partySizeSelect" class="size-select" aria-label="Party size">
           <option value="5" selected>5 heroes</option>
@@ -928,10 +935,10 @@
 
     <div id="forgeCard" class="card">
       <div class="forge-head">
-        <h2>Weapon Forge</h2>
+        <h2>Gear Forge</h2>
         <span id="shardPill" class="shard-pill">Weapon Shards: 0</span>
       </div>
-      <p class="sub">No weapon drop after a battle? Earn Weapon Shards (2 on a win, 1 on a loss), or salvage unwanted drops, and forge a weapon for any class.</p>
+      <p class="sub">No drop after a battle? Earn Weapon Shards (2 on a win, 1 on a loss), or salvage unwanted drops, and forge a weapon for any class or a Ring.</p>
       <div id="forgeTypes" class="forge-types"></div>
       <div id="forgeTiers" class="forge-tiers"></div>
     </div>
@@ -950,6 +957,12 @@
       </div>
     </div>
 
+    <div id="ringCard" class="card">
+      <h2>Rings</h2>
+      <p class="sub">Rings work with any class and stay equipped when you switch weapons. Click a ring to equip or unequip it.</p>
+      <div id="ringList" class="weapon-list"></div>
+    </div>
+
     <div class="card">
       <h2>Weapon mastery</h2>
       <p class="sub">Raise weapons to max rank in battle. Fuse max rank weapons to unlock new classes.</p>
@@ -961,8 +974,8 @@
 
 <script>window.S2_API_BASE = "https://thegobone-battle-s2.thegobone.workers.dev";</script>
 <script type="module">
-  import { AVATAR_OPTIONS, defaultAvatar, renderAvatarSvg, renderWeaponSvg } from "./shared/avatar.mjs";
-  import { formatModLabel } from "./shared/catalog.mjs";
+  import { AVATAR_OPTIONS, defaultAvatar, renderAvatarSvg, renderRingSvg, renderWeaponSvg } from "./shared/avatar.mjs";
+  import { RING_TYPE, formatModLabel, isRingType } from "./shared/catalog.mjs";
 
   // Set window.S2_API_BASE when hosting this page on GitHub Pages against a Cloudflare Worker.
   const API_BASE = (window.S2_API_BASE || "").replace(/\/$/, "");
@@ -1116,8 +1129,22 @@
     return { level: lv, xp: rec.xp || 0, next, mastered: lv >= maxLv || Boolean(rec.mastered), pct };
   }
 
+  function weaponItems() {
+    return state.items.filter(item => item && !isRingType(item.weaponType));
+  }
+
+  function ringItems() {
+    return state.items.filter(item => item && isRingType(item.weaponType));
+  }
+
   function equippedItem() {
-    return state.items.find(item => item.id === state.hero.equippedWeaponId) || state.items[0] || null;
+    const weapons = weaponItems();
+    return weapons.find(item => item.id === state.hero.equippedWeaponId) || weapons[0] || null;
+  }
+
+  function equippedRing() {
+    if (!state.hero || !state.hero.equippedRingId) return null;
+    return ringItems().find(item => item.id === state.hero.equippedRingId) || null;
   }
 
   function clearChildren(node) {
@@ -1208,6 +1235,36 @@
       }
     }
 
+    const activeRing = equippedRing();
+    const statRing = el("statRing");
+    const statRingMeta = el("statRingMeta");
+    const activeRingMods = el("statRingMods");
+    const unequipRingBtn = el("unequipRingBtn");
+    clearChildren(activeRingMods);
+    if (activeRing) {
+      const rInfo = state.catalog.rarities[activeRing.rarity] || state.catalog.rarities.uncommon;
+      statRing.textContent = activeRing.name;
+      statRing.style.color = rInfo.color;
+      statRingMeta.textContent = `${rInfo.label} · +${activeRing.power} Max HP · Tradable`;
+      if (Array.isArray(activeRing.mods)) {
+        for (const mod of activeRing.mods) {
+          const tag = makeTag(formatModLabel(mod), `mod${mod.rolled !== undefined && mod.rolled === mod.max ? " max-roll" : ""}`);
+          if (typeof mod.min === "number" && typeof mod.max === "number") {
+            const suf = mod.unit === "pct" ? "%" : "";
+            tag.title = `Range: ${mod.min}${suf} to ${mod.max}${suf}`;
+          }
+          activeRingMods.appendChild(tag);
+        }
+      }
+      unequipRingBtn.classList.remove("hidden");
+      unequipRingBtn.disabled = state.saving;
+    } else {
+      statRing.textContent = "None";
+      statRing.style.color = "#7C849B";
+      statRingMeta.textContent = "Loot or forge a Ring";
+      unequipRingBtn.classList.add("hidden");
+    }
+
     el("statSkill").textContent = skill.name;
     el("statSkillTags").textContent = skill.tags.join(" · ");
 
@@ -1270,7 +1327,7 @@
     // Weapons grid (newly dropped items first, keeping server newest-first order underneath)
     const weaponList = el("weaponList");
     clearChildren(weaponList);
-    const orderedItems = [...state.items].sort((a, b) => Number(state.newItemIds.has(b.id)) - Number(state.newItemIds.has(a.id)));
+    const orderedItems = [...weaponItems()].sort((a, b) => Number(state.newItemIds.has(b.id)) - Number(state.newItemIds.has(a.id)));
     for (const item of orderedItems) {
       const wDef = state.catalog.weapons[item.weaponType];
       const rInfo = state.catalog.rarities[item.rarity] || state.catalog.rarities.starter;
@@ -1409,6 +1466,113 @@
       skillList.appendChild(card);
     }
 
+    // Rings grid
+    const ringList = el("ringList");
+    clearChildren(ringList);
+    const orderedRings = [...ringItems()].sort((a, b) => Number(state.newItemIds.has(b.id)) - Number(state.newItemIds.has(a.id)));
+    if (!orderedRings.length) {
+      const empty = document.createElement("p");
+      empty.className = "sub";
+      empty.style.marginBottom = "0";
+      empty.textContent = "No rings yet. Battle drops or the Gear Forge can grant one.";
+      ringList.appendChild(empty);
+    } else {
+      const salvageValues = state.catalog.salvageValues || { uncommon: 2, rare: 4, epic: 8 };
+      for (const item of orderedRings) {
+        const rInfo = state.catalog.rarities[item.rarity] || state.catalog.rarities.uncommon;
+        const isSelected = Boolean(activeRing && item.id === activeRing.id);
+        const card = document.createElement("div");
+        card.setAttribute("role", "button");
+        card.tabIndex = item.lockedTradeId ? -1 : 0;
+        card.className = `weapon-card${isSelected ? " active" : ""}${item.lockedTradeId ? " locked" : ""}`;
+        card.style.borderColor = isSelected ? "#60BE20" : rInfo.color;
+        if (item.lockedTradeId) card.setAttribute("aria-disabled", "true");
+
+        const top = document.createElement("div");
+        top.className = "w-top";
+        const titleRow = document.createElement("div");
+        titleRow.className = "w-title-row";
+        const iconBox = document.createElement("div");
+        iconBox.className = "w-icon";
+        iconBox.innerHTML = renderRingSvg(item.rarity);
+        const name = document.createElement("span");
+        name.className = "w-name";
+        name.style.color = rInfo.color;
+        name.textContent = item.name;
+        titleRow.appendChild(iconBox);
+        titleRow.appendChild(name);
+        top.appendChild(titleRow);
+        top.appendChild(makeTag((state.catalog.ring && state.catalog.ring.tag) || "RNG"));
+
+        const sub = document.createElement("div");
+        sub.className = "w-sub";
+        sub.textContent = `Any Class · +${item.power} Max HP`;
+
+        const badges = document.createElement("div");
+        badges.className = "w-badges";
+        badges.appendChild(makeTag(rInfo.label));
+        if (state.newItemIds.has(item.id)) badges.appendChild(makeTag("NEW", "new"));
+        badges.appendChild(makeTag("Tradable", "tradable"));
+        if (isSelected) badges.appendChild(makeTag("Equipped", "mastered"));
+        if (Array.isArray(item.mods)) {
+          for (const mod of item.mods) {
+            const tag = makeTag(formatModLabel(mod), `mod${mod.rolled !== undefined && mod.rolled === mod.max ? " max-roll" : ""}`);
+            if (typeof mod.min === "number" && typeof mod.max === "number") {
+              const suf = mod.unit === "pct" ? "%" : "";
+              tag.title = `Range: ${mod.min}${suf} to ${mod.max}${suf}`;
+            }
+            badges.appendChild(tag);
+          }
+        }
+        if (item.lockedTradeId) badges.appendChild(makeTag("In Trade"));
+        const salvageVal = salvageValues[item.rarity] || 0;
+        if (item.tradable && !isSelected && !item.lockedTradeId && salvageVal > 0) {
+          const confirming = salvageConfirmId === item.id;
+          const sBtn = document.createElement("button");
+          sBtn.type = "button";
+          sBtn.className = "salvage-btn";
+          sBtn.disabled = state.saving;
+          sBtn.textContent = confirming ? `Confirm? (+${salvageVal})` : `Salvage (+${salvageVal})`;
+          sBtn.addEventListener("click", ev => {
+            ev.stopPropagation();
+            if (salvageConfirmId !== item.id) {
+              salvageConfirmId = item.id;
+              if (salvageConfirmTimer) clearTimeout(salvageConfirmTimer);
+              salvageConfirmTimer = setTimeout(() => {
+                salvageConfirmId = null;
+                if (state.hero) renderApp();
+              }, 3500);
+              renderApp();
+              return;
+            }
+            salvageConfirmId = null;
+            if (salvageConfirmTimer) {
+              clearTimeout(salvageConfirmTimer);
+              salvageConfirmTimer = null;
+            }
+            salvageWeapon(item);
+          });
+          badges.appendChild(sBtn);
+        }
+
+        card.appendChild(top);
+        card.appendChild(sub);
+        card.appendChild(badges);
+        if (!item.lockedTradeId) {
+          const toggle = () => saveRing(isSelected ? null : item.id);
+          card.addEventListener("click", toggle);
+          card.addEventListener("keydown", ev => {
+            if (ev.target !== card) return;
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              toggle();
+            }
+          });
+        }
+        ringList.appendChild(card);
+      }
+    }
+
     // Mastery tracker
     const masteryGrid = el("masteryGrid");
     clearChildren(masteryGrid);
@@ -1469,7 +1633,7 @@
 
   function renderForge(active, shards) {
     el("shardPill").textContent = `Weapon Shards: ${shards}`;
-    if (!state.forgeWeaponType || !state.catalog.weapons[state.forgeWeaponType]) {
+    if (!state.forgeWeaponType || (!isRingType(state.forgeWeaponType) && !state.catalog.weapons[state.forgeWeaponType])) {
       state.forgeWeaponType = active ? active.weaponType : state.catalog.starterOrder[0];
     }
     const typesBox = el("forgeTypes");
@@ -1486,11 +1650,28 @@
       });
       typesBox.appendChild(btn);
     }
+    const ringBtn = document.createElement("button");
+    ringBtn.type = "button";
+    ringBtn.className = `forge-type-btn${isRingType(state.forgeWeaponType) ? " active" : ""}`;
+    ringBtn.textContent = "Ring (Any Class)";
+    ringBtn.addEventListener("click", () => {
+      state.forgeWeaponType = RING_TYPE;
+      renderForge(equippedItem(), Math.max(0, Math.floor(Number(state.hero.shards) || 0)));
+    });
+    typesBox.appendChild(ringBtn);
 
     const tiersBox = el("forgeTiers");
     clearChildren(tiersBox);
     const costs = state.catalog.craftCosts || { uncommon: 6, rare: 14, epic: 30 };
-    const tierDesc = { uncommon: "Stronger base", rare: "1 Prefix mod", epic: "Prefix + Suffix" };
+    const ringHp = (state.catalog.ring && state.catalog.ring.baseHp) || { uncommon: 2, rare: 4, epic: 6 };
+    const isRingForge = isRingType(state.forgeWeaponType);
+    const tierDesc = isRingForge
+      ? {
+          uncommon: `+${ringHp.uncommon} Max HP`,
+          rare: `+${ringHp.rare} Max HP · 1 Prefix`,
+          epic: `+${ringHp.epic} Max HP · Prefix + Suffix`
+        }
+      : { uncommon: "Stronger base", rare: "1 Prefix mod", epic: "Prefix + Suffix" };
     for (const rarity of state.catalog.dropRarities || ["uncommon", "rare", "epic"]) {
       const rInfo = state.catalog.rarities[rarity];
       const cost = costs[rarity];
@@ -1502,10 +1683,10 @@
       const title = document.createElement("div");
       title.className = "forge-tier-title";
       title.style.color = rInfo ? rInfo.color : "#F2F7EE";
-      title.textContent = `Forge ${rInfo ? rInfo.label : rarity}`;
+      title.textContent = `Forge ${rInfo ? rInfo.label : rarity}${isRingForge ? " Ring" : ""}`;
       const meta = document.createElement("div");
       meta.className = "forge-tier-meta";
-      meta.textContent = `${cost} shards · ${tierDesc[rarity] || "Forged weapon"}`;
+      meta.textContent = `${cost} shards · ${tierDesc[rarity] || (isRingForge ? "Forged ring" : "Forged weapon")}`;
       btn.appendChild(title);
       btn.appendChild(meta);
       btn.addEventListener("click", () => craftWeapon(state.forgeWeaponType, rarity));
@@ -1567,8 +1748,7 @@
   function renderAvatarPreview(cur, activeItem) {
     const active =
       activeItem ||
-      state.items.find(i => i.id === state.hero.equippedWeaponId) ||
-      state.items[0] || { weaponType: "greatsword", rarity: "starter" };
+      equippedItem() || { weaponType: "greatsword", rarity: "starter" };
     el("avatarPreview").innerHTML = renderAvatarSvg(cur, active.weaponType, active.rarity, {
       seed: state.hero.login,
       state: state.avatarPreviewState
@@ -1765,6 +1945,32 @@
       eyeColor: pick(AVATAR_OPTIONS.eyeColors).hex
     });
   });
+
+  async function saveRing(ringItemId) {
+    if (state.saving || !state.hero) return false;
+    state.saving = true;
+    const mySeq = ++saveSeq;
+    setSaveStatus(ringItemId ? "Equipping ring..." : "Unequipping ring...");
+    try {
+      const data = await api("/api/ring", {
+        method: "POST",
+        body: JSON.stringify({ ringItemId: ringItemId || null })
+      });
+      if (mySeq !== saveSeq || !state.hero) return false;
+      mergeServerHero(data.hero);
+      if (ringItemId) state.newItemIds.delete(ringItemId);
+      setSaveStatus("Saved for next battle");
+      return true;
+    } catch (err) {
+      if (mySeq === saveSeq) setSaveStatus(err.message, true);
+      return false;
+    } finally {
+      state.saving = false;
+      if (state.hero) renderApp();
+    }
+  }
+
+  el("unequipRingBtn").addEventListener("click", () => saveRing(null));
 
   async function saveLoadout(weaponItemId, skillId) {
     if (state.saving || !state.hero) return false;

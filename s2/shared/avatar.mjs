@@ -337,6 +337,21 @@ const WEAPON_GRIDS = {
   ]
 };
 
+const RING_GRID = [
+  "..........",
+  "....4.....",
+  "...222....",
+  "..21512...",
+  "...212....",
+  "..21112...",
+  ".12...21..",
+  ".1.....1..",
+  ".1.....1..",
+  ".12...21..",
+  "..11111...",
+  ".........."
+];
+
 const HAT_GRIDS = {
   spiky: [
     "..H..HH...",
@@ -637,6 +652,28 @@ function buildAuraSvg(aura, accentColor) {
     );
   }
   return "";
+}
+
+export function renderRingSvg(rarity = "uncommon") {
+  const pal = weaponPalette(rarity);
+  const g = makeGrid(12, 14);
+  const sparkles = [];
+  for (let r = 0; r < RING_GRID.length; r++) {
+    for (let c = 0; c < RING_GRID[r].length; c++) {
+      const ch = RING_GRID[r][c];
+      if (ch === ".") continue;
+      if (ch === "4") {
+        if (pal.sparkle) sparkles.push([c + 1, r + 1, pal.sparkle]);
+        continue;
+      }
+      const fill = ch === "1" ? pal.primary : ch === "2" ? pal.highlight : "#FFFFFF";
+      g.set(c + 1, r + 1, fill);
+    }
+  }
+  applyTorchRim(g, "#FFF0C2", 0.18);
+  applyOutline(g, "#0A0912");
+  for (const [sx, sy, scol] of sparkles) g.set(sx, sy, scol);
+  return gridToSvg(g);
 }
 
 export function renderWeaponSvg(weaponType = "greatsword", rarity = "starter") {
