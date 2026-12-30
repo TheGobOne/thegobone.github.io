@@ -163,15 +163,29 @@
   /* Active loadout summary */
   .loadout-bar {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 12px;
-    align-items: center;
+    align-items: stretch;
   }
   .stat {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 12px 14px;
+  }
+  .stat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .stat-link-btn {
+    padding: 2px 8px;
+    font-size: 11px;
+    line-height: 1.2;
   }
   .stat .k {
     font-size: 11px;
@@ -834,11 +848,13 @@
           <div id="statWeaponMods" class="w-badges" style="margin-top:6px"></div>
         </div>
         <div class="stat">
-          <div class="k">Equipped ring</div>
+          <div class="stat-head">
+            <div class="k">Equipped ring</div>
+            <button id="unequipRingBtn" class="btn stat-link-btn hidden" type="button">Unequip</button>
+          </div>
           <div id="statRing" class="v" style="font-size:24px"></div>
           <div id="statRingMeta" class="meta"></div>
           <div id="statRingMods" class="w-badges" style="margin-top:6px"></div>
-          <button id="unequipRingBtn" class="btn hidden" type="button" style="margin-top:8px;padding:5px 10px;font-size:12px">Unequip ring</button>
         </div>
         <div class="stat">
           <div class="k">Main skill</div>
