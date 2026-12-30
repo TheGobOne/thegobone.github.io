@@ -781,7 +781,7 @@
     .avatar-preview { width: 170px; height: 152px; }
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-1mggUU/mgQ4nCuie8Pzrb0GEB21kEAWP2ey5u6TYAOA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-k+45RwqOspZ9EL+N4wBdAjZP2WRB3PyYKsItfE1J/0o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -951,10 +951,10 @@
 
     <div id="forgeCard" class="card">
       <div class="forge-head">
-        <h2>Gear Forge</h2>
+        <h2>Weapon Forge</h2>
         <span id="shardPill" class="shard-pill">Weapon Shards: 0</span>
       </div>
-      <p class="sub">No drop after a battle? Earn Weapon Shards (2 on a win, 1 on a loss), or salvage unwanted drops, and forge a weapon for any class or a Ring.</p>
+      <p class="sub">No drop after a battle? Earn Weapon Shards (2 on a win, 1 on a loss), or salvage unwanted drops, and forge a weapon for any class.</p>
       <div id="forgeTypes" class="forge-types"></div>
       <div id="forgeTiers" class="forge-tiers"></div>
     </div>
@@ -991,7 +991,7 @@
 <script>window.S2_API_BASE = "https://thegobone-battle-s2.thegobone.workers.dev";</script>
 <script type="module">
   import { AVATAR_OPTIONS, defaultAvatar, renderAvatarSvg, renderRingSvg, renderWeaponSvg } from "./shared/avatar.mjs";
-  import { RING_TYPE, formatModLabel, isRingType } from "./shared/catalog.mjs";
+  import { formatModLabel, isRingType } from "./shared/catalog.mjs";
 
   // Set window.S2_API_BASE when hosting this page on GitHub Pages against a Cloudflare Worker.
   const API_BASE = (window.S2_API_BASE || "").replace(/\/$/, "");
@@ -1277,7 +1277,7 @@
     } else {
       statRing.textContent = "None";
       statRing.style.color = "#7C849B";
-      statRingMeta.textContent = "Loot or forge a Ring";
+      statRingMeta.textContent = "Found from battle drops";
       unequipRingBtn.classList.add("hidden");
     }
 
@@ -1491,7 +1491,7 @@
       const empty = document.createElement("p");
       empty.className = "sub";
       empty.style.marginBottom = "0";
-      empty.textContent = "No rings yet. Battle drops or the Gear Forge can grant one.";
+      empty.textContent = "No rings yet. Rings are found only from battle drops.";
       ringList.appendChild(empty);
     } else {
       const salvageValues = state.catalog.salvageValues || { uncommon: 2, rare: 4, epic: 8 };
@@ -1650,7 +1650,7 @@
 
   function renderForge(active, shards) {
     el("shardPill").textContent = `Weapon Shards: ${shards}`;
-    if (!state.forgeWeaponType || (!isRingType(state.forgeWeaponType) && !state.catalog.weapons[state.forgeWeaponType])) {
+    if (!state.forgeWeaponType || !state.catalog.weapons[state.forgeWeaponType]) {
       state.forgeWeaponType = active ? active.weaponType : state.catalog.starterOrder[0];
     }
     const typesBox = el("forgeTypes");
@@ -1667,28 +1667,11 @@
       });
       typesBox.appendChild(btn);
     }
-    const ringBtn = document.createElement("button");
-    ringBtn.type = "button";
-    ringBtn.className = `forge-type-btn${isRingType(state.forgeWeaponType) ? " active" : ""}`;
-    ringBtn.textContent = "Ring (Any Class)";
-    ringBtn.addEventListener("click", () => {
-      state.forgeWeaponType = RING_TYPE;
-      renderForge(equippedItem(), Math.max(0, Math.floor(Number(state.hero.shards) || 0)));
-    });
-    typesBox.appendChild(ringBtn);
 
     const tiersBox = el("forgeTiers");
     clearChildren(tiersBox);
     const costs = state.catalog.craftCosts || { uncommon: 6, rare: 14, epic: 30 };
-    const ringHp = (state.catalog.ring && state.catalog.ring.baseHp) || { uncommon: 2, rare: 4, epic: 6 };
-    const isRingForge = isRingType(state.forgeWeaponType);
-    const tierDesc = isRingForge
-      ? {
-          uncommon: `+${ringHp.uncommon} Max HP`,
-          rare: `+${ringHp.rare} Max HP · 1 Prefix`,
-          epic: `+${ringHp.epic} Max HP · Prefix + Suffix`
-        }
-      : { uncommon: "Stronger base", rare: "1 Prefix mod", epic: "Prefix + Suffix" };
+    const tierDesc = { uncommon: "Stronger base", rare: "1 Prefix mod", epic: "Prefix + Suffix" };
     for (const rarity of state.catalog.dropRarities || ["uncommon", "rare", "epic"]) {
       const rInfo = state.catalog.rarities[rarity];
       const cost = costs[rarity];
@@ -1700,10 +1683,10 @@
       const title = document.createElement("div");
       title.className = "forge-tier-title";
       title.style.color = rInfo ? rInfo.color : "#F2F7EE";
-      title.textContent = `Forge ${rInfo ? rInfo.label : rarity}${isRingForge ? " Ring" : ""}`;
+      title.textContent = `Forge ${rInfo ? rInfo.label : rarity}`;
       const meta = document.createElement("div");
       meta.className = "forge-tier-meta";
-      meta.textContent = `${cost} shards · ${tierDesc[rarity] || (isRingForge ? "Forged ring" : "Forged weapon")}`;
+      meta.textContent = `${cost} shards · ${tierDesc[rarity] || "Forged weapon"}`;
       btn.appendChild(title);
       btn.appendChild(meta);
       btn.addEventListener("click", () => craftWeapon(state.forgeWeaponType, rarity));
