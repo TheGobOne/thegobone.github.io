@@ -893,8 +893,240 @@
     .avatar-card { grid-template-columns: 210px minmax(0, 1fr); }
     .avatar-preview { width: 170px; height: 152px; }
   }
+  /* Header nav & public Hero Roster */
+  .top-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .nav-tab {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s, border-color 0.14s;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--surface-2); }
+  .nav-tab.active {
+    background: rgba(255, 215, 74, 0.14);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .roster-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .roster-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .roster-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .roster-controls input { flex: 1 1 220px; max-width: 360px; }
+  .roster-controls select { flex: 0 1 190px; }
+  .roster-status { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+  .roster-status.err { color: #FF9C93; }
+  .roster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .roster-card {
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s, transform 0.1s;
+  }
+  .roster-card:hover {
+    background: var(--surface-3);
+    border-color: var(--gold);
+    transform: translateY(-1px);
+  }
+  .roster-card:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .roster-avatar {
+    width: 64px;
+    height: 58px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .roster-avatar svg { width: 100%; height: 100%; image-rendering: pixelated; }
+  .roster-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .roster-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .roster-name {
+    font-family: "VT323", monospace;
+    font-size: 24px;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+  .roster-sub { font-size: 11px; color: var(--dim); overflow-wrap: anywhere; }
+  .roster-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .roster-gear-line {
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  /* Hero inspection modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(6, 7, 12, 0.8);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(14px, 3vw, 32px);
+    overflow-y: auto;
+  }
+  .modal-card {
+    width: 100%;
+    max-width: 860px;
+    background: var(--surface);
+    border: 1px solid var(--border-hi);
+    border-radius: 14px;
+    padding: clamp(16px, 2.5vw, 24px);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    margin: auto 0;
+  }
+  .modal-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-avatar {
+    width: 96px;
+    height: 86px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    border: 1px solid var(--border-hi);
+    border-radius: 10px;
+  }
+  .modal-avatar svg { width: 100%; height: 100%; image-rendering: pixelated; }
+  .modal-title-wrap { flex: 1 1 200px; min-width: 0; }
+  .modal-title-wrap h2 {
+    margin: 0;
+    font-family: "VT323", monospace;
+    font-size: clamp(28px, 4vw, 36px);
+    line-height: 1;
+    color: var(--gold);
+    overflow-wrap: anywhere;
+  }
+  .modal-sub { margin: 4px 0 8px; font-size: 13px; color: var(--muted); }
+  .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
+  .inspect-section { margin-top: 16px; }
+  .inspect-section h3 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--dim);
+  }
+  .inspect-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .inspect-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .inspect-box-k {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--dim);
+    font-weight: 700;
+  }
+  .inspect-item-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .inspect-item-name { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+  .inspect-item-sub { font-size: 12px; color: var(--muted); }
+  .inspect-skill-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .inspect-bag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .inspect-bag-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius);
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .inspect-bag-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 720px) {
+    .inspect-grid { grid-template-columns: 1fr; }
+    .modal-actions { margin-left: 0; width: 100%; }
+  }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-tRCSv4Kcq/+zAcpvNyMum4sZDgK8gVR2/D+6j08ZELQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-8WmCi9wjkQfs2NFyBCcxH04tlFmw/1GNr6NcI1Gz+ww='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -909,6 +1141,10 @@
       </div>
     </div>
     <div class="header-right">
+      <nav class="top-nav" aria-label="Page views">
+        <button id="navHeroBtn" class="nav-tab active" type="button">Log in</button>
+        <button id="navRosterBtn" class="nav-tab" type="button">Hero Roster</button>
+      </nav>
       <span id="userPill" class="chip hidden"></span>
       <button id="logoutBtn" class="btn hidden" type="button">Log out</button>
     </div>
@@ -1172,6 +1408,78 @@
       </div>
     </div>
   </section>
+
+  <section id="rosterView" class="hidden">
+    <div class="card">
+      <div class="roster-head">
+        <div class="roster-title-row">
+          <h2 style="margin:0">Hero Roster</h2>
+          <span id="rosterCount" class="chip">0 heroes</span>
+        </div>
+        <button id="rosterRefreshBtn" class="btn" type="button" style="padding:6px 12px;font-size:12px">Refresh roster</button>
+      </div>
+      <p class="sub" style="margin-top:6px">Browse every Season 2 hero. Click any hero to view their equipped gear, skill, weapon mastery, and extra tradable items.</p>
+      <div class="roster-controls">
+        <input id="rosterSearch" class="trade-input" type="search" maxlength="40" placeholder="Search hero, Twitch name, weapon, or ring">
+        <select id="rosterClassFilter" class="trade-select" aria-label="Filter by class">
+          <option value="all">All classes</option>
+        </select>
+        <select id="rosterSort" class="trade-select" aria-label="Sort heroes">
+          <option value="battles">Sort: Most battles</option>
+          <option value="level">Sort: Highest weapon Lv</option>
+          <option value="recent">Sort: Recently active</option>
+          <option value="name">Sort: Name (A-Z)</option>
+        </select>
+      </div>
+      <p id="rosterStatus" class="roster-status hidden"></p>
+      <div id="rosterGrid" class="roster-grid"></div>
+    </div>
+  </section>
+</div>
+
+<div id="heroModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="inspectName">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div id="inspectAvatar" class="modal-avatar"></div>
+      <div class="modal-title-wrap">
+        <h2 id="inspectName">Hero</h2>
+        <div id="inspectSub" class="modal-sub"></div>
+        <div id="inspectBadges" class="w-badges"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="inspectTradeBtn" class="btn btn-green hidden" type="button">Trade / Gift</button>
+        <button id="inspectLoginBtn" class="btn btn-primary hidden" type="button">Log in to trade</button>
+        <button id="inspectCloseBtn" class="btn" type="button">Close</button>
+      </div>
+    </div>
+    <p id="inspectStatus" class="roster-status hidden" style="margin-top:12px"></p>
+    <div id="inspectContent">
+      <div class="inspect-section">
+        <div class="inspect-grid">
+          <div class="inspect-box">
+            <div class="inspect-box-k">Equipped weapon</div>
+            <div id="inspectWeapon"></div>
+          </div>
+          <div class="inspect-box">
+            <div class="inspect-box-k">Equipped ring</div>
+            <div id="inspectRing"></div>
+          </div>
+          <div class="inspect-box">
+            <div class="inspect-box-k">Main skill</div>
+            <div id="inspectSkill"></div>
+          </div>
+        </div>
+      </div>
+      <div class="inspect-section">
+        <h3>Weapon mastery</h3>
+        <div id="inspectMasteryGrid" class="mastery-grid"></div>
+      </div>
+      <div class="inspect-section">
+        <h3 id="inspectBagHeading">Extra tradable gear</h3>
+        <div id="inspectBagGrid" class="inspect-bag-grid"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>window.S2_API_BASE = "https://thegobone-battle-s2.thegobone.workers.dev";</script>
@@ -1202,7 +1510,13 @@
     tradeTarget: null,
     tradeBidListingId: null,
     tradeBusy: false,
-    saving: false
+    saving: false,
+    view: "hero",
+    roster: { loaded: false, loading: false, fetchedAt: 0, heroes: [], error: "" },
+    rosterQuery: "",
+    rosterClass: "all",
+    rosterSort: "battles",
+    inspect: { open: false, loading: false, hero: null, weapon: null, ring: null, weaponSkills: null, bagItems: [], error: "" }
   };
   let avatarSaveTimer = null;
   let avatarInFlight = false;
@@ -1211,6 +1525,7 @@
   let saveSeq = 0;
   let avatarSeq = 0;
   let nameSeq = 0;
+  let inspectSeq = 0;
   let salvageConfirmId = null;
   let salvageConfirmTimer = null;
   let pendingLoginError = "";
@@ -1297,10 +1612,11 @@
   }
 
   async function api(path, options = {}) {
-    const headers = { ...(options.headers || {}) };
-    if (state.token) headers.authorization = `Bearer ${state.token}`;
-    if (options.body && !headers["content-type"]) headers["content-type"] = "application/json";
-    const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+    const { auth = true, ...fetchOpts } = options;
+    const headers = { ...(fetchOpts.headers || {}) };
+    if (auth && state.token) headers.authorization = `Bearer ${state.token}`;
+    if (fetchOpts.body && !headers["content-type"]) headers["content-type"] = "application/json";
+    const res = await fetch(`${API_BASE}${path}`, { ...fetchOpts, headers });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const err = new Error(data.error || `Request failed (${res.status})`);
@@ -1326,8 +1642,8 @@
     box.classList.remove("hidden");
   }
 
-  function masteryStats(weaponType) {
-    const rec = state.weaponSkills[weaponType] || { level: 1, xp: 0, mastered: 0 };
+  function masteryStatsFor(skillsMap, weaponType) {
+    const rec = (skillsMap && skillsMap[weaponType]) || { level: 1, xp: 0, mastered: 0 };
     const levels = state.catalog.levelXp;
     const maxLv = state.catalog.maxWeaponLevel;
     const lv = Math.max(1, Math.min(maxLv, rec.level || 1));
@@ -1335,6 +1651,10 @@
     const next = lv < maxLv ? levels[lv] : levels[maxLv - 1];
     const pct = lv >= maxLv ? 100 : Math.max(0, Math.min(100, Math.round(((rec.xp - floor) / Math.max(1, next - floor)) * 100)));
     return { level: lv, xp: rec.xp || 0, next, mastered: lv >= maxLv || Boolean(rec.mastered), pct };
+  }
+
+  function masteryStats(weaponType) {
+    return masteryStatsFor(state.weaponSkills, weaponType);
   }
 
   function weaponItems() {
@@ -1366,11 +1686,20 @@
     return span;
   }
 
+  function syncMainView() {
+    const onRoster = state.view === "roster";
+    el("rosterView").classList.toggle("hidden", !onRoster);
+    el("appView").classList.toggle("hidden", onRoster || !state.hero);
+    el("loginView").classList.toggle("hidden", onRoster || Boolean(state.hero));
+    el("navHeroBtn").classList.toggle("active", !onRoster);
+    el("navRosterBtn").classList.toggle("active", onRoster);
+    el("navHeroBtn").textContent = state.hero ? "My Hero" : "Log in";
+  }
+
   function renderLogin() {
-    el("loginView").classList.remove("hidden");
-    el("appView").classList.add("hidden");
     el("userPill").classList.add("hidden");
     el("logoutBtn").classList.add("hidden");
+    syncMainView();
 
     const preview = el("starterPreview");
     clearChildren(preview);
@@ -1396,11 +1725,10 @@
   }
 
   function renderApp() {
-    el("loginView").classList.add("hidden");
-    el("appView").classList.remove("hidden");
     el("userPill").classList.remove("hidden");
     el("logoutBtn").classList.remove("hidden");
     el("devBanner").classList.toggle("hidden", !state.health.devMode);
+    syncMainView();
 
     updateUserPill();
     const nameLocked = Boolean(state.hero.nameLocked);
@@ -2282,12 +2610,16 @@
     }
   }
 
-  async function selectTradeTarget(twitchId) {
+  async function selectTradeTarget(twitchId, preselectItemId = "") {
     if (!state.token || !state.hero || !twitchId) return;
     try {
       const data = await api(`/api/trades/player?twitchId=${encodeURIComponent(twitchId)}`);
       state.tradeTarget = { hero: data.hero, items: Array.isArray(data.items) ? data.items : [] };
       renderTrades();
+      if (preselectItemId && state.tradeTarget.items.some(i => i.id === preselectItemId)) {
+        el("tradeRequestSelect").value = preselectItemId;
+        el("tradeSendBtn").textContent = "Send Trade Offer";
+      }
     } catch (err) {
       setSaveStatus(err.message, true);
     }
@@ -2315,6 +2647,641 @@
       if (state.hero) renderTrades();
     }
   }
+
+  function populateRosterClassFilter() {
+    const sel = el("rosterClassFilter");
+    if (!sel || !state.catalog) return;
+    const prev = sel.value || "all";
+    clearChildren(sel);
+    const allOpt = document.createElement("option");
+    allOpt.value = "all";
+    allOpt.textContent = "All classes";
+    sel.appendChild(allOpt);
+    for (const type of state.catalog.starterOrder) {
+      const def = state.catalog.weapons[type];
+      const opt = document.createElement("option");
+      opt.value = type;
+      opt.textContent = `${def.className} (${def.weaponName})`;
+      sel.appendChild(opt);
+    }
+    sel.value = [...sel.options].some(o => o.value === prev) ? prev : "all";
+  }
+
+  function setView(nextView, { updateHash = true } = {}) {
+    const target = nextView === "roster" ? "roster" : "hero";
+    state.view = target;
+    if (target !== "roster" && state.inspect.open) {
+      closeHeroInspect({ updateHash: false });
+    }
+    syncMainView();
+    if (updateHash) {
+      const nextUrl = target === "roster"
+        ? `${window.location.pathname}${window.location.search}#roster`
+        : `${window.location.pathname}${window.location.search}`;
+      history.replaceState(null, "", nextUrl);
+    }
+    if (target === "roster") {
+      renderRoster();
+      loadRoster(false);
+    }
+  }
+
+  async function loadRoster(force = false) {
+    if (state.roster.loading) return;
+    if (!force && state.roster.loaded && Date.now() - state.roster.fetchedAt < 30000) return;
+    state.roster.loading = true;
+    state.roster.error = "";
+    renderRoster();
+    try {
+      const data = await api("/api/roster", {
+        auth: false,
+        cache: force ? "no-store" : "default"
+      });
+      state.roster.heroes = Array.isArray(data.heroes) ? data.heroes : [];
+      state.roster.loaded = true;
+      state.roster.fetchedAt = Date.now();
+    } catch (err) {
+      state.roster.error = err && err.message ? err.message : "Could not load the hero roster.";
+    } finally {
+      state.roster.loading = false;
+      renderRoster();
+    }
+  }
+
+  function heroWeaponDef(weapon) {
+    const wType = (weapon && weapon.weaponType) || state.catalog.starterOrder[0];
+    return state.catalog.weapons[wType] || state.catalog.weapons[state.catalog.starterOrder[0]];
+  }
+
+  function appendModBadges(container, mods) {
+    if (!Array.isArray(mods)) return;
+    for (const mod of mods) {
+      const tag = makeTag(formatModLabel(mod), `mod${mod.rolled !== undefined && mod.rolled === mod.max ? " max-roll" : ""}`);
+      if (typeof mod.min === "number" && typeof mod.max === "number") {
+        const suf = mod.unit === "pct" ? "%" : "";
+        tag.title = `Range: ${mod.min}${suf} to ${mod.max}${suf}`;
+      }
+      container.appendChild(tag);
+    }
+  }
+
+  function renderRoster() {
+    if (!state.catalog) return;
+    const status = el("rosterStatus");
+    const grid = el("rosterGrid");
+    const countPill = el("rosterCount");
+    const all = state.roster.heroes || [];
+    const q = (state.rosterQuery || "").trim().toLowerCase();
+    const cls = state.rosterClass || "all";
+
+    const filtered = all.filter(h => {
+      const wType = (h.weapon && h.weapon.weaponType) || "greatsword";
+      if (cls !== "all" && wType !== cls) return false;
+      if (!q) return true;
+      const hay = [
+        h.heroName || "",
+        h.displayName || "",
+        h.login || "",
+        h.weapon ? h.weapon.name : "",
+        h.ring ? h.ring.name : ""
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+
+    const sortMode = state.rosterSort || "battles";
+    filtered.sort((a, b) => {
+      if (sortMode === "level") {
+        const aLv = (a.weaponSkill && a.weaponSkill.level) || 1;
+        const bLv = (b.weaponSkill && b.weaponSkill.level) || 1;
+        const aXp = (a.weaponSkill && a.weaponSkill.xp) || 0;
+        const bXp = (b.weaponSkill && b.weaponSkill.xp) || 0;
+        return bLv - aLv || bXp - aXp || (b.battles || 0) - (a.battles || 0);
+      }
+      if (sortMode === "recent") {
+        return (b.updatedAt || 0) - (a.updatedAt || 0) || (b.battles || 0) - (a.battles || 0);
+      }
+      if (sortMode === "name") {
+        const aName = (a.heroName || a.displayName || a.login || "").toLowerCase();
+        const bName = (b.heroName || b.displayName || b.login || "").toLowerCase();
+        return aName.localeCompare(bName);
+      }
+      return (b.battles || 0) - (a.battles || 0) || (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+
+    countPill.textContent = filtered.length === all.length
+      ? `${all.length} ${all.length === 1 ? "hero" : "heroes"}`
+      : `${filtered.length} of ${all.length} heroes`;
+
+    if (state.roster.error) {
+      status.textContent = state.roster.error;
+      status.classList.add("err");
+      status.classList.remove("hidden");
+    } else if (state.roster.loading && !all.length) {
+      status.textContent = "Loading heroes...";
+      status.classList.remove("err");
+      status.classList.remove("hidden");
+    } else if (state.roster.loading) {
+      status.textContent = "Refreshing heroes...";
+      status.classList.remove("err");
+      status.classList.remove("hidden");
+    } else {
+      status.textContent = "";
+      status.classList.remove("err");
+      status.classList.add("hidden");
+    }
+
+    clearChildren(grid);
+    if (!filtered.length) {
+      if (!state.roster.loading && !state.roster.error) {
+        const p = document.createElement("p");
+        p.className = "trade-empty";
+        p.textContent = all.length
+          ? "No heroes match your search or class filter."
+          : "No heroes have joined Season 2 yet.";
+        grid.appendChild(p);
+      }
+      return;
+    }
+
+    for (const h of filtered) {
+      const wDef = heroWeaponDef(h.weapon);
+      const wRarity = (h.weapon && state.catalog.rarities[h.weapon.rarity]) || state.catalog.rarities.starter;
+      const wType = (h.weapon && h.weapon.weaponType) || state.catalog.starterOrder[0];
+      const wRarityId = (h.weapon && h.weapon.rarity) || "starter";
+      const ws = h.weaponSkill || { level: 1, mastered: 0 };
+      const isMe = Boolean(state.hero && state.hero.twitchId === h.twitchId);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "roster-card";
+
+      const av = document.createElement("div");
+      av.className = "roster-avatar";
+      av.innerHTML = renderAvatarSvg(h.avatar || defaultAvatar(h.login), wType, wRarityId, { seed: h.login });
+
+      const info = document.createElement("div");
+      info.className = "roster-info";
+
+      const nameRow = document.createElement("div");
+      nameRow.className = "roster-name-row";
+      const nm = document.createElement("span");
+      nm.className = "roster-name";
+      nm.style.color = h.color || "#F4F5F8";
+      nm.textContent = h.heroName || h.displayName || h.login;
+      nameRow.appendChild(nm);
+      if (isMe) nameRow.appendChild(makeTag("YOU", "mastered"));
+      info.appendChild(nameRow);
+
+      if (h.heroName) {
+        const sub = document.createElement("div");
+        sub.className = "roster-sub";
+        sub.textContent = `@${h.login}`;
+        info.appendChild(sub);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "roster-meta";
+      const clsSpan = document.createElement("span");
+      clsSpan.style.color = wDef.color;
+      clsSpan.textContent = `${wDef.className} [${wDef.tag}]`;
+      meta.appendChild(clsSpan);
+      meta.appendChild(makeTag(ws.mastered ? "MAX" : `Lv ${ws.level}`, ws.mastered ? "mastered" : ""));
+      const bSpan = document.createElement("span");
+      bSpan.textContent = `${h.battles} ${h.battles === 1 ? "battle" : "battles"}`;
+      meta.appendChild(bSpan);
+      info.appendChild(meta);
+
+      const wLine = document.createElement("div");
+      wLine.className = "roster-gear-line";
+      wLine.style.color = wRarity.color;
+      wLine.textContent = h.weapon ? h.weapon.name : wDef.starterName;
+      info.appendChild(wLine);
+
+      const extraRow = document.createElement("div");
+      extraRow.className = "w-badges";
+      if (h.ring) {
+        const rInfo = state.catalog.rarities[h.ring.rarity] || state.catalog.rarities.uncommon;
+        const ringTag = makeTag(h.ring.name);
+        ringTag.style.color = rInfo.color;
+        ringTag.style.borderColor = rInfo.color;
+        extraRow.appendChild(ringTag);
+      }
+      if (h.bagCount > 0) {
+        extraRow.appendChild(makeTag(`+${h.bagCount} tradable`, "tradable"));
+      }
+      if (extraRow.childNodes.length) info.appendChild(extraRow);
+
+      btn.appendChild(av);
+      btn.appendChild(info);
+      btn.addEventListener("click", () => openHeroInspect(h));
+      grid.appendChild(btn);
+    }
+  }
+
+  async function openHeroInspect(target, { updateHash = true } = {}) {
+    if (!target || !state.catalog) return;
+    const isFull = Boolean(target.twitchId && target.avatar);
+    const twitchId = target.twitchId || "";
+    const login = target.login || "";
+    if (!twitchId && !login) return;
+
+    state.inspect = {
+      open: true,
+      loading: true,
+      hero: isFull ? target : null,
+      weapon: isFull ? target.weapon : null,
+      ring: isFull ? target.ring : null,
+      weaponSkills: null,
+      bagItems: [],
+      error: ""
+    };
+    el("heroModal").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    if (updateHash && login) {
+      history.replaceState(null, "", `${window.location.pathname}${window.location.search}#hero/${encodeURIComponent(login)}`);
+    }
+    renderHeroInspect();
+
+    const mySeq = ++inspectSeq;
+    try {
+      const qs = twitchId
+        ? `twitchId=${encodeURIComponent(twitchId)}`
+        : `login=${encodeURIComponent(login)}`;
+      const data = await api(`/api/roster/hero?${qs}`, { auth: false });
+      if (mySeq !== inspectSeq || !state.inspect.open) return;
+      state.inspect.hero = data.hero;
+      state.inspect.weapon = data.weapon || null;
+      state.inspect.ring = data.ring || null;
+      state.inspect.weaponSkills = data.weaponSkills || {};
+      state.inspect.bagItems = Array.isArray(data.bagItems) ? data.bagItems : [];
+      state.inspect.error = "";
+      if (updateHash && data.hero && data.hero.login) {
+        history.replaceState(null, "", `${window.location.pathname}${window.location.search}#hero/${encodeURIComponent(data.hero.login)}`);
+      }
+    } catch (err) {
+      if (mySeq !== inspectSeq || !state.inspect.open) return;
+      state.inspect.error = err && err.message ? err.message : "Could not load hero details.";
+    } finally {
+      if (mySeq === inspectSeq && state.inspect.open) {
+        state.inspect.loading = false;
+        renderHeroInspect();
+      }
+    }
+  }
+
+  function closeHeroInspect({ updateHash = true } = {}) {
+    inspectSeq++;
+    state.inspect.open = false;
+    el("heroModal").classList.add("hidden");
+    document.body.style.overflow = "";
+    if (updateHash && state.view === "roster") {
+      history.replaceState(null, "", `${window.location.pathname}${window.location.search}#roster`);
+    }
+  }
+
+  function startTradeFromInspect(hero, preselectItemId = "") {
+    if (!hero || !state.hero) return;
+    closeHeroInspect({ updateHash: false });
+    setView("hero", { updateHash: true });
+    state.tradeTab = "direct";
+    renderTrades();
+    if (!state.tradePlayers.length) loadTradePlayers("");
+    selectTradeTarget(hero.twitchId, preselectItemId);
+    const card = el("tradeCard");
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderHeroInspect() {
+    if (!state.inspect.open || !state.catalog) return;
+    const { hero, weapon, ring, weaponSkills, bagItems, loading, error } = state.inspect;
+    const status = el("inspectStatus");
+    const content = el("inspectContent");
+    const tradeBtn = el("inspectTradeBtn");
+    const loginBtn = el("inspectLoginBtn");
+
+    if (error) {
+      status.textContent = error;
+      status.classList.add("err");
+      status.classList.remove("hidden");
+    } else if (loading && !hero) {
+      status.textContent = "Loading hero...";
+      status.classList.remove("err");
+      status.classList.remove("hidden");
+    } else if (loading) {
+      status.textContent = "Loading full gear and mastery...";
+      status.classList.remove("err");
+      status.classList.remove("hidden");
+    } else {
+      status.textContent = "";
+      status.classList.remove("err");
+      status.classList.add("hidden");
+    }
+
+    if (!hero) {
+      el("inspectName").textContent = "Hero";
+      el("inspectSub").textContent = "";
+      clearChildren(el("inspectBadges"));
+      clearChildren(el("inspectAvatar"));
+      tradeBtn.classList.add("hidden");
+      loginBtn.classList.add("hidden");
+      content.classList.add("hidden");
+      return;
+    }
+
+    content.classList.remove("hidden");
+    const wDef = heroWeaponDef(weapon);
+    const wType = (weapon && weapon.weaponType) || state.catalog.starterOrder[0];
+    const wRarityId = (weapon && weapon.rarity) || "starter";
+    const wRarity = state.catalog.rarities[wRarityId] || state.catalog.rarities.starter;
+    const isMe = Boolean(state.hero && state.hero.twitchId === hero.twitchId);
+
+    el("inspectAvatar").innerHTML = renderAvatarSvg(hero.avatar || defaultAvatar(hero.login), wType, wRarityId, { seed: hero.login });
+    el("inspectName").textContent = hero.heroName || hero.displayName || hero.login;
+    el("inspectName").style.color = hero.color || "#FFD74A";
+    el("inspectSub").textContent = hero.heroName
+      ? `Twitch: @${hero.login} · ${hero.battles} ${hero.battles === 1 ? "battle" : "battles"}`
+      : `@${hero.login} · ${hero.battles} ${hero.battles === 1 ? "battle" : "battles"}`;
+
+    const badges = el("inspectBadges");
+    clearChildren(badges);
+    const clsTag = makeTag(`${wDef.className} [${wDef.tag}]`);
+    clsTag.style.color = wDef.color;
+    clsTag.style.borderColor = wDef.color;
+    badges.appendChild(clsTag);
+    badges.appendChild(makeTag(wDef.role));
+    if (isMe) badges.appendChild(makeTag("YOU", "mastered"));
+
+    tradeBtn.classList.toggle("hidden", !state.hero || isMe);
+    loginBtn.classList.toggle("hidden", Boolean(state.hero));
+
+    // Equipped weapon box
+    const wBox = el("inspectWeapon");
+    clearChildren(wBox);
+    if (weapon) {
+      const row = document.createElement("div");
+      row.className = "inspect-item-row";
+      const icon = document.createElement("div");
+      icon.className = "w-icon";
+      icon.innerHTML = renderWeaponSvg(weapon.weaponType, weapon.rarity);
+      const textWrap = document.createElement("div");
+      const nm = document.createElement("div");
+      nm.className = "inspect-item-name";
+      nm.style.color = wRarity.color;
+      nm.textContent = weapon.name;
+      const sub = document.createElement("div");
+      sub.className = "inspect-item-sub";
+      sub.textContent = `${wRarity.label} · Power ${weapon.power}${weapon.tradable ? " · Tradable" : " · Starter"}`;
+      textWrap.appendChild(nm);
+      textWrap.appendChild(sub);
+      row.appendChild(icon);
+      row.appendChild(textWrap);
+      wBox.appendChild(row);
+      const modsBox = document.createElement("div");
+      modsBox.className = "w-badges";
+      appendModBadges(modsBox, weapon.mods);
+      if (modsBox.childNodes.length) wBox.appendChild(modsBox);
+    } else {
+      const empty = document.createElement("div");
+      empty.className = "inspect-item-sub";
+      empty.textContent = wDef.starterName;
+      wBox.appendChild(empty);
+    }
+
+    // Equipped ring box
+    const rBox = el("inspectRing");
+    clearChildren(rBox);
+    if (ring) {
+      const rInfo = state.catalog.rarities[ring.rarity] || state.catalog.rarities.uncommon;
+      const row = document.createElement("div");
+      row.className = "inspect-item-row";
+      const icon = document.createElement("div");
+      icon.className = "w-icon";
+      icon.innerHTML = renderRingSvg(ring.rarity);
+      const textWrap = document.createElement("div");
+      const nm = document.createElement("div");
+      nm.className = "inspect-item-name";
+      nm.style.color = rInfo.color;
+      nm.textContent = ring.name;
+      const sub = document.createElement("div");
+      sub.className = "inspect-item-sub";
+      sub.textContent = `${rInfo.label} · +${ring.power} Max HP · Tradable`;
+      textWrap.appendChild(nm);
+      textWrap.appendChild(sub);
+      row.appendChild(icon);
+      row.appendChild(textWrap);
+      rBox.appendChild(row);
+      const modsBox = document.createElement("div");
+      modsBox.className = "w-badges";
+      appendModBadges(modsBox, ring.mods);
+      if (modsBox.childNodes.length) rBox.appendChild(modsBox);
+    } else {
+      const empty = document.createElement("div");
+      empty.className = "inspect-item-sub";
+      empty.textContent = "None equipped";
+      rBox.appendChild(empty);
+    }
+
+    // Main skill box
+    const sBox = el("inspectSkill");
+    clearChildren(sBox);
+    const activeWm = weaponSkills
+      ? masteryStatsFor(weaponSkills, wType)
+      : { level: (hero.weaponSkill && hero.weaponSkill.level) || 1 };
+    const rawSkill = wDef.skills.find(s => s.id === hero.equippedSkillId);
+    const skill = rawSkill && (rawSkill.unlockLevel || 1) <= activeWm.level ? rawSkill : wDef.skills[0];
+    const sName = document.createElement("div");
+    sName.className = "inspect-item-name";
+    sName.style.color = "#FFD74A";
+    sName.textContent = skill.name;
+    const sTags = document.createElement("div");
+    sTags.className = "w-badges";
+    for (const t of skill.tags || []) sTags.appendChild(makeTag(t));
+    const sDesc = document.createElement("div");
+    sDesc.className = "inspect-skill-desc";
+    sDesc.textContent = skill.desc || "";
+    sBox.appendChild(sName);
+    sBox.appendChild(sTags);
+    if (skill.desc) sBox.appendChild(sDesc);
+
+    // Weapon mastery grid (no fusion hints)
+    const mGrid = el("inspectMasteryGrid");
+    clearChildren(mGrid);
+    if (weaponSkills) {
+      for (const type of state.catalog.starterOrder) {
+        const def = state.catalog.weapons[type];
+        const wm = masteryStatsFor(weaponSkills, type);
+        const box = document.createElement("div");
+        box.className = "mastery-item";
+        const head = document.createElement("div");
+        head.className = "m-head";
+        const left = document.createElement("span");
+        left.style.color = def.color;
+        left.textContent = def.weaponName;
+        const right = document.createElement("span");
+        right.textContent = wm.mastered ? "MAX" : `Lv ${wm.level}`;
+        if (wm.mastered) right.style.color = "#FFD700";
+        head.appendChild(left);
+        head.appendChild(right);
+        const mSub = document.createElement("div");
+        mSub.className = "m-sub";
+        mSub.textContent = wm.mastered ? `${def.className} mastered` : `${wm.xp} / ${wm.next} XP`;
+        const bar = document.createElement("div");
+        bar.className = `bar${wm.mastered ? " mastered" : ""}`;
+        const fill = document.createElement("i");
+        fill.style.width = `${wm.pct}%`;
+        bar.appendChild(fill);
+        box.appendChild(head);
+        box.appendChild(mSub);
+        box.appendChild(bar);
+        mGrid.appendChild(box);
+      }
+    } else if (loading) {
+      const p = document.createElement("p");
+      p.className = "trade-empty";
+      p.textContent = "Loading mastery...";
+      mGrid.appendChild(p);
+    }
+
+    // Extra tradable gear
+    const bagHeading = el("inspectBagHeading");
+    const bagGrid = el("inspectBagGrid");
+    clearChildren(bagGrid);
+    const rarityRank = { epic: 3, rare: 2, uncommon: 1, starter: 0 };
+    const sortedBag = [...(bagItems || [])].sort(
+      (a, b) =>
+        (rarityRank[b.rarity] || 0) - (rarityRank[a.rarity] || 0) ||
+        (b.createdAt || 0) - (a.createdAt || 0)
+    );
+    bagHeading.textContent = loading && !weaponSkills
+      ? "Extra tradable gear"
+      : `Extra tradable gear (${sortedBag.length})`;
+
+    if (!sortedBag.length) {
+      const p = document.createElement("p");
+      p.className = "trade-empty";
+      p.textContent = loading && !weaponSkills
+        ? "Loading tradable gear..."
+        : "No extra tradable weapons or rings right now.";
+      bagGrid.appendChild(p);
+    } else {
+      for (const item of sortedBag) {
+        const rInfo = state.catalog.rarities[item.rarity] || state.catalog.rarities.uncommon;
+        const card = document.createElement("div");
+        card.className = "inspect-bag-card";
+        card.style.borderColor = rInfo.color;
+
+        const row = document.createElement("div");
+        row.className = "inspect-item-row";
+        const icon = document.createElement("div");
+        icon.className = "w-icon";
+        icon.innerHTML = isRingType(item.weaponType)
+          ? renderRingSvg(item.rarity)
+          : renderWeaponSvg(item.weaponType, item.rarity);
+        const textWrap = document.createElement("div");
+        const nm = document.createElement("div");
+        nm.className = "inspect-item-name";
+        nm.style.color = rInfo.color;
+        nm.textContent = item.name;
+        const sub = document.createElement("div");
+        sub.className = "inspect-item-sub";
+        sub.textContent = isRingType(item.weaponType)
+          ? `${rInfo.label} Ring · +${item.power} Max HP`
+          : `${rInfo.label} · Power ${item.power}`;
+        textWrap.appendChild(nm);
+        textWrap.appendChild(sub);
+        row.appendChild(icon);
+        row.appendChild(textWrap);
+        card.appendChild(row);
+
+        const modsBox = document.createElement("div");
+        modsBox.className = "w-badges";
+        appendModBadges(modsBox, item.mods);
+        if (modsBox.childNodes.length) card.appendChild(modsBox);
+
+        const foot = document.createElement("div");
+        foot.className = "inspect-bag-foot";
+        if (item.inTrade) {
+          foot.appendChild(makeTag("IN TRADE"));
+        } else {
+          foot.appendChild(makeTag("Tradable", "tradable"));
+          if (state.hero && !isMe) {
+            const reqBtn = document.createElement("button");
+            reqBtn.type = "button";
+            reqBtn.className = "btn btn-green";
+            reqBtn.style.padding = "5px 10px";
+            reqBtn.style.fontSize = "12px";
+            reqBtn.textContent = "Request trade";
+            reqBtn.addEventListener("click", () => startTradeFromInspect(hero, item.id));
+            foot.appendChild(reqBtn);
+          }
+        }
+        card.appendChild(foot);
+        bagGrid.appendChild(card);
+      }
+    }
+  }
+
+  function parseRouteHash() {
+    const raw = (window.location.hash || "").trim();
+    if (!raw || raw === "#") return { view: "hero", heroSlug: "" };
+    if (raw === "#roster") return { view: "roster", heroSlug: "" };
+    if (raw.startsWith("#hero/")) {
+      const slug = raw.slice("#hero/".length).trim();
+      try {
+        return { view: "roster", heroSlug: decodeURIComponent(slug) };
+      } catch {
+        return { view: "roster", heroSlug: slug };
+      }
+    }
+    return { view: "hero", heroSlug: "" };
+  }
+
+  function applyRouteFromHash() {
+    const route = parseRouteHash();
+    if (route.heroSlug) {
+      setView("roster", { updateHash: false });
+      openHeroInspect({ login: route.heroSlug }, { updateHash: false });
+    } else if (route.view === "roster") {
+      if (state.inspect.open) closeHeroInspect({ updateHash: false });
+      setView("roster", { updateHash: false });
+    } else {
+      if (state.inspect.open) closeHeroInspect({ updateHash: false });
+      setView("hero", { updateHash: false });
+    }
+  }
+
+  el("navHeroBtn").addEventListener("click", () => setView("hero"));
+  el("navRosterBtn").addEventListener("click", () => setView("roster"));
+  el("rosterRefreshBtn").addEventListener("click", () => loadRoster(true));
+  el("rosterSearch").addEventListener("input", () => {
+    state.rosterQuery = el("rosterSearch").value;
+    renderRoster();
+  });
+  el("rosterClassFilter").addEventListener("change", () => {
+    state.rosterClass = el("rosterClassFilter").value;
+    renderRoster();
+  });
+  el("rosterSort").addEventListener("change", () => {
+    state.rosterSort = el("rosterSort").value;
+    renderRoster();
+  });
+  el("inspectCloseBtn").addEventListener("click", () => closeHeroInspect());
+  el("inspectTradeBtn").addEventListener("click", () => {
+    if (state.inspect.hero) startTradeFromInspect(state.inspect.hero, "");
+  });
+  el("inspectLoginBtn").addEventListener("click", () => {
+    closeHeroInspect({ updateHash: false });
+    setView("hero", { updateHash: true });
+  });
+  el("heroModal").addEventListener("click", ev => {
+    if (ev.target === el("heroModal")) closeHeroInspect();
+  });
+  document.addEventListener("keydown", ev => {
+    if (ev.key === "Escape" && state.inspect.open) closeHeroInspect();
+  });
+  window.addEventListener("hashchange", () => {
+    if (state.catalog) applyRouteFromHash();
+  });
 
   el("tradeRefreshBtn").addEventListener("click", async () => {
     await Promise.all([refreshMeSilent(), loadTrades(false)]);
@@ -3112,8 +4079,17 @@
     const [health, catalog] = await Promise.all([api("/api/health"), api("/api/catalog")]);
     state.health = health;
     state.catalog = catalog;
+    populateRosterClassFilter();
     await handleAuthHash();
+    const initialRoute = parseRouteHash();
+    if (initialRoute.view === "roster") {
+      state.view = "roster";
+      syncMainView();
+    }
     await loadMe();
+    if (initialRoute.view === "roster") {
+      applyRouteFromHash();
+    }
   }
 
   init().catch(err => {
