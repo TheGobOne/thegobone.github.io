@@ -1205,7 +1205,7 @@
   .tag.pure { border-color: #5CE8FF; color: #5CE8FF; background: rgba(92, 232, 255, 0.14); }
   .tag.debut { border-color: var(--gold); color: var(--gold); background: rgba(255, 215, 74, 0.16); }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-NugXtpwezknDt4Lq0hboqwD98GJCHkxSzvu9ADo60N8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-tDQHskVgKs6SYMRddbBeH1s/AG9ANrvB4y09Ryvp3VU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1421,7 +1421,6 @@
     <div id="fusionCard" class="card">
       <div class="forge-head">
         <h2>Weapon Fusion</h2>
-        <span id="fusionCountPill" class="chip">0 / 28 discovered</span>
       </div>
       <p class="sub">Combine mastered Tier 1 weapons to forge a brand-new Tier 2 weapon and class. Your mastery XP stays saved, but the sacrificed Tier 1 item(s) are destroyed. Resulting rarity matches the lowest rarity used. New fusions stay secret from everyone else until your first live battle with them.</p>
       <div class="fusion-form">
@@ -1553,7 +1552,6 @@
       <div class="roster-head">
         <div class="roster-title-row">
           <h2 style="margin:0">Discovered Fusions</h2>
-          <span id="rosterFusionCount" class="chip">0 / 28 discovered</span>
         </div>
       </div>
       <p class="sub" style="margin-top:6px">Secret Tier 2 classes stay hidden until a hero reveals them live in battle. First hero to reveal a recipe earns World First credit.</p>
@@ -1625,7 +1623,7 @@
     items: [],
     weaponSkills: {},
     playerFusions: [],
-    discoveries: { totalCount: 28, discovered: [] },
+    discoveries: { discovered: [] },
     discoveredCombos: [],
     fuseConfirmKey: "",
     fuseConfirmTimer: null,
@@ -1787,12 +1785,10 @@
     }
     if (data.discoveries && Array.isArray(data.discoveries.discovered)) {
       state.discoveries = {
-        totalCount: Number(data.discoveries.totalCount) || 28,
         discovered: data.discoveries.discovered
       };
     } else if (Array.isArray(data.discovered)) {
       state.discoveries = {
-        totalCount: Number(data.totalCount) || 28,
         discovered: data.discovered
       };
     }
@@ -2403,7 +2399,7 @@
     }
 
     renderFusionAltar();
-    renderDiscoveredCodex("fusionCodexGrid", "fusionCountPill");
+    renderDiscoveredCodex("fusionCodexGrid");
     renderTrades();
   }
 
@@ -2528,13 +2524,10 @@
       : "Fuse Weapons";
   }
 
-  function renderDiscoveredCodex(gridId, pillId) {
+  function renderDiscoveredCodex(gridId) {
     const grid = el(gridId);
-    const pill = el(pillId);
     if (!grid || !state.catalog) return;
-    const total = Number(state.discoveries && state.discoveries.totalCount) || 28;
     const list = (state.discoveries && Array.isArray(state.discoveries.discovered)) ? state.discoveries.discovered : [];
-    if (pill) pill.textContent = `${list.length} / ${total} discovered`;
     clearChildren(grid);
     if (!list.length) {
       const p = document.createElement("p");
@@ -3470,7 +3463,7 @@
       btn.addEventListener("click", () => openHeroInspect(h));
       grid.appendChild(btn);
     }
-    renderDiscoveredCodex("rosterCodexGrid", "rosterFusionCount");
+    renderDiscoveredCodex("rosterCodexGrid");
   }
 
   async function openHeroInspect(target, { updateHash = true } = {}) {
