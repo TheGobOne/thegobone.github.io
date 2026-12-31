@@ -1275,7 +1275,7 @@
   .hat-btn.legacy-opt { border-color: rgba(255, 215, 74, 0.55); color: #FFE47A; }
   #inspectName { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-aN3BQrX5Oz3BEmahgLf4N/WUKu7evW4jDU2sxaTdVwE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-JjIBRMCtLZoEQ5nPoFjlEEwwn/EuC6H+ayTKFFJ27FE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1611,6 +1611,7 @@
           <option value="battles">Sort: Most battles</option>
           <option value="level">Sort: Highest weapon Lv</option>
           <option value="class">Sort: Class</option>
+          <option value="tradable">Sort: Tradable items</option>
           <option value="recent">Sort: Recently active</option>
           <option value="name">Sort: Name (A-Z)</option>
         </select>
@@ -3461,6 +3462,11 @@
         const aName = (a.heroName || a.displayName || a.login || "").toLowerCase();
         const bName = (b.heroName || b.displayName || b.login || "").toLowerCase();
         return aCls.localeCompare(bCls) || (b.battles || 0) - (a.battles || 0) || aName.localeCompare(bName);
+      }
+      if (sortMode === "tradable") {
+        const aBag = Number(a.bagCount) || 0;
+        const bBag = Number(b.bagCount) || 0;
+        return bBag - aBag || (b.battles || 0) - (a.battles || 0) || (b.updatedAt || 0) - (a.updatedAt || 0);
       }
       if (sortMode === "recent") {
         return (b.updatedAt || 0) - (a.updatedAt || 0) || (b.battles || 0) - (a.battles || 0);
