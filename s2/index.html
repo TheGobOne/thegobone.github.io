@@ -22,7 +22,7 @@
     --border-hi: #4B526B;
     --text: #F4F5F8;
     --muted: #B8C0D2;
-    --dim: #7C849B;
+    --dim: #8E96AD;
     --green: #60BE20;
     --gold: #FFD74A;
     --red: #E63946;
@@ -409,6 +409,11 @@
   .hat-btn.active { background: rgba(255, 215, 0, 0.14); border-color: var(--gold); color: var(--gold); }
   @media (max-width: 680px) {
     .avatar-card { grid-template-columns: 1fr; }
+    .av-row { flex-direction: column; gap: 4px; }
+    .av-label { width: auto; padding-top: 0; }
+  }
+  @media (pointer: coarse) {
+    .hat-btn, .salvage-btn { min-height: 36px; padding: 6px 10px; }
   }
   .weapon-card:hover { background: var(--surface-3); transform: translateY(-1px); }
   .weapon-card.active {
@@ -671,13 +676,26 @@
   .combo-card.ready .combo-name { color: var(--gold); }
   .combo-desc { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
   .toast {
-    margin-top: 10px;
-    padding: 10px 14px;
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 60;
+    max-width: min(520px, calc(100vw - 24px));
+    padding: 10px 16px;
     border-radius: 8px;
-    background: rgba(77, 166, 255, 0.14);
-    border: 1px solid rgba(77, 166, 255, 0.45);
+    background: #172338;
+    border: 1px solid var(--blue);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
     font-size: 13px;
+    font-weight: 600;
+    text-align: center;
     color: #DCEEFF;
+  }
+  .toast.err {
+    background: #35151C;
+    border-color: var(--red);
+    color: #FFE4E1;
   }
   .tag.max-roll {
     border-color: var(--gold);
@@ -1192,7 +1210,7 @@
     padding: 13px 16px;
     border-radius: var(--radius);
     background: linear-gradient(90deg, rgba(92, 232, 255, 0.14), rgba(255, 215, 74, 0.1));
-    border: 2px solid var(--cyan);
+    border: 2px solid var(--blue);
     color: var(--text);
     font-size: 14px;
     line-height: 1.45;
@@ -1306,7 +1324,7 @@
     background: linear-gradient(90deg, rgba(154, 165, 194, 0.10) 0%, rgba(154, 165, 194, 0.03) 100%);
   }
   .trophy-left { display: flex; align-items: center; gap: 10px; }
-  .trophy-title { font-family: "Press Start 2P", monospace; font-size: 11px; color: #FFD74A; letter-spacing: 0.03em; }
+  .trophy-title { font-family: "VT323", monospace; font-size: 22px; line-height: 1; color: #FFD74A; letter-spacing: 0.03em; }
   .trophy-banner.s1-silver .trophy-title { color: #E3ECF8; }
   .trophy-banner.s1-bronze .trophy-title { color: #F5BA86; }
   .trophy-banner.s1-veteran .trophy-title { color: #CBD5E1; }
@@ -1337,7 +1355,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 10px 14px;
-    margin-bottom: 14px;
+    margin: 14px 0;
   }
   .campaign-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .campaign-title { font-family: "VT323", monospace; font-size: 24px; line-height: 1; color: var(--gold); }
@@ -1417,7 +1435,7 @@
     gap: 4px;
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-sNlFadS9k1tVymtj9ndJMEwMbfaLaA3chcih3w9n2K0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-nggbjUmQPZAUpWYLc7mrJBoszjcp1vX4g2sCnpTWGes='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1443,6 +1461,7 @@
   </header>
 
   <div id="campaignBanner" class="campaign-banner hidden"></div>
+  <div id="bootLoading" class="card" style="margin-top:14px"><p class="sub" style="margin:0">Loading Battle Season 2...</p></div>
 
   <section id="loginView" class="hidden">
     <div class="login-grid">
@@ -1477,7 +1496,7 @@
     <div id="myTrophyBanner" class="trophy-banner hidden" style="margin-bottom:14px"></div>
     <div id="starterPickerCard" class="card starter-picker-card hidden">
       <h2>Choose your starter class</h2>
-      <p class="sub">Your weapon sets your class and skills. You own all 7 starters and can switch anytime.</p>
+      <p class="sub">Your weapon sets your class and skills. You start with all 7 starter weapons and can switch anytime.</p>
       <div id="starterPickerGrid" class="starter-picker-grid"></div>
     </div>
     <div class="card">
@@ -1585,7 +1604,6 @@
         <button id="switchUserBtn" class="btn" type="button">Switch Test Viewer</button>
       </div>
     </div>
-    <div id="toast" class="toast hidden"></div>
 
     <div id="battleCard" class="card hidden">
       <div class="battle-head">
@@ -1601,7 +1619,7 @@
         <h2>Weapon Forge</h2>
         <span id="shardPill" class="shard-pill">Weapon Shards: 0</span>
       </div>
-      <p class="sub">No drop after a battle? Earn Weapon Shards (2 on a win, 1 on a loss), or salvage unwanted drops, and forge a weapon for any class.</p>
+      <p class="sub">Gear drops roll when a boss falls. Battles without a drop pay 1 to 3 Weapon Shards, or 5 bonus shards on a boss kill. You can also salvage unwanted drops to forge a weapon for any class.</p>
       <div id="forgeTypes" class="forge-types"></div>
       <div id="forgeTiers" class="forge-tiers"></div>
       <div id="forgeResult" class="forge-result hidden"></div>
@@ -1780,13 +1798,15 @@
   </section>
 
   <section id="changelogView" class="hidden">
-    <div class="card" style="margin-top:0">
+    <div class="card">
       <h2>Changelog</h2>
       <p class="sub">Balance updates, new features, and bug fixes for Battle Season 2.</p>
       <div id="changelogList" class="changelog-list"></div>
     </div>
   </section>
 </div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
 <div id="heroModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="inspectName">
   <div class="modal-card">
@@ -1870,7 +1890,7 @@
     tradeTarget: null,
     tradeBidListingId: null,
     tradeBidDraft: { itemId: "", note: "" },
-    tradeSelectedReq: "",
+    tradeSelectedReq: "__choose__",
     tradeUnavailableReq: false,
     tradeBusy: false,
     saving: false,
@@ -1889,6 +1909,11 @@
   let avatarSeq = 0;
   let nameSeq = 0;
   let inspectSeq = 0;
+  let inspectReturnFocusEl = null;
+  let tradeTargetSeq = 0;
+  let tradePlayersSeq = 0;
+  let tradeTargetLoading = false;
+  let toastTimer = null;
   let salvageConfirmId = null;
   let salvageConfirmTimer = null;
   let pendingLoginError = "";
@@ -1979,7 +2004,19 @@
     const headers = { ...(fetchOpts.headers || {}) };
     if (auth && state.token) headers.authorization = `Bearer ${state.token}`;
     if (fetchOpts.body && !headers["content-type"]) headers["content-type"] = "application/json";
-    const res = await fetch(`${API_BASE}${path}`, { ...fetchOpts, headers });
+    const isRead = !fetchOpts.method || String(fetchOpts.method).toUpperCase() === "GET";
+    if (isRead && !fetchOpts.signal && typeof AbortSignal !== "undefined" && AbortSignal.timeout) {
+      fetchOpts.signal = AbortSignal.timeout(15000);
+    }
+    let res;
+    try {
+      res = await fetch(`${API_BASE}${path}`, { ...fetchOpts, headers });
+    } catch (err) {
+      if (err && (err.name === "AbortError" || err.name === "TimeoutError")) {
+        throw new Error("The server took too long to respond. Please try again.");
+      }
+      throw err;
+    }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const err = new Error(data.error || `Request failed (${res.status})`);
@@ -1993,16 +2030,27 @@
     const pill = el("savePill");
     pill.textContent = text;
     pill.classList.toggle("err", isError);
+    if (isError && text) showToast(text, true);
   }
 
-  function showToast(text) {
+  function showToast(text, isError = false) {
     const box = el("toast");
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
     if (!text) {
       box.classList.add("hidden");
+      box.classList.remove("err");
       return;
     }
     box.textContent = text;
+    box.classList.toggle("err", Boolean(isError));
     box.classList.remove("hidden");
+    toastTimer = setTimeout(() => {
+      box.classList.add("hidden");
+      toastTimer = null;
+    }, 6000);
   }
 
   function syncTier2FromPayload(data) {
@@ -2183,10 +2231,10 @@
     }
     right.appendChild(map);
     if (camp.loop > 1) {
-      right.appendChild(makeTag(`Loop ${camp.loop}`, "gold"));
+      right.appendChild(makeTag(`Loop ${camp.loop}`, "mastered"));
     }
     if (camp.hpBps < 10000) {
-      right.appendChild(makeTag(`Boss HP: ${camp.hpPctText}%`, "blue"));
+      right.appendChild(makeTag(`Boss HP: ${camp.hpPctText}%`, "pure"));
       right.appendChild(makeTag(`Attempt #${camp.attempts + 1}`, ""));
     } else {
       right.appendChild(makeTag("Boss HP: 100%", ""));
@@ -2235,6 +2283,8 @@
   }
 
   function syncMainView() {
+    const boot = el("bootLoading");
+    if (boot) boot.classList.add("hidden");
     const onRoster = state.view === "roster";
     const onChangelog = state.view === "changelog";
     el("rosterView").classList.toggle("hidden", !onRoster);
@@ -2345,7 +2395,8 @@
         const res = await api("/api/spoils/dismiss", { method: "POST", body: JSON.stringify({ upTo: maxAt || undefined }) });
         state.bossSpoils = Array.isArray(res && res.bossSpoils) ? res.bossSpoils : [];
         renderBossSpoilsBanner();
-      } catch {
+      } catch (err) {
+        setSaveStatus(err && err.message ? err.message : "Could not dismiss rewards.", true);
         dismissBtn.disabled = false;
       }
     });
@@ -2409,7 +2460,7 @@
 
     el("statWeapon").textContent = active.name;
     el("statWeapon").style.color = rarity.color;
-    el("statWeaponMeta").textContent = `${rarity.label} · Power ${active.power}${active.tradable ? " · Tradable" : " · Starter"}`;
+    el("statWeaponMeta").textContent = `${rarity.label} · Power ${active.power}${active.tradable ? " · Tradable" : (active.rarity === "starter" ? "" : " · Account-bound")}`;
     const activeMods = el("statWeaponMods");
     clearChildren(activeMods);
     if (Array.isArray(active.mods)) {
@@ -2449,7 +2500,7 @@
     } else {
       statRing.textContent = "None";
       statRing.style.color = "#7C849B";
-      statRingMeta.textContent = "Found from battle drops";
+      statRingMeta.textContent = "Found from boss kills or trading";
       unequipRingBtn.classList.add("hidden");
     }
 
@@ -2585,7 +2636,8 @@
       badges.className = "w-badges";
       badges.appendChild(makeTag(rInfo.label));
       if (state.newItemIds.has(item.id)) badges.appendChild(makeTag("NEW", "new"));
-      badges.appendChild(makeTag(item.tradable ? "Tradable" : "Starter", item.tradable ? "tradable" : ""));
+      if (item.tradable) badges.appendChild(makeTag("Tradable", "tradable"));
+      else if (item.rarity !== "starter") badges.appendChild(makeTag("Account-bound"));
       if (isSelected) badges.appendChild(makeTag("Equipped", "mastered"));
       if (Array.isArray(item.mods)) {
         for (const mod of item.mods) {
@@ -2706,7 +2758,7 @@
       const empty = document.createElement("p");
       empty.className = "sub";
       empty.style.marginBottom = "0";
-      empty.textContent = "No rings yet. Rings are found only from battle drops.";
+      empty.textContent = "No rings yet. Rings drop when a boss falls, or you can trade for one below.";
       ringList.appendChild(empty);
     } else {
       const salvageValues = state.catalog.salvageValues || { uncommon: 2, rare: 4, epic: 8 };
@@ -2920,7 +2972,7 @@
         state.catalog.starterOrder.includes(it.weaponType) &&
         !it.lockedTradeId &&
         masteryStats(it.weaponType).mastered
-    );
+    ).sort((a, b) => Number(a.rarity === "starter") - Number(b.rarity === "starter"));
     const prev1 = sel1.value;
     const prev2 = sel2.value;
     clearChildren(sel1);
@@ -2948,7 +3000,8 @@
     for (const it of eligible) {
       const opt = document.createElement("option");
       opt.value = it.id;
-      opt.textContent = `${it.name} (${state.catalog.rarities[it.rarity]?.label || it.rarity})`;
+      const eqTag = it.id === state.hero.equippedWeaponId ? " · Equipped" : "";
+      opt.textContent = `${it.name} (${state.catalog.rarities[it.rarity]?.label || it.rarity}${eqTag})`;
       sel1.appendChild(opt);
     }
     if (eligible.some(i => i.id === prev1)) sel1.value = prev1;
@@ -2967,7 +3020,8 @@
     for (const it of others) {
       const opt = document.createElement("option");
       opt.value = it.id;
-      opt.textContent = `${it.name} (${state.catalog.rarities[it.rarity]?.label || it.rarity})`;
+      const eqTag = it.id === state.hero.equippedWeaponId ? " · Equipped" : "";
+      opt.textContent = `${it.name} (${state.catalog.rarities[it.rarity]?.label || it.rarity}${eqTag})`;
       sel2.appendChild(opt);
     }
     if (!sel2.options.length) {
@@ -2995,11 +3049,13 @@
     const fuseKey = isPure ? item1.id : [item1.id, item2.id].sort().join("|");
 
     clearChildren(iconBox);
+    const usesStarter = item1.rarity === "starter" || Boolean(item2 && item2.rarity === "starter");
+    const starterWarn = usesStarter ? " Starter weapons do not come back, and the result cannot be traded." : "";
     if (known) {
       iconBox.innerHTML = renderWeaponSvg(known.type, outRarity);
       titleEl.textContent = `${known.className} · ${known.weaponName}`;
       titleEl.style.color = known.color;
-      subEl.textContent = `Output: ${outRInfo.label} ${known.weaponName} · Destroys ${isPure ? "1 selected item" : "both selected items"}.`;
+      subEl.textContent = `Output: ${outRInfo.label} ${known.weaponName} · Destroys ${isPure ? "1 selected item" : "both selected items"}.${starterWarn}`;
     } else {
       const qMark = document.createElement("span");
       qMark.textContent = "???";
@@ -3007,8 +3063,9 @@
       iconBox.appendChild(qMark);
       titleEl.textContent = "??? (Undiscovered Fusion)";
       titleEl.style.color = "#FFD74A";
-      subEl.textContent = `Output rarity: ${outRInfo.label} · Hidden from everyone until your first live battle!`;
+      subEl.textContent = `Output rarity: ${outRInfo.label} · Destroys ${isPure ? "1 selected item" : "both selected items"}. Hidden from everyone until your first live battle!${starterWarn}`;
     }
+    subEl.style.color = usesStarter ? "#FFB36B" : "";
     btn.disabled = state.saving;
     const confirming = state.fuseConfirmKey === fuseKey;
     btn.textContent = confirming
@@ -3248,7 +3305,7 @@
     });
   }
 
-  function fillItemSelect(selectEl, items, emptyText) {
+  function fillItemSelect(selectEl, items, emptyText, placeholderText = "") {
     const prev = selectEl.value;
     clearChildren(selectEl);
     if (!items.length) {
@@ -3260,6 +3317,27 @@
       return;
     }
     selectEl.disabled = false;
+    if (placeholderText) {
+      const missingPrev = Boolean(prev && !items.some(i => i.id === prev));
+      const pOpt = document.createElement("option");
+      pOpt.value = "";
+      if (missingPrev) {
+        pOpt.disabled = true;
+        pOpt.selected = true;
+        pOpt.textContent = "Selected item unavailable - pick another";
+      } else {
+        pOpt.textContent = placeholderText;
+      }
+      selectEl.appendChild(pOpt);
+      for (const item of items) {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = tradeItemLabel(item);
+        selectEl.appendChild(opt);
+      }
+      selectEl.value = !missingPrev && prev && items.some(i => i.id === prev) ? prev : "";
+      return;
+    }
     for (const item of items) {
       const opt = document.createElement("option");
       opt.value = item.id;
@@ -3267,6 +3345,37 @@
       selectEl.appendChild(opt);
     }
     if (items.some(i => i.id === prev)) selectEl.value = prev;
+  }
+
+  function syncTradeListBtn() {
+    const tr = state.trades || { listings: [], limits: { maxOpenListings: 3 } };
+    const available = myTradableUnlockedItems();
+    const myOpenListings = (tr.listings || []).filter(l => l.isMine).length;
+    const maxListings = (tr.limits && tr.limits.maxOpenListings) || 3;
+    el("tradeListBtn").disabled = state.tradeBusy || !available.length || myOpenListings >= maxListings || !el("tradeListItem").value;
+  }
+
+  function syncDirectTradeBtn() {
+    const btn = el("tradeSendBtn");
+    const rawReq = el("tradeRequestSelect").value;
+    const offered = el("tradeOfferSelect").value;
+    const available = myTradableUnlockedItems();
+    if (tradeTargetLoading) {
+      btn.textContent = "Loading player...";
+      btn.disabled = true;
+    } else if (!available.length) {
+      btn.textContent = "No items to give";
+      btn.disabled = true;
+    } else if (rawReq === "__unavailable__" || rawReq === "__choose__") {
+      btn.textContent = "Pick an item or Gift";
+      btn.disabled = true;
+    } else if (!offered) {
+      btn.textContent = "Pick an item to give";
+      btn.disabled = true;
+    } else {
+      btn.textContent = rawReq ? "Send Trade Offer" : "Send Gift";
+      btn.disabled = state.tradeBusy;
+    }
   }
 
   function renderTrades() {
@@ -3429,8 +3538,8 @@
     // Trade Board listing form & listings
     const myOpenListings = (tr.listings || []).filter(l => l.isMine).length;
     const maxListings = (tr.limits && tr.limits.maxOpenListings) || 3;
-    fillItemSelect(el("tradeListItem"), available, "No tradable unequipped items");
-    el("tradeListBtn").disabled = state.tradeBusy || !available.length || myOpenListings >= maxListings;
+    fillItemSelect(el("tradeListItem"), available, "No tradable unequipped items", "Choose an item...");
+    syncTradeListBtn();
     el("tradeBoardMeta").textContent = `${myOpenListings} / ${maxListings} active listings · ${(tr.listings || []).length} open on the board`;
 
     const boardList = el("tradeBoardList");
@@ -3573,11 +3682,18 @@
     const directForm = el("tradeDirectForm");
     if (state.tradeTarget && state.tradeTarget.hero) {
       directForm.classList.remove("hidden");
-      el("tradeTargetLabel").textContent = `Trading with ${tradePlayerLabel(state.tradeTarget.hero)}`;
-      fillItemSelect(el("tradeOfferSelect"), available, "No tradable unequipped items");
+      el("tradeTargetLabel").textContent = tradeTargetLoading
+        ? `Loading ${tradePlayerLabel(state.tradeTarget.hero)}...`
+        : `Trading with ${tradePlayerLabel(state.tradeTarget.hero)}`;
+      fillItemSelect(el("tradeOfferSelect"), available, "No tradable unequipped items", "Choose an item...");
       const reqSel = el("tradeRequestSelect");
       const targetItems = state.tradeTarget.items || [];
-      if (state.tradeSelectedReq && state.tradeSelectedReq !== "__unavailable__" && !targetItems.some(i => i.id === state.tradeSelectedReq)) {
+      if (
+        state.tradeSelectedReq &&
+        state.tradeSelectedReq !== "__unavailable__" &&
+        state.tradeSelectedReq !== "__choose__" &&
+        !targetItems.some(i => i.id === state.tradeSelectedReq)
+      ) {
         state.tradeUnavailableReq = true;
         state.tradeSelectedReq = "__unavailable__";
       }
@@ -3588,6 +3704,12 @@
         unavailOpt.disabled = true;
         unavailOpt.textContent = "Requested item unavailable (pick another or Gift)";
         reqSel.appendChild(unavailOpt);
+      } else if (state.tradeSelectedReq === "__choose__") {
+        const chooseOpt = document.createElement("option");
+        chooseOpt.value = "__choose__";
+        chooseOpt.disabled = true;
+        chooseOpt.textContent = "Choose an item or 1-way Gift...";
+        reqSel.appendChild(chooseOpt);
       }
       const giftOpt = document.createElement("option");
       giftOpt.value = "";
@@ -3601,30 +3723,22 @@
       }
       reqSel.value = state.tradeUnavailableReq
         ? "__unavailable__"
-        : (state.tradeSelectedReq && targetItems.some(i => i.id === state.tradeSelectedReq) ? state.tradeSelectedReq : "");
-      if (reqSel.value === "__unavailable__") {
-        el("tradeSendBtn").textContent = "Pick an item or Gift";
-        el("tradeSendBtn").disabled = true;
-      } else {
-        el("tradeSendBtn").textContent = reqSel.value ? "Send Trade Offer" : "Send Gift";
-        el("tradeSendBtn").disabled = state.tradeBusy || !available.length;
-      }
+        : state.tradeSelectedReq === "__choose__"
+          ? "__choose__"
+          : (state.tradeSelectedReq && targetItems.some(i => i.id === state.tradeSelectedReq) ? state.tradeSelectedReq : "");
+      syncDirectTradeBtn();
     } else {
       directForm.classList.add("hidden");
     }
   }
 
+  el("tradeListItem").addEventListener("change", syncTradeListBtn);
+  el("tradeOfferSelect").addEventListener("change", syncDirectTradeBtn);
   el("tradeRequestSelect").addEventListener("change", () => {
     const val = el("tradeRequestSelect").value;
     state.tradeSelectedReq = val;
     state.tradeUnavailableReq = val === "__unavailable__";
-    if (val === "__unavailable__") {
-      el("tradeSendBtn").textContent = "Pick an item or Gift";
-      el("tradeSendBtn").disabled = true;
-    } else {
-      el("tradeSendBtn").textContent = val ? "Send Trade Offer" : "Send Gift";
-      el("tradeSendBtn").disabled = state.tradeBusy || !myTradableUnlockedItems().length;
-    }
+    syncDirectTradeBtn();
   });
 
   async function loadTrades(silent = true) {
@@ -3646,13 +3760,15 @@
 
   async function loadTradePlayers(q) {
     if (!state.token || !state.hero) return;
+    const mySeq = ++tradePlayersSeq;
     try {
       const qs = q ? `?q=${encodeURIComponent(q)}` : "";
       const data = await api(`/api/trades/player${qs}`);
+      if (mySeq !== tradePlayersSeq || !state.hero) return;
       state.tradePlayers = Array.isArray(data.players) ? data.players : [];
-      if (state.hero) renderTrades();
+      renderTrades();
     } catch (err) {
-      setSaveStatus(err.message, true);
+      if (mySeq === tradePlayersSeq) setSaveStatus(err.message, true);
     }
   }
 
@@ -3661,9 +3777,17 @@
     const prevTargetId = state.tradeTarget && state.tradeTarget.hero ? state.tradeTarget.hero.twitchId : "";
     const prevReq = el("tradeRequestSelect").value;
     const sameTarget = prevTargetId === twitchId;
-    const wantedId = preselectItemId || (sameTarget && prevReq && prevReq !== "__unavailable__" ? prevReq : "");
+    const wantedId = preselectItemId || (sameTarget && prevReq && prevReq !== "__unavailable__" && prevReq !== "__choose__" ? prevReq : "");
+    const keepExplicitGift = sameTarget && !preselectItemId && prevReq === "";
+    const mySeq = ++tradeTargetSeq;
+    tradeTargetLoading = true;
+    if (state.tradeTarget && state.tradeTarget.hero) {
+      el("tradeTargetLabel").textContent = "Loading player...";
+    }
+    syncDirectTradeBtn();
     try {
       const data = await api(`/api/trades/player?twitchId=${encodeURIComponent(twitchId)}`);
+      if (mySeq !== tradeTargetSeq || !state.hero) return;
       const items = Array.isArray(data.items) ? data.items : [];
       state.tradeTarget = { hero: data.hero, items };
       if (wantedId) {
@@ -3673,16 +3797,22 @@
         } else {
           state.tradeUnavailableReq = true;
           state.tradeSelectedReq = "__unavailable__";
-          showToast("That requested item is no longer available to trade.");
-          setSaveStatus("That requested item is no longer available.", true);
+          showToast("That requested item is no longer available to trade.", true);
         }
-      } else {
+      } else if (keepExplicitGift) {
         state.tradeUnavailableReq = false;
         state.tradeSelectedReq = "";
+      } else {
+        state.tradeUnavailableReq = false;
+        state.tradeSelectedReq = "__choose__";
       }
-      renderTrades();
     } catch (err) {
-      setSaveStatus(err.message, true);
+      if (mySeq === tradeTargetSeq) setSaveStatus(err.message, true);
+    } finally {
+      if (mySeq === tradeTargetSeq) {
+        tradeTargetLoading = false;
+        if (state.hero) renderTrades();
+      }
     }
   }
 
@@ -3877,6 +4007,7 @@
     }
 
     clearChildren(grid);
+    renderDiscoveredCodex("rosterCodexGrid");
     if (!filtered.length) {
       if (!state.roster.loading && !state.roster.error) {
         const p = document.createElement("p");
@@ -3964,7 +4095,6 @@
       btn.addEventListener("click", () => openHeroInspect(h));
       grid.appendChild(btn);
     }
-    renderDiscoveredCodex("rosterCodexGrid");
   }
 
   async function openHeroInspect(target, { updateHash = true } = {}) {
@@ -3974,6 +4104,9 @@
     const login = target.login || "";
     if (!twitchId && !login) return;
 
+    if (!state.inspect.open) {
+      inspectReturnFocusEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
     state.inspect = {
       open: true,
       loading: true,
@@ -3984,8 +4117,11 @@
       bagItems: [],
       error: ""
     };
+    const shell = document.querySelector(".shell");
+    if (shell) shell.inert = true;
     el("heroModal").classList.remove("hidden");
     document.body.style.overflow = "hidden";
+    el("inspectCloseBtn").focus();
     if (updateHash && login) {
       history.replaceState(null, "", `${window.location.pathname}${window.location.search}#hero/${encodeURIComponent(login)}`);
     }
@@ -4023,10 +4159,16 @@
     inspectSeq++;
     state.inspect.open = false;
     el("heroModal").classList.add("hidden");
+    const shell = document.querySelector(".shell");
+    if (shell) shell.inert = false;
     document.body.style.overflow = "";
     if (updateHash && state.view === "roster") {
       history.replaceState(null, "", `${window.location.pathname}${window.location.search}#roster`);
     }
+    if (inspectReturnFocusEl && inspectReturnFocusEl.isConnected) {
+      inspectReturnFocusEl.focus();
+    }
+    inspectReturnFocusEl = null;
   }
 
   function startTradeFromInspect(hero, preselectItemId = "") {
@@ -4130,7 +4272,7 @@
       nm.textContent = weapon.name;
       const sub = document.createElement("div");
       sub.className = "inspect-item-sub";
-      sub.textContent = `${wRarity.label} · Power ${weapon.power}${weapon.tradable ? " · Tradable" : " · Starter"}`;
+      sub.textContent = `${wRarity.label} · Power ${weapon.power}${weapon.tradable ? " · Tradable" : (wRarityId === "starter" ? "" : " · Account-bound")}`;
       textWrap.appendChild(nm);
       textWrap.appendChild(sub);
       row.appendChild(icon);
@@ -4207,7 +4349,11 @@
     const mGrid = el("inspectMasteryGrid");
     clearChildren(mGrid);
     if (weaponSkills) {
-      for (const type of state.catalog.starterOrder) {
+      const inspectTypes = [
+        ...state.catalog.starterOrder,
+        ...getRegisteredTier2Order().filter(t => weaponSkills[t] && state.catalog.weapons[t])
+      ];
+      for (const type of inspectTypes) {
         const def = state.catalog.weapons[type];
         const wm = masteryStatsFor(weaponSkills, type);
         const box = document.createElement("div");
@@ -4415,10 +4561,10 @@
 
   el("tradeDirectForm").addEventListener("submit", async ev => {
     ev.preventDefault();
-    if (!state.tradeTarget || !state.tradeTarget.hero) return;
+    if (tradeTargetLoading || !state.tradeTarget || !state.tradeTarget.hero) return;
     const offeredItemId = el("tradeOfferSelect").value;
     const rawReq = el("tradeRequestSelect").value;
-    if (rawReq === "__unavailable__") return;
+    if (rawReq === "__unavailable__" || rawReq === "__choose__") return;
     const requestedItemId = rawReq || null;
     if (!offeredItemId) return;
     const ok = await tradeAction(
@@ -4433,7 +4579,7 @@
     );
     if (ok) {
       el("tradeDirectNote").value = "";
-      state.tradeSelectedReq = "";
+      state.tradeSelectedReq = "__choose__";
       state.tradeUnavailableReq = false;
       state.tradeTab = "offers";
       renderTrades();
@@ -4883,6 +5029,32 @@
 
   el("unequipRingBtn").addEventListener("click", () => saveRing(null));
 
+  function skillMemKey() {
+    return state.hero && state.hero.twitchId ? `s2LastSkill:${state.hero.twitchId}` : "";
+  }
+
+  function getRememberedSkill(weaponType) {
+    const key = skillMemKey();
+    if (!key || !weaponType) return "";
+    try {
+      const map = JSON.parse(localStorage.getItem(key) || "{}");
+      return map && typeof map[weaponType] === "string" ? map[weaponType] : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function rememberWeaponSkill(weaponType, skillId) {
+    const key = skillMemKey();
+    if (!key || !weaponType || !skillId) return;
+    try {
+      const map = JSON.parse(localStorage.getItem(key) || "{}");
+      const next = map && typeof map === "object" ? map : {};
+      next[weaponType] = skillId;
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {}
+  }
+
   async function saveLoadout(weaponItemId, skillId) {
     if (state.saving || !state.hero) return false;
     state.saving = true;
@@ -4895,6 +5067,8 @@
       });
       if (mySeq !== saveSeq || !state.hero) return false;
       mergeServerHero(data.hero);
+      const savedW = weaponItems().find(i => i.id === weaponItemId);
+      if (savedW) rememberWeaponSkill(savedW.weaponType, skillId);
       state.newItemIds.delete(weaponItemId);
       setSaveStatus("Saved for next battle");
       return true;
@@ -4909,13 +5083,15 @@
 
   function selectWeapon(item) {
     const active = equippedItem();
+    if (active && state.hero && state.hero.equippedSkillId) {
+      rememberWeaponSkill(active.weaponType, state.hero.equippedSkillId);
+    }
     const def = state.catalog.weapons[item.weaponType];
     const wm = masteryStats(item.weaponType);
-    const keepSkill =
-      active &&
-      active.weaponType === item.weaponType &&
-      def.skills.some(s => s.id === state.hero.equippedSkillId && (s.unlockLevel || 1) <= wm.level);
-    const skillId = keepSkill ? state.hero.equippedSkillId : def.skills[0].id;
+    const sameType = active && active.weaponType === item.weaponType;
+    const preferred = sameType ? state.hero.equippedSkillId : getRememberedSkill(item.weaponType);
+    const keepSkill = Boolean(preferred && def.skills.some(s => s.id === preferred && (s.unlockLevel || 1) <= wm.level));
+    const skillId = keepSkill ? preferred : def.skills[0].id;
     saveLoadout(item.id, skillId);
   }
 
@@ -4993,7 +5169,7 @@
       const sDiff = next.shards - (Number(prev.shards) || 0);
       if (bDiff > 0) parts.push(`+${bDiff} battle${bDiff === 1 ? "" : "s"}`);
       if (sDiff > 0) parts.push(`+${sDiff} shard${sDiff === 1 ? "" : "s"}`);
-      if (addedDrops.length > 0) parts.push(`${addedDrops.length} new drop${addedDrops.length === 1 ? "" : "s"}`);
+      if (addedDrops.length > 0) parts.push(`${addedDrops.length} new item${addedDrops.length === 1 ? "" : "s"}`);
       if (prev.skills && typeof prev.skills === "object") {
         let xpGain = 0;
         let lvUps = 0;
@@ -5048,11 +5224,13 @@
         return true;
       }
       if (state.view === "roster" || state.view === "changelog") {
+        pendingLoginError = "Could not load your account right now. Your login is still saved. Reload to try again.";
         renderLogin();
         showToast(
           state.view === "changelog"
             ? "Could not load your account right now; showing Changelog."
-            : "Could not load your account right now; showing public Hero Roster."
+            : "Could not load your account right now; showing public Hero Roster.",
+          true
         );
         return true;
       }
