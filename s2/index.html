@@ -1435,7 +1435,7 @@
     gap: 4px;
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-B2+Cptzv0G7cAVfxcc4ySaWUEmj09mR+2EqdNIVQso4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-/Z5jhtXUqUvHy96aGNWExpCJZyZA4/faL0IJIGcjrdY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -3212,7 +3212,10 @@
       mergeServerHero(data.hero);
       state.items = data.items;
       state.weaponSkills = data.weaponSkills;
-      saveVisitSnapshot();
+      patchVisitSnapshot({
+        removeIds: isPure ? [id1] : [id1, id2],
+        addIds: data.item && data.item.tradable ? [data.item.id] : []
+      });
       const def = data.fusionDef || state.catalog.weapons[data.item.weaponType];
       const clsTxt = def ? `${def.className} (${def.weaponName})` : data.item.name;
       showToast(
@@ -3472,7 +3475,17 @@
         acc.className = "btn btn-green";
         acc.disabled = state.tradeBusy;
         acc.textContent = offer.requestedItemId ? "Accept trade" : "Accept gift";
-        acc.addEventListener("click", () => tradeAction("/api/trades/accept", { tradeId: offer.id }, offer.requestedItemId ? "Trade complete!" : "Gift received!"));
+        acc.addEventListener("click", () =>
+          tradeAction(
+            "/api/trades/accept",
+            { tradeId: offer.id },
+            offer.requestedItemId ? "Trade complete!" : "Gift received!",
+            {
+              addIds: [offer.offeredItemId || (offer.offeredItem && offer.offeredItem.id)],
+              removeIds: [offer.requestedItemId || (offer.requestedItem && offer.requestedItem.id)]
+            }
+          )
+        );
         const dec = document.createElement("button");
         dec.type = "button";
         dec.className = "btn";
@@ -3847,15 +3860,17 @@
     }
   }
 
-  async function tradeAction(endpoint, payload, okMsg) {
+  async function tradeAction(endpoint, payload, okMsg, snapDelta = null) {
     if (state.tradeBusy || !state.hero) return false;
+    const actorId = state.hero.twitchId;
     state.tradeBusy = true;
     renderTrades();
     try {
       setSaveStatus("Updating trade...");
       const data = await api(endpoint, { method: "POST", body: JSON.stringify(payload) });
+      if (!state.hero || state.hero.twitchId !== actorId) return false;
       if (Array.isArray(data.items)) state.items = data.items;
-      saveVisitSnapshot();
+      patchVisitSnapshot(snapDelta || {});
       await loadTrades(true);
       if (okMsg) showToast(okMsg);
       setSaveStatus("Saved for next battle");
@@ -4738,7 +4753,10 @@
       if (mySeq !== saveSeq || !state.hero) return;
       mergeServerHero(data.hero);
       state.items = data.items;
-      saveVisitSnapshot();
+      patchVisitSnapshot({
+        shardDelta: -(Number(data.shardsSpent) || 0),
+        addIds: data.item && data.item.tradable ? [data.item.id] : []
+      });
       state.lastForgedItemId = data.item.id;
       state.newItemIds.add(data.item.id);
       const modsText = Array.isArray(data.item.mods) && data.item.mods.length
@@ -4767,7 +4785,10 @@
       if (mySeq !== saveSeq || !state.hero) return;
       mergeServerHero(data.hero);
       state.items = data.items;
-      saveVisitSnapshot();
+      patchVisitSnapshot({
+        shardDelta: Number(data.shardsGained) || 0,
+        removeIds: [item.id]
+      });
       state.newItemIds.delete(item.id);
       showToast(`Salvaged ${item.name} for +${data.shardsGained} Weapon Shard${data.shardsGained === 1 ? "" : "s"}!`);
       setSaveStatus("Saved for next battle");
@@ -5184,11 +5205,32 @@
     };
   }
 
-  function saveVisitSnapshot() {
+  function patchVisitSnapshot({ shardDelta = 0, addIds = [], removeIds = [] } = {}) {
     if (!state.hero || !state.hero.twitchId) return;
+    const key = snapshotKeyFor(state.hero.twitchId);
+    let prev = null;
     try {
-      const next = makeVisitSnapshot(state.hero, state.items, state.weaponSkills);
-      localStorage.setItem(snapshotKeyFor(state.hero.twitchId), JSON.stringify(next));
+      prev = JSON.parse(localStorage.getItem(key) || "null");
+    } catch {
+      prev = null;
+    }
+    if (!prev || typeof prev !== "object") return;
+    const ids = new Set(Array.isArray(prev.itemIds) ? prev.itemIds : []);
+    for (const id of removeIds) {
+      if (id) ids.delete(id);
+    }
+    for (const id of addIds) {
+      if (id) ids.add(id);
+    }
+    prev.itemIds = [...ids];
+    if (shardDelta) {
+      prev.shards = Math.max(0, (Number(prev.shards) || 0) + shardDelta);
+    }
+    for (const it of state.items) {
+      if (it && it.tradable && !ids.has(it.id)) state.newItemIds.add(it.id);
+    }
+    try {
+      localStorage.setItem(key, JSON.stringify(prev));
     } catch {}
   }
 
