@@ -1417,7 +1417,7 @@
     gap: 4px;
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-+MADW+BpdoRLCKvATGu5U4f/uimRIFHXK4RZp6UE9W8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-sNlFadS9k1tVymtj9ndJMEwMbfaLaA3chcih3w9n2K0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -2342,8 +2342,8 @@
       dismissBtn.disabled = true;
       const maxAt = list.reduce((m, s) => Math.max(m, Number(s && s.at) || 0), 0);
       try {
-        await api("/api/spoils/dismiss", { method: "POST", body: { upTo: maxAt || undefined } });
-        state.bossSpoils = [];
+        const res = await api("/api/spoils/dismiss", { method: "POST", body: JSON.stringify({ upTo: maxAt || undefined }) });
+        state.bossSpoils = Array.isArray(res && res.bossSpoils) ? res.bossSpoils : [];
         renderBossSpoilsBanner();
       } catch {
         dismissBtn.disabled = false;
@@ -2365,7 +2365,7 @@
         const rLabel = (rInfo && rInfo.label) || s.drop.rarity;
         li.textContent = `${s.bossName} defeated! You helped in ${n} ${bWord} (${pct}% drop odds) and won ${s.drop.name} (${rLabel}).`;
       } else {
-        const sh = Math.max(1, Number(s && s.shards) || 2);
+        const sh = Math.max(1, Number(s && s.shards) || 5);
         li.textContent = `${s.bossName} defeated! You helped in ${n} ${bWord} (${pct}% drop odds) and earned +${sh} bonus Weapon Shards.`;
       }
       ul.appendChild(li);

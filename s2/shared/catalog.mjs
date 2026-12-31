@@ -801,7 +801,7 @@ export const PALACES = [
 export function formatBossHpPct(bps) {
   const clean = Math.max(0, Math.min(10000, Math.floor(Number(bps) || 0)));
   if (clean <= 0) return "0";
-  if (clean < 1000) return (clean / 100).toFixed(1);
+  if (clean < 1000) return (Math.max(10, clean) / 100).toFixed(1);
   return String(Math.round(clean / 100));
 }
 
