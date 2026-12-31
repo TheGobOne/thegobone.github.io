@@ -1141,7 +1141,6 @@ export function renderAvatarSvg(rawAvatar, weaponType = "greatsword", rarity = "
   } else if (av.eyes === "cyclops") {
     g.rect(4 + ox, 5 + yOff + oy, 4, 2, "#FFFFFF");
     g.rect(5 + ox, 5 + yOff + oy, 2, 2, irisColor);
-    g.set(5 + ox, 6 + yOff + oy, "#14111E");
   } else {
     g.set(4 + ox, 5 + yOff + oy, pupilTop);
     g.set(4 + ox, 6 + yOff + oy, pupilBot);
