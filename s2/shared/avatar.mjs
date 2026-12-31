@@ -166,6 +166,7 @@ export const AVATAR_OPTIONS = {
     { id: "holy", label: "Radiant" },
     { id: "shadow", label: "Shadow Lurker" },
     { id: "accent", label: "Custom Aura" },
+    { id: "dark_link", label: "Dark Link", unlock: "dark_link" },
     { id: "s1_gold", label: "Champion Sparkle", legacyTier: "podium" }
   ]
 };
@@ -216,8 +217,12 @@ export function sanitizeAvatar(raw, fallbackSeed = "hero", opts = null) {
   const base = defaultAvatar(fallbackSeed);
   if (!raw || typeof raw !== "object") return base;
   let aura = VALID_AURAS.has(raw.aura) ? raw.aura : "none";
-  if (opts && opts.enforceUnlocks && aura === "s1_gold" && !canUseChampionAura(opts.login || fallbackSeed)) {
-    aura = "none";
+  if (opts && opts.enforceUnlocks) {
+    if (aura === "s1_gold" && !canUseChampionAura(opts.login || fallbackSeed)) {
+      aura = "none";
+    } else if (aura === "dark_link" && !opts.darkLinkCleared) {
+      aura = "none";
+    }
   }
   const accentColor = cleanHex(raw.accentColor, base.accentColor);
   return {
@@ -672,6 +677,27 @@ const AURAS = {
     ],
     fa: [[2, 18, 4, 1, "#FFFFFF"], [14, 18, 4, 1, "#FFFFFF"]],
     fb: [[8, 18, 4, 1, "#FFFFFF"], [19, 18, 4, 1, "#FFFFFF"]]
+  },
+  dark_link: {
+    rim: ["#FF2E4D", "#9E142C", "#4A0B18"],
+    glint: "#FFE0E6",
+    floor: [
+      [1, 18, 22, 1, "#8A1228"], [2, 19, 20, 1, "#08070F"], [4, 19, 16, 1, "#4A0B18"],
+      [15, 13, 4, 1, "#FF2E4D"], [19, 14, 2, 1, "#FF2E4D"], [14, 14, 1, 4, "#FF2E4D"],
+      [20, 15, 1, 3, "#FF2E4D"], [15, 14, 4, 1, "#08070F"], [15, 15, 5, 3, "#08070F"],
+      [19, 14, 1, 1, "#08070F"], [15, 17, 5, 1, "#4A0B18"]
+    ],
+    a: [
+      [15, 15, 2, 1, "#FF1E3C"], [18, 15, 2, 1, "#FF1E3C"], [16, 15, 1, 1, "#FFE4E8"],
+      [1, 12, 1, 3, "#08070F"], [1, 11, 1, 1, "#FF2E4D"], [21, 12, 1, 1, "#FF2E4D"]
+    ],
+    b: [
+      [15, 15, 2, 1, "#FF4D6D"], [18, 15, 2, 1, "#FF4D6D"], [19, 15, 1, 1, "#FFE4E8"],
+      [1, 11, 1, 3, "#08070F"], [1, 10, 1, 1, "#FF4D6D"], [21, 11, 1, 1, "#FFE0E6"],
+      [14, 12, 1, 1, "#FF2E4D"]
+    ],
+    fa: [[3, 18, 4, 1, "#FF2E4D"], [11, 19, 3, 1, "#FF2E4D"]],
+    fb: [[7, 18, 4, 1, "#FF4D6D"], [4, 19, 3, 1, "#FF2E4D"]]
   }
 };
 
@@ -704,9 +730,10 @@ function buildAuraLayers(grid, aura, accentColor) {
       const baseCol = def.rim[y < 8 ? 0 : y < 14 ? 1 : 2];
       rimBase.push([x, y, 1, 1, baseCol]);
       if (def.glint) {
+        const glintCol = typeof def.glint === "string" ? def.glint : "#FFFFFF";
         const mod = (x + y) % 6;
-        if (mod === 0) glintA.push([x, y, 1, 1, "#FFFFFF"]);
-        else if (mod === 3) glintB.push([x, y, 1, 1, "#FFFFFF"]);
+        if (mod === 0) glintA.push([x, y, 1, 1, glintCol]);
+        else if (mod === 3) glintB.push([x, y, 1, 1, glintCol]);
       }
     }
   }

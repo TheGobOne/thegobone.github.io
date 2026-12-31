@@ -51,9 +51,9 @@ export const MOD_SLOTS_BY_RARITY = {
 };
 
 export const SHARD_CRAFT_COSTS = {
-  uncommon: 6,
-  rare: 14,
-  epic: 30
+  uncommon: 12,
+  rare: 30,
+  epic: 80
 };
 
 export const SHARD_SALVAGE_VALUES = {
@@ -385,7 +385,7 @@ export const WEAPONS = {
       {
         id: "sanctuary_ward",
         name: "Sanctuary Ward",
-        tags: ["Shield", "Heal"],
+        tags: ["Ward", "Heal"],
         castTime: 2.1,
         summary: "Heals the lowest-HP ally and wraps them in a ward that cuts damage taken."
       },
@@ -785,4 +785,34 @@ export function pickAutoStarterSkill(weaponType, joined) {
     return order[sameClassCount % order.length];
   }
   return starters[sameClassCount % starters.length].id;
+}
+
+export const PALACES = [
+  { index: 0, num: 1, bossId: "horsehead", bossName: "Horsehead", palaceName: "Parapa Palace", shortLabel: "Palace 1", isGreatPalace: false, sprite: "Horsehead.gif", guardSprite: "Tinsuit.gif", level: 3 },
+  { index: 1, num: 2, bossId: "helmethead", bossName: "Helmethead", palaceName: "Midoro Palace", shortLabel: "Palace 2", isGreatPalace: false, sprite: "Helmethead.gif", guardSprite: "Red Stalfos.gif", level: 4 },
+  { index: 2, num: 3, bossId: "rebonack", bossName: "Rebonack", palaceName: "Island Palace", shortLabel: "Palace 3", isGreatPalace: false, sprite: "Rebonack.gif", guardSprite: "Orange Iron Knuckle.gif", level: 5 },
+  { index: 3, num: 4, bossId: "carock", bossName: "Carock", palaceName: "Maze Palace", shortLabel: "Palace 4", isGreatPalace: false, sprite: "Carock.gif", guardSprite: "Wizzrobe.gif", level: 5 },
+  { index: 4, num: 5, bossId: "gooma", bossName: "Gooma", palaceName: "Ocean Palace", shortLabel: "Palace 5", isGreatPalace: false, sprite: "Gooma.gif", guardSprite: "Red Daira.gif", level: 6 },
+  { index: 5, num: 6, bossId: "barba", bossName: "Barba", palaceName: "Three-Eye Rock", shortLabel: "Palace 6", isGreatPalace: false, sprite: "Barba.gif", guardSprite: "Red Fokka.gif", level: 7 },
+  { index: 6, num: 7, bossId: "thunderbird", bossName: "Thunderbird", palaceName: "Great Palace", shortLabel: "Great Palace", isGreatPalace: true, sprite: "Thunderbird.gif", guardSprite: "Blue Fokka.gif", level: 8 },
+  { index: 7, num: 8, bossId: "dark_link", bossName: "Dark Link", palaceName: "Great Palace", shortLabel: "Great Palace", isGreatPalace: true, sprite: "Dark Link.gif", guardSprite: "Blue Iron Knuckle.gif", level: 8 }
+];
+
+export function campaignView(raw = null) {
+  const stage = Math.max(0, Math.floor(Number(raw && raw.stage) || 0));
+  const wipes = Math.max(0, Math.floor(Number(raw && raw.wipes) || 0));
+  const palaceIndex = stage % PALACES.length;
+  const clears = Math.floor(stage / PALACES.length);
+  const bossHpMult = wipes >= 2 ? Math.max(0.80, Math.round((1 - (wipes - 1) * 0.05) * 100) / 100) : 1;
+  return {
+    stage,
+    wipes,
+    palaceIndex,
+    clears,
+    loop: clears + 1,
+    palace: PALACES[palaceIndex],
+    bossHpMult,
+    bossHpCutPct: Math.round((1 - bossHpMult) * 100),
+    updatedAt: Number(raw && raw.updatedAt) || 0
+  };
 }

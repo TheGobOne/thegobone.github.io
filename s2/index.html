@@ -416,6 +416,20 @@
     box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(255, 215, 74, 0.28);
   }
   .weapon-card.locked { opacity: 0.6; }
+  .weapon-card.starter-muted { opacity: 0.78; }
+  .weapon-card.starter-muted:hover,
+  .weapon-card.starter-muted:focus-visible { opacity: 1; }
+  .weapon-section-label {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim);
+    padding-top: 8px;
+    margin-top: 4px;
+    border-top: 1px solid var(--border);
+  }
   .w-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .w-name { font-size: 15px; font-weight: 700; }
   .tag {
@@ -731,6 +745,20 @@
   .forge-tier-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .forge-tier-title { font-family: "VT323", monospace; font-size: 24px; line-height: 1; }
   .forge-tier-meta { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .forge-result {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--green);
+    background: rgba(96, 190, 32, 0.12);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .forge-result-actions { display: flex; gap: 8px; align-items: center; }
   @media (max-width: 640px) {
     .forge-tiers { grid-template-columns: 1fr; }
   }
@@ -1278,9 +1306,99 @@
   .trophy-banner.s1-bronze .trophy-pill { color: #F5BA86; background: rgba(224, 145, 82, 0.12); border-color: rgba(224, 145, 82, 0.35); }
   .trophy-banner.s1-veteran .trophy-pill { color: #CBD5E1; background: rgba(154, 165, 194, 0.12); border-color: rgba(154, 165, 194, 0.32); }
   .hat-btn.legacy-opt { border-color: rgba(255, 215, 74, 0.55); color: #FFE47A; }
+  .hat-btn.dark-link-opt { border-color: rgba(255, 46, 77, 0.65); color: #FF9EB0; }
+  .hat-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .campaign-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+  }
+  .campaign-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .campaign-title { font-family: "VT323", monospace; font-size: 24px; line-height: 1; color: var(--gold); }
+  .campaign-sub { font-size: 12px; color: var(--dim); }
+  .campaign-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .palace-map { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pmap-slot {
+    width: 14px;
+    height: 14px;
+    transform: rotate(45deg);
+    border: 2px solid #4A5168;
+    background: #0D0F18;
+    display: inline-block;
+    flex: none;
+  }
+  .pmap-slot.cleared {
+    border-color: #9CF6FF;
+    background: linear-gradient(135deg, #5CE8FF 0%, #2496B8 100%);
+    box-shadow: 0 0 6px rgba(92, 232, 255, 0.65);
+  }
+  .pmap-slot.current {
+    border-color: #FFF4B8;
+    background: linear-gradient(135deg, #FFD74A 0%, #D98A12 100%);
+    box-shadow: 0 0 8px rgba(255, 215, 74, 0.8);
+  }
+  .pmap-slot.gp { border-color: #6B3C4B; background: #190B12; }
+  .pmap-slot.gp.cleared {
+    border-color: #FFE47A;
+    background: linear-gradient(135deg, #FFD74A 0%, #C23846 100%);
+  }
+  .pmap-slot.gp.current {
+    border-color: #FFE0E6;
+    background: linear-gradient(135deg, #FF3B5C 0%, #8A1228 100%);
+    box-shadow: 0 0 8px rgba(255, 59, 92, 0.85);
+  }
+  .pmap-div { width: 2px; height: 15px; background: #6B5C3E; margin: 0 2px; display: inline-block; flex: none; }
+  .pmap-div.open { background: #FFD74A; }
   #inspectName { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .changelog-list { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+  .changelog-entry {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .changelog-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .changelog-title {
+    font-family: "VT323", monospace;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--gold);
+  }
+  .changelog-date { font-size: 12px; color: var(--dim); font-weight: 700; }
+  .changelog-group { margin-top: 10px; }
+  .changelog-group h3 {
+    margin: 0 0 4px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--green);
+  }
+  .changelog-bullets {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-uq+WC67XmiVxzkzABZcE8rkn9bGflocn7YZSOp3UP9U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-47zbVS2boJTwHQ+BZfbqeRFDQJs1XrUBO1mD9yNthQo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1298,11 +1416,14 @@
       <nav class="top-nav" aria-label="Page views">
         <button id="navHeroBtn" class="nav-tab active" type="button">Log in</button>
         <button id="navRosterBtn" class="nav-tab" type="button">Hero Roster</button>
+        <button id="navChangelogBtn" class="nav-tab" type="button">Changelog</button>
       </nav>
       <span id="userPill" class="chip hidden"></span>
       <button id="logoutBtn" class="btn hidden" type="button">Log out</button>
     </div>
   </header>
+
+  <div id="campaignBanner" class="campaign-banner hidden"></div>
 
   <section id="loginView" class="hidden">
     <div class="login-grid">
@@ -1463,6 +1584,7 @@
       <p class="sub">No drop after a battle? Earn Weapon Shards (2 on a win, 1 on a loss), or salvage unwanted drops, and forge a weapon for any class.</p>
       <div id="forgeTypes" class="forge-types"></div>
       <div id="forgeTiers" class="forge-tiers"></div>
+      <div id="forgeResult" class="forge-result hidden"></div>
     </div>
 
     <div class="main-grid">
@@ -1636,6 +1758,14 @@
       <div id="rosterCodexGrid" class="codex-grid"></div>
     </div>
   </section>
+
+  <section id="changelogView" class="hidden">
+    <div class="card" style="margin-top:0">
+      <h2>Changelog</h2>
+      <p class="sub">Balance updates, new features, and bug fixes for Battle Season 2.</p>
+      <div id="changelogList" class="changelog-list"></div>
+    </div>
+  </section>
 </div>
 
 <div id="heroModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="inspectName">
@@ -1688,7 +1818,7 @@
 <script type="module">
   import { AVATAR_OPTIONS, defaultAvatar, renderAvatarSvg, renderRingSvg, renderWeaponSvg, registerWeaponSprites } from "./shared/avatar.mjs";
   import { canUseChampionAura, getSeason1Honor, renderLegacyIconSvg } from "./shared/legacy.mjs";
-  import { DOUBLE_MASTERY_XP, formatModLabel, getRegisteredTier2Order, isRingType, isTier2WeaponType, lowestRarity, registerTier2Catalog } from "./shared/catalog.mjs";
+  import { DOUBLE_MASTERY_XP, PALACES, campaignView, formatModLabel, getRegisteredTier2Order, isRingType, isTier2WeaponType, lowestRarity, registerTier2Catalog } from "./shared/catalog.mjs";
 
   // Set window.S2_API_BASE when hosting this page on GitHub Pages against a Cloudflare Worker.
   const API_BASE = (window.S2_API_BASE || "").replace(/\/$/, "");
@@ -1701,10 +1831,12 @@
     token: localStorage.getItem(TOKEN_KEY) || "",
     hero: null,
     items: [],
+    lastForgedItemId: null,
     weaponSkills: {},
     playerFusions: [],
     discoveries: { discovered: [] },
     discoveredCombos: [],
+    campaign: null,
     fuseConfirmKey: "",
     fuseConfirmTimer: null,
     newItemIds: new Set(),
@@ -1941,13 +2073,153 @@
     return span;
   }
 
+  const CHANGELOG = [
+    {
+      title: "Season 2 Day 1 Launch",
+      date: "Dec 31, 2026",
+      groups: [
+        {
+          label: "Combat balance",
+          items: [
+            "Burn, Poison, and Bleed now track separately per player, so teammates no longer overwrite each other's damage over time or hog credit.",
+            "Tuned Venom Detonate and capped stack detonation bursts at 5 stacks to keep Rogues balanced with other damage classes.",
+            "Lowered early boss damage so Level 1 parties have a fairer fight before unlocking higher-level skills.",
+            "Softened Frost Nova and Lullaby so boss battles keep their tension instead of cutting boss damage in half.",
+            "Slightly raised boss health and damage scaling for Level 5 to 10 and Tier 2 parties, and softened Divine Chorus healing slightly.",
+            "Tuned several unlockable Tier 2 classes so every late-game class feels rewarding."
+          ]
+        },
+        {
+          label: "Crafting and discovery",
+          items: [
+            "Updated Weapon Forge costs to 12 shards for Uncommon, 30 for Rare, and 80 for Epic.",
+            "When two or more players reveal the same new Tier 2 class in the same battle, both get the World First banner and share discovery credit on the website."
+          ]
+        },
+        {
+          label: "Palace campaign and visuals",
+          items: [
+            "Battles now advance through all 8 Zelda II bosses in order, with 6 crystal palaces leading to the Great Palace (Thunderbird and Dark Link) and a live Palace Map on stream and on this site.",
+            "Losing keeps the party on the same boss, and repeated defeats on one boss gently lower its health (5% per extra try, up to 20% off) until you win.",
+            "Defeating Dark Link unlocks the new Dark Link hero aura (black and crimson pixel outline with a shadow cap and glowing eyes).",
+            "Post-battle meters now use two screens so up to 6 players show on Damage, Healing, Blocked, and Buffs.",
+            "Added this Changelog page so you can track every update.",
+            "Forging a weapon now shows an Equip now button and waits to say Saved for next battle until you equip it.",
+            "Starter weapons now sit in their own section below dropped and forged weapons, slightly dimmed when you own an upgraded version of that class.",
+            "Revamped all 8 hero auras with crisp pixel outlines, floor bases, and subtle animations.",
+            "Split Cape and Aura into separate color pickers and renamed Accent Aura to Custom Aura.",
+            "Added a two-click confirmation to the Randomize avatar button.",
+            "Weapon Mastery cards now show the class name first, Hero Roster gained a Tradable items sort option, Sanctuary Ward uses the Ward tag, and the Cyclops eye sprite was fixed."
+          ]
+        }
+      ]
+    }
+  ];
+
+  function renderCampaignBanner() {
+    const box = el("campaignBanner");
+    if (!box) return;
+    if (!state.campaign) {
+      box.classList.add("hidden");
+      clearChildren(box);
+      return;
+    }
+    const camp = campaignView(state.campaign);
+    const p = camp.palace;
+    clearChildren(box);
+    const info = document.createElement("div");
+    info.className = "campaign-info";
+    const title = document.createElement("div");
+    title.className = "campaign-title";
+    title.textContent = p.isGreatPalace
+      ? `Next up: Great Palace - ${p.bossName}`
+      : `Next up: Palace ${p.num}/6 (${p.palaceName}) - ${p.bossName}`;
+    const sub = document.createElement("div");
+    sub.className = "campaign-sub";
+    sub.textContent = p.isGreatPalace
+      ? "All 6 crystals placed. Clear the Great Palace to unlock the Dark Link aura."
+      : `Defeat all 6 crystal palaces to unseal the Great Palace (${camp.palaceIndex}/6 crystals lit).`;
+    info.appendChild(title);
+    info.appendChild(sub);
+
+    const right = document.createElement("div");
+    right.className = "campaign-badges";
+    const map = document.createElement("div");
+    map.className = "palace-map";
+    for (let i = 0; i < PALACES.length; i++) {
+      if (i === 6) {
+        const div = document.createElement("span");
+        div.className = `pmap-div${camp.palaceIndex >= 6 ? " open" : ""}`;
+        map.appendChild(div);
+      }
+      const st = PALACES[i];
+      const slot = document.createElement("span");
+      slot.className = `pmap-slot${st.isGreatPalace ? " gp" : ""}`;
+      if (i < camp.palaceIndex) slot.classList.add("cleared");
+      else if (i === camp.palaceIndex) slot.classList.add("current");
+      slot.title = st.isGreatPalace ? `Great Palace: ${st.bossName}` : `Palace ${st.num}: ${st.palaceName} (${st.bossName})`;
+      map.appendChild(slot);
+    }
+    right.appendChild(map);
+    if (camp.loop > 1) {
+      right.appendChild(makeTag(`Loop ${camp.loop}`, "gold"));
+    }
+    if (camp.bossHpCutPct > 0) {
+      right.appendChild(makeTag(`Boss HP -${camp.bossHpCutPct}%`, "blue"));
+    }
+    box.appendChild(info);
+    box.appendChild(right);
+    box.classList.remove("hidden");
+  }
+
+  function renderChangelog() {
+    const box = el("changelogList");
+    if (!box) return;
+    clearChildren(box);
+    for (const entry of CHANGELOG) {
+      const card = document.createElement("article");
+      card.className = "changelog-entry";
+      const head = document.createElement("div");
+      head.className = "changelog-head";
+      const title = document.createElement("div");
+      title.className = "changelog-title";
+      title.textContent = entry.title;
+      const date = document.createElement("span");
+      date.className = "changelog-date";
+      date.textContent = entry.date;
+      head.appendChild(title);
+      head.appendChild(date);
+      card.appendChild(head);
+      for (const group of entry.groups || []) {
+        const g = document.createElement("div");
+        g.className = "changelog-group";
+        const h3 = document.createElement("h3");
+        h3.textContent = group.label;
+        const ul = document.createElement("ul");
+        ul.className = "changelog-bullets";
+        for (const text of group.items || []) {
+          const li = document.createElement("li");
+          li.textContent = text;
+          ul.appendChild(li);
+        }
+        g.appendChild(h3);
+        g.appendChild(ul);
+        card.appendChild(g);
+      }
+      box.appendChild(card);
+    }
+  }
+
   function syncMainView() {
     const onRoster = state.view === "roster";
+    const onChangelog = state.view === "changelog";
     el("rosterView").classList.toggle("hidden", !onRoster);
-    el("appView").classList.toggle("hidden", onRoster || !state.hero);
-    el("loginView").classList.toggle("hidden", onRoster || Boolean(state.hero));
-    el("navHeroBtn").classList.toggle("active", !onRoster);
+    if (el("changelogView")) el("changelogView").classList.toggle("hidden", !onChangelog);
+    el("appView").classList.toggle("hidden", onRoster || onChangelog || !state.hero);
+    el("loginView").classList.toggle("hidden", onRoster || onChangelog || Boolean(state.hero));
+    el("navHeroBtn").classList.toggle("active", !onRoster && !onChangelog);
     el("navRosterBtn").classList.toggle("active", onRoster);
+    if (el("navChangelogBtn")) el("navChangelogBtn").classList.toggle("active", onChangelog);
     el("navHeroBtn").textContent = state.hero ? "My Hero" : "Log in";
   }
 
@@ -2182,13 +2454,19 @@
       }
     }
 
-    // Weapons grid (newly dropped items first, keeping server newest-first order underneath)
+    // Weapons grid (upgraded/tradable weapons first, starter weapons separated below)
     const weaponList = el("weaponList");
     clearChildren(weaponList);
-    const orderedItems = [...weaponItems()].sort((a, b) => Number(state.newItemIds.has(b.id)) - Number(state.newItemIds.has(a.id)));
-    for (const item of orderedItems) {
+    const allWeapons = weaponItems();
+    const upgraded = allWeapons
+      .filter(item => item.tradable || item.rarity !== "starter")
+      .sort((a, b) => Number(state.newItemIds.has(b.id)) - Number(state.newItemIds.has(a.id)));
+    const starters = allWeapons.filter(item => !item.tradable && item.rarity === "starter");
+    const upgradedTypes = new Set(upgraded.map(item => item.weaponType));
+
+    const appendWeaponCard = (item, muteStarter = false) => {
       const wDef = state.catalog.weapons[item.weaponType];
-      if (!wDef) continue;
+      if (!wDef) return;
       const rInfo = state.catalog.rarities[item.rarity] || state.catalog.rarities.starter;
       const wm = masteryStats(item.weaponType);
       const isSelected = item.id === active.id;
@@ -2199,7 +2477,7 @@
       const card = document.createElement("div");
       card.setAttribute("role", "button");
       card.tabIndex = disabledCard ? -1 : 0;
-      card.className = `weapon-card${isSelected ? " active" : ""}${disabledCard ? " locked" : ""}`;
+      card.className = `weapon-card${isSelected ? " active" : ""}${disabledCard ? " locked" : ""}${muteStarter && !isSelected ? " starter-muted" : ""}`;
       card.style.borderColor = rInfo.color === "#9EB09A" ? "#2F3447" : rInfo.color;
       if (disabledCard) card.setAttribute("aria-disabled", "true");
 
@@ -2288,7 +2566,16 @@
         });
       }
       weaponList.appendChild(card);
+    };
+
+    for (const item of upgraded) appendWeaponCard(item, false);
+    if (upgraded.length > 0 && starters.length > 0) {
+      const divider = document.createElement("div");
+      divider.className = "weapon-section-label";
+      divider.textContent = "Starter weapons";
+      weaponList.appendChild(divider);
     }
+    for (const item of starters) appendWeaponCard(item, upgradedTypes.has(item.weaponType));
 
     // Main skills list
     el("skillHeading").textContent = `${def.className} skills`;
@@ -3372,7 +3659,7 @@
   }
 
   function setView(nextView, { updateHash = true } = {}) {
-    const target = nextView === "roster" ? "roster" : "hero";
+    const target = nextView === "roster" ? "roster" : nextView === "changelog" ? "changelog" : "hero";
     state.view = target;
     if (target !== "roster" && state.inspect.open) {
       closeHeroInspect({ updateHash: false });
@@ -3381,7 +3668,9 @@
     if (updateHash) {
       const nextUrl = target === "roster"
         ? `${window.location.pathname}${window.location.search}#roster`
-        : `${window.location.pathname}${window.location.search}`;
+        : target === "changelog"
+          ? `${window.location.pathname}${window.location.search}#changelog`
+          : `${window.location.pathname}${window.location.search}`;
       history.replaceState(null, "", nextUrl);
     }
     if (target === "roster") {
@@ -3956,6 +4245,7 @@
     const raw = (window.location.hash || "").trim();
     if (!raw || raw === "#") return { view: "hero", heroSlug: "" };
     if (raw === "#roster") return { view: "roster", heroSlug: "" };
+    if (raw === "#changelog") return { view: "changelog", heroSlug: "" };
     if (raw.startsWith("#hero/")) {
       const slug = raw.slice("#hero/".length).trim();
       try {
@@ -3976,6 +4266,9 @@
     } else if (route.view === "roster") {
       if (state.inspect.open) closeHeroInspect({ updateHash: false });
       setView("roster", { updateHash: false });
+    } else if (route.view === "changelog") {
+      if (state.inspect.open) closeHeroInspect({ updateHash: false });
+      setView("changelog", { updateHash: false });
     } else {
       if (state.inspect.open) closeHeroInspect({ updateHash: false });
       setView("hero", { updateHash: false });
@@ -3984,6 +4277,7 @@
 
   el("navHeroBtn").addEventListener("click", () => setView("hero"));
   el("navRosterBtn").addEventListener("click", () => setView("roster"));
+  if (el("navChangelogBtn")) el("navChangelogBtn").addEventListener("click", () => setView("changelog"));
   el("rosterRefreshBtn").addEventListener("click", () => loadRoster(true));
   el("rosterSearch").addEventListener("input", () => {
     state.rosterQuery = el("rosterSearch").value;
@@ -4099,7 +4393,7 @@
 
     const tiersBox = el("forgeTiers");
     clearChildren(tiersBox);
-    const costs = state.catalog.craftCosts || { uncommon: 6, rare: 14, epic: 30 };
+    const costs = state.catalog.craftCosts || { uncommon: 12, rare: 30, epic: 80 };
     const tierDesc = { uncommon: "Stronger base", rare: "1 Prefix mod", epic: "Prefix + Suffix" };
     for (const rarity of state.catalog.dropRarities || ["uncommon", "rare", "epic"]) {
       const rInfo = state.catalog.rarities[rarity];
@@ -4121,6 +4415,55 @@
       btn.addEventListener("click", () => craftWeapon(state.forgeWeaponType, rarity));
       tiersBox.appendChild(btn);
     }
+
+    const forgeResult = el("forgeResult");
+    if (forgeResult) {
+      clearChildren(forgeResult);
+      const forged = state.lastForgedItemId
+        ? state.items.find(i => i && i.id === state.lastForgedItemId)
+        : null;
+      if (forged && (!active || forged.id !== active.id) && !forged.lockedTradeId) {
+        const rInfo = state.catalog.rarities[forged.rarity] || state.catalog.rarities.uncommon;
+        const msg = document.createElement("div");
+        msg.appendChild(document.createTextNode("Forged "));
+        const nameEl = document.createElement("b");
+        nameEl.style.color = rInfo ? rInfo.color : "#F2F7EE";
+        nameEl.textContent = forged.name;
+        msg.appendChild(nameEl);
+        if (Array.isArray(forged.mods) && forged.mods.length) {
+          msg.appendChild(document.createTextNode(` (${forged.mods.map(formatModLabel).join(", ")})`));
+        }
+        msg.appendChild(document.createTextNode(" (not equipped yet)."));
+
+        const actions = document.createElement("div");
+        actions.className = "forge-result-actions";
+        const equipBtn = document.createElement("button");
+        equipBtn.type = "button";
+        equipBtn.className = "btn btn-green";
+        equipBtn.disabled = state.saving;
+        equipBtn.textContent = "Equip now";
+        equipBtn.addEventListener("click", () => selectWeapon(forged));
+        const dismissBtn = document.createElement("button");
+        dismissBtn.type = "button";
+        dismissBtn.className = "btn";
+        dismissBtn.textContent = "Dismiss";
+        dismissBtn.addEventListener("click", () => {
+          state.lastForgedItemId = null;
+          forgeResult.classList.add("hidden");
+        });
+        actions.appendChild(equipBtn);
+        actions.appendChild(dismissBtn);
+
+        forgeResult.appendChild(msg);
+        forgeResult.appendChild(actions);
+        forgeResult.classList.remove("hidden");
+      } else {
+        if (state.lastForgedItemId && (!forged || (active && forged.id === active.id))) {
+          state.lastForgedItemId = null;
+        }
+        forgeResult.classList.add("hidden");
+      }
+    }
   }
 
   async function craftWeapon(weaponType, rarity) {
@@ -4137,11 +4480,13 @@
       if (mySeq !== saveSeq || !state.hero) return;
       mergeServerHero(data.hero);
       state.items = data.items;
+      state.lastForgedItemId = data.item.id;
+      state.newItemIds.add(data.item.id);
       const modsText = Array.isArray(data.item.mods) && data.item.mods.length
         ? ` (${data.item.mods.map(formatModLabel).join(", ")})`
         : "";
       showToast(`Forged ${data.item.name}${modsText} for ${data.shardsSpent} Weapon Shards!`);
-      setSaveStatus("Saved for next battle");
+      setSaveStatus("Forged! Click Equip now to use it");
     } catch (err) {
       if (mySeq === saveSeq) setSaveStatus(err.message, true);
     } finally {
@@ -4245,8 +4590,31 @@
     fillButtons("avFaces", AVATAR_OPTIONS.faces, "face");
     fillButtons("avOutfits", AVATAR_OPTIONS.outfits, "outfit");
     fillButtons("avCapes", AVATAR_OPTIONS.capes, "cape");
-    const unlockedAuras = AVATAR_OPTIONS.auras.filter(a => !a.legacyTier || canUseChampionAura(state.hero && state.hero.login));
-    fillButtons("avAuras", unlockedAuras, "aura");
+    const isAuraUnlocked = a => {
+      if (a.legacyTier) return canUseChampionAura(state.hero && state.hero.login);
+      if (a.unlock === "dark_link") return Boolean(state.hero && state.hero.darkLinkCleared);
+      return true;
+    };
+    const auraBox = el("avAuras");
+    clearChildren(auraBox);
+    for (const item of AVATAR_OPTIONS.auras) {
+      if (item.legacyTier && !isAuraUnlocked(item)) continue;
+      const unlocked = isAuraUnlocked(item);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `hat-btn${cur.aura === item.id ? " active" : ""}${item.legacyTier ? " legacy-opt" : ""}${item.unlock === "dark_link" && unlocked ? " dark-link-opt" : ""}`;
+      btn.textContent = unlocked ? item.label : `${item.label} (Locked)`;
+      if (!unlocked) {
+        btn.disabled = true;
+        btn.title = "Defeat Dark Link in the Great Palace to unlock.";
+      } else {
+        btn.addEventListener("click", () => {
+          const latest = (state.hero && state.hero.avatar) || defaultAvatar(state.hero.login);
+          saveAvatar({ ...latest, aura: item.id });
+        });
+      }
+      auraBox.appendChild(btn);
+    }
 
     const fillSwatches = (id, list, field) => {
       const box = el(id);
@@ -4388,7 +4756,11 @@
     }
     resetRandomizeConfirm();
     const pick = list => list[Math.floor(Math.random() * list.length)];
-    const unlockedAuras = AVATAR_OPTIONS.auras.filter(a => !a.legacyTier || canUseChampionAura(state.hero && state.hero.login));
+    const unlockedAuras = AVATAR_OPTIONS.auras.filter(a => {
+      if (a.legacyTier) return canUseChampionAura(state.hero && state.hero.login);
+      if (a.unlock === "dark_link") return Boolean(state.hero && state.hero.darkLinkCleared);
+      return true;
+    });
     saveAvatar({
       hat: pick(AVATAR_OPTIONS.hats).id,
       eyes: pick(AVATAR_OPTIONS.eyes).id,
@@ -4573,6 +4945,10 @@
     try {
       const data = await api("/api/me");
       syncTier2FromPayload(data);
+      if (data.campaign) {
+        state.campaign = data.campaign;
+        renderCampaignBanner();
+      }
       state.hero = data.hero;
       state.items = data.items;
       state.weaponSkills = data.weaponSkills;
@@ -4590,9 +4966,13 @@
         renderLogin();
         return true;
       }
-      if (state.view === "roster") {
+      if (state.view === "roster" || state.view === "changelog") {
         renderLogin();
-        showToast("Could not load your account right now; showing public Hero Roster.");
+        showToast(
+          state.view === "changelog"
+            ? "Could not load your account right now; showing Changelog."
+            : "Could not load your account right now; showing public Hero Roster."
+        );
         return true;
       }
       setSaveStatus(err && err.message ? err.message : "Could not load hero.", true);
@@ -4642,6 +5022,10 @@
         return;
       }
       syncTier2FromPayload(data);
+      if (data.campaign) {
+        state.campaign = data.campaign;
+        renderCampaignBanner();
+      }
       state.hero = data.hero;
       state.items = data.items;
       state.weaponSkills = data.weaponSkills;
@@ -4707,6 +5091,7 @@
     }
     state.token = "";
     state.hero = null;
+    state.lastForgedItemId = null;
     state.discoveredCombos = [];
     state.trades = { incoming: [], outgoing: [], recent: [], listings: [], limits: { maxOpenOffers: 5, maxOpenListings: 3 } };
     state.tradeTarget = null;
@@ -4824,6 +5209,10 @@
         body: JSON.stringify({ partySize })
       });
       syncTier2FromPayload(data);
+      if (data.campaign) {
+        state.campaign = data.campaign;
+        renderCampaignBanner();
+      }
       state.hero = data.hero;
       state.items = data.items;
       state.weaponSkills = data.weaponSkills;
@@ -4875,12 +5264,19 @@
     ]);
     state.health = health;
     state.catalog = catalog;
-    if (disc) syncTier2FromPayload(disc);
+    if (disc) {
+      syncTier2FromPayload(disc);
+      if (disc.campaign) {
+        state.campaign = disc.campaign;
+        renderCampaignBanner();
+      }
+    }
     populateRosterClassFilter();
+    renderChangelog();
     await handleAuthHash();
     const initialRoute = parseRouteHash();
-    if (initialRoute.view === "roster") {
-      state.view = "roster";
+    if (initialRoute.view === "roster" || initialRoute.view === "changelog") {
+      state.view = initialRoute.view;
       syncMainView();
     }
     const meOk = await loadMe();
