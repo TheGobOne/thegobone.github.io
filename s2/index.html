@@ -1280,7 +1280,7 @@
   .hat-btn.legacy-opt { border-color: rgba(255, 215, 74, 0.55); color: #FFE47A; }
   #inspectName { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-5vw/w1cLIcjlBbI309CT32TYXGYZjRZzjjxy9vImUzo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-uq+WC67XmiVxzkzABZcE8rkn9bGflocn7YZSOp3UP9U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -4304,6 +4304,7 @@
   }
 
   async function saveAvatar(avatar) {
+    resetRandomizeConfirm();
     if (avatarSaveTimer) {
       clearTimeout(avatarSaveTimer);
       avatarSaveTimer = null;
@@ -4362,7 +4363,30 @@
     saveHeroName("");
   });
 
+  let randomConfirmTimer = null;
+  function resetRandomizeConfirm() {
+    if (randomConfirmTimer) {
+      clearTimeout(randomConfirmTimer);
+      randomConfirmTimer = null;
+    }
+    const btn = el("randomAvatarBtn");
+    if (btn) {
+      btn.textContent = "Randomize";
+      btn.style.borderColor = "";
+      btn.style.color = "";
+    }
+  }
+
   el("randomAvatarBtn").addEventListener("click", () => {
+    if (!randomConfirmTimer) {
+      const btn = el("randomAvatarBtn");
+      btn.textContent = "Confirm randomize?";
+      btn.style.borderColor = "#FF8E82";
+      btn.style.color = "#FF8E82";
+      randomConfirmTimer = setTimeout(resetRandomizeConfirm, 4000);
+      return;
+    }
+    resetRandomizeConfirm();
     const pick = list => list[Math.floor(Math.random() * list.length)];
     const unlockedAuras = AVATAR_OPTIONS.auras.filter(a => !a.legacyTier || canUseChampionAura(state.hero && state.hero.login));
     saveAvatar({
@@ -4660,6 +4684,7 @@
   }
 
   async function logout() {
+    resetRandomizeConfirm();
     if (avatarSaveTimer) {
       clearTimeout(avatarSaveTimer);
       avatarSaveTimer = null;
