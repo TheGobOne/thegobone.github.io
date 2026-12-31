@@ -1435,7 +1435,7 @@
     gap: 4px;
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-R9j9O3jMMMnA34kqQ7jFWWBwcft1HY9SgJpZ19ZnRuE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-B2+Cptzv0G7cAVfxcc4ySaWUEmj09mR+2EqdNIVQso4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1694,9 +1694,9 @@
       </div>
       <p class="sub" style="margin-top:6px">Trade dropped or forged weapons and Rings with other viewers, send 1-way gifts, or post to the public Trade Board. Unequip an item first to trade it.</p>
       <div id="tradeTabs" class="trade-tabs" role="tablist" aria-label="Trading views">
-        <button type="button" class="trade-tab active" role="tab" data-trade-tab="offers">Offers</button>
-        <button type="button" class="trade-tab" role="tab" data-trade-tab="board">Trade Board</button>
-        <button type="button" class="trade-tab" role="tab" data-trade-tab="direct">Direct Trade / Gift</button>
+        <button type="button" class="trade-tab active" role="tab" aria-selected="true" data-trade-tab="offers">Offers</button>
+        <button type="button" class="trade-tab" role="tab" aria-selected="false" data-trade-tab="board">Trade Board</button>
+        <button type="button" class="trade-tab" role="tab" aria-selected="false" data-trade-tab="direct">Direct Trade / Gift</button>
       </div>
       <div id="tradePanelOffers" class="trade-panel">
         <div class="trade-section">
@@ -2009,15 +2009,22 @@
       fetchOpts.signal = AbortSignal.timeout(15000);
     }
     let res;
+    let data;
     try {
       res = await fetch(`${API_BASE}${path}`, { ...fetchOpts, headers });
+      data = await res.json().catch(parseErr => {
+        if (res.ok) throw parseErr;
+        return {};
+      });
     } catch (err) {
       if (err && (err.name === "AbortError" || err.name === "TimeoutError")) {
         throw new Error("The server took too long to respond. Please try again.");
       }
+      if (res && res.ok) {
+        throw new Error("The server returned an unreadable response. Please try again.");
+      }
       throw err;
     }
-    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const err = new Error(data.error || `Request failed (${res.status})`);
       err.status = res.status;
@@ -2575,7 +2582,10 @@
     // Secret debut banner for unrevealed personal fusions
     const debutBanner = el("fusionDebutBanner");
     if (debutBanner) {
-      const pendingPf = (state.playerFusions || []).find(pf => pf && pf.pendingReveal);
+      const equippedPending = (state.playerFusions || []).find(
+        pf => pf && pf.pendingReveal && active && pf.weaponType === active.weaponType
+      );
+      const pendingPf = equippedPending || (state.playerFusions || []).find(pf => pf && pf.pendingReveal);
       if (pendingPf) {
         const dDef = state.catalog.weapons[pendingPf.weaponType];
         const clsLabel = dDef ? `${dDef.className} (${dDef.weaponName})` : "new fused weapon";
@@ -2585,7 +2595,9 @@
         debutBanner.appendChild(bold);
         debutBanner.appendChild(
           document.createTextNode(
-            `Join the next live battle to reveal your new ${clsLabel} on stream. It stays hidden from everyone else until debut.`
+            equippedPending
+              ? `Join the next live battle to reveal your new ${clsLabel} on stream. It stays hidden from everyone else until debut.`
+              : `Equip your new ${clsLabel} and join the next live battle to reveal it on stream. It stays hidden from everyone else until debut.`
           )
         );
         debutBanner.classList.remove("hidden");
@@ -2669,6 +2681,7 @@
         const sBtn = document.createElement("button");
         sBtn.type = "button";
         sBtn.className = "salvage-btn";
+        sBtn.dataset.salvageId = item.id;
         sBtn.disabled = state.saving;
         sBtn.textContent = confirming ? `Confirm? (+${salvageVal})` : `Salvage (+${salvageVal})`;
         sBtn.addEventListener("click", ev => {
@@ -2681,6 +2694,8 @@
               if (state.hero) renderApp();
             }, 3500);
             renderApp();
+            const nextBtn = document.querySelector(`[data-salvage-id="${CSS.escape(item.id)}"]`);
+            if (nextBtn) nextBtn.focus();
             return;
           }
           salvageConfirmId = null;
@@ -2824,6 +2839,7 @@
           const sBtn = document.createElement("button");
           sBtn.type = "button";
           sBtn.className = "salvage-btn";
+          sBtn.dataset.salvageId = item.id;
           sBtn.disabled = state.saving;
           sBtn.textContent = confirming ? `Confirm? (+${salvageVal})` : `Salvage (+${salvageVal})`;
           sBtn.addEventListener("click", ev => {
@@ -2836,6 +2852,8 @@
                 if (state.hero) renderApp();
               }, 3500);
               renderApp();
+              const nextBtn = document.querySelector(`[data-salvage-id="${CSS.escape(item.id)}"]`);
+              if (nextBtn) nextBtn.focus();
               return;
             }
             salvageConfirmId = null;
@@ -3194,6 +3212,7 @@
       mergeServerHero(data.hero);
       state.items = data.items;
       state.weaponSkills = data.weaponSkills;
+      saveVisitSnapshot();
       const def = data.fusionDef || state.catalog.weapons[data.item.weaponType];
       const clsTxt = def ? `${def.className} (${def.weaponName})` : data.item.name;
       showToast(
@@ -3297,7 +3316,9 @@
   function applyTradeTab() {
     const tab = state.tradeTab || "offers";
     for (const btn of document.querySelectorAll("#tradeTabs .trade-tab")) {
-      btn.classList.toggle("active", btn.dataset.tradeTab === tab);
+      const isActive = btn.dataset.tradeTab === tab;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", String(isActive));
     }
     el("tradePanelOffers").classList.toggle("hidden", tab !== "offers");
     el("tradePanelBoard").classList.toggle("hidden", tab !== "board");
@@ -3611,7 +3632,7 @@
             bidForm.className = "trade-inline-offer";
             const sel = document.createElement("select");
             sel.className = "trade-select";
-            fillItemSelect(sel, available, "No items available");
+            fillItemSelect(sel, available, "No items available", "Choose an item...");
             const draftItemId = state.tradeBidDraft && state.tradeBidDraft.itemId ? state.tradeBidDraft.itemId : "";
             const draftItemMissing = Boolean(draftItemId && !available.some(i => i.id === draftItemId));
             if (draftItemMissing) {
@@ -3624,8 +3645,6 @@
               sel.value = "";
             } else if (draftItemId) {
               sel.value = draftItemId;
-            } else if (sel.value) {
-              state.tradeBidDraft = { ...(state.tradeBidDraft || { note: "" }), itemId: sel.value };
             }
             const noteIn = document.createElement("input");
             noteIn.type = "text";
@@ -3790,9 +3809,12 @@
     const keepExplicitGift = sameTarget && !preselectItemId && prevReq === "";
     const mySeq = ++tradeTargetSeq;
     tradeTargetLoading = true;
-    if (state.tradeTarget && state.tradeTarget.hero) {
-      el("tradeTargetLabel").textContent = "Loading player...";
+    if (!sameTarget) {
+      state.tradeTarget = null;
+      state.tradeSelectedReq = "__choose__";
+      state.tradeUnavailableReq = false;
     }
+    el("tradeTargetLabel").textContent = "Loading player...";
     syncDirectTradeBtn();
     try {
       const data = await api(`/api/trades/player?twitchId=${encodeURIComponent(twitchId)}`);
@@ -3833,6 +3855,7 @@
       setSaveStatus("Updating trade...");
       const data = await api(endpoint, { method: "POST", body: JSON.stringify(payload) });
       if (Array.isArray(data.items)) state.items = data.items;
+      saveVisitSnapshot();
       await loadTrades(true);
       if (okMsg) showToast(okMsg);
       setSaveStatus("Saved for next battle");
@@ -4545,7 +4568,7 @@
   });
 
   el("tradeRefreshBtn").addEventListener("click", async () => {
-    await Promise.all([refreshMeSilent(), loadTrades(false)]);
+    await Promise.all([refreshMeSilent({ force: true, skipTrades: true }), loadTrades(false)]);
     if (state.tradeTarget && state.tradeTarget.hero) {
       await selectTradeTarget(state.tradeTarget.hero.twitchId);
     }
@@ -4715,6 +4738,7 @@
       if (mySeq !== saveSeq || !state.hero) return;
       mergeServerHero(data.hero);
       state.items = data.items;
+      saveVisitSnapshot();
       state.lastForgedItemId = data.item.id;
       state.newItemIds.add(data.item.id);
       const modsText = Array.isArray(data.item.mods) && data.item.mods.length
@@ -4743,6 +4767,7 @@
       if (mySeq !== saveSeq || !state.hero) return;
       mergeServerHero(data.hero);
       state.items = data.items;
+      saveVisitSnapshot();
       state.newItemIds.delete(item.id);
       showToast(`Salvaged ${item.name} for +${data.shardsGained} Weapon Shard${data.shardsGained === 1 ? "" : "s"}!`);
       setSaveStatus("Saved for next battle");
@@ -5159,6 +5184,14 @@
     };
   }
 
+  function saveVisitSnapshot() {
+    if (!state.hero || !state.hero.twitchId) return;
+    try {
+      const next = makeVisitSnapshot(state.hero, state.items, state.weaponSkills);
+      localStorage.setItem(snapshotKeyFor(state.hero.twitchId), JSON.stringify(next));
+    } catch {}
+  }
+
   function applyVisitSnapshot(hero, items, weaponSkills) {
     if (!hero || !hero.twitchId) return "";
     const key = snapshotKeyFor(hero.twitchId);
@@ -5254,7 +5287,7 @@
     }
   }
 
-  async function refreshMeSilent() {
+  async function refreshMeSilent({ force = false, skipTrades = false } = {}) {
     const now = Date.now();
     if (
       document.hidden ||
@@ -5265,8 +5298,8 @@
       avatarSaveTimer ||
       bgRefreshInFlight ||
       document.activeElement === el("heroNameInput") ||
-      Boolean(document.activeElement && document.activeElement.closest("#tradeCard")) ||
-      now - lastBgRefreshAt < 15000
+      (!force && Boolean(document.activeElement && document.activeElement.closest("#tradeCard"))) ||
+      (!force && now - lastBgRefreshAt < 15000)
     ) {
       return;
     }
@@ -5302,7 +5335,7 @@
       const visitNote = applyVisitSnapshot(data.hero, data.items, data.weaponSkills);
       if (visitNote) showToast(visitNote);
       renderApp();
-      loadTrades(true);
+      if (!skipTrades) loadTrades(true);
     } catch (err) {
       if (err && err.status === 401) {
         state.token = "";
