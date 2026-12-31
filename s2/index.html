@@ -1275,7 +1275,7 @@
   .hat-btn.legacy-opt { border-color: rgba(255, 215, 74, 0.55); color: #FFE47A; }
   #inspectName { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-TaDnteyg2GQ5YBXzd9x4odPn09iYY5N5O0bj5Pngin0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-aN3BQrX5Oz3BEmahgLf4N/WUKu7evW4jDU2sxaTdVwE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -2443,7 +2443,7 @@
       head.className = "m-head";
       const left = document.createElement("span");
       left.style.color = wDef.color;
-      left.textContent = wDef.weaponName;
+      left.textContent = wDef.className;
       const right = document.createElement("span");
       if (wm.doubleMastered) {
         right.textContent = "PURE READY";
@@ -2460,10 +2460,10 @@
       const mSub = document.createElement("div");
       mSub.className = "m-sub";
       mSub.textContent = wm.doubleMastered
-        ? `Pure fusion ready (${wm.xp} XP)`
+        ? `${wDef.weaponName} · Pure fusion ready (${wm.xp} XP)`
         : wm.mastered
-          ? `${wm.xp} / ${wm.dblXp} XP (Pure fusion)`
-          : `${wm.xp} / ${wm.next} XP`;
+          ? `${wDef.weaponName} · ${wm.xp} / ${wm.dblXp} XP (Pure)`
+          : `${wDef.weaponName} · ${wm.xp} / ${wm.next} XP`;
 
       const bar = document.createElement("div");
       bar.className = `bar${wm.doubleMastered ? " pure" : wm.mastered ? " mastered" : ""}`;
@@ -2493,7 +2493,7 @@
         head.className = "m-head";
         const left = document.createElement("span");
         left.style.color = wDef.color;
-        left.textContent = wDef.weaponName;
+        left.textContent = wDef.className;
         const right = document.createElement("span");
         right.textContent = pf && pf.pendingReveal ? "DEBUT" : wm.mastered ? "MAX" : `Lv ${wm.level}`;
         if (wm.mastered || (pf && pf.pendingReveal)) right.style.color = "#FFD700";
@@ -2501,7 +2501,7 @@
         head.appendChild(right);
         const mSub = document.createElement("div");
         mSub.className = "m-sub";
-        mSub.textContent = wm.mastered ? `${wDef.className} mastered` : `${wm.xp} / ${wm.next} XP`;
+        mSub.textContent = wm.mastered ? `${wDef.weaponName} · Mastered` : `${wDef.weaponName} · ${wm.xp} / ${wm.next} XP`;
         const bar = document.createElement("div");
         bar.className = `bar${wm.mastered ? " mastered" : ""}`;
         const fill = document.createElement("i");
@@ -3835,7 +3835,7 @@
         head.className = "m-head";
         const left = document.createElement("span");
         left.style.color = def.color;
-        left.textContent = def.weaponName;
+        left.textContent = def.className;
         const right = document.createElement("span");
         right.textContent = wm.mastered ? "MAX" : `Lv ${wm.level}`;
         if (wm.mastered) right.style.color = "#FFD700";
@@ -3843,7 +3843,7 @@
         head.appendChild(right);
         const mSub = document.createElement("div");
         mSub.className = "m-sub";
-        mSub.textContent = wm.mastered ? `${def.className} mastered` : `${wm.xp} / ${wm.next} XP`;
+        mSub.textContent = wm.mastered ? `${def.weaponName} · Mastered` : `${def.weaponName} · ${wm.xp} / ${wm.next} XP`;
         const bar = document.createElement("div");
         bar.className = `bar${wm.mastered ? " mastered" : ""}`;
         const fill = document.createElement("i");
