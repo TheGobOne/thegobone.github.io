@@ -303,7 +303,7 @@
     align-items: start;
   }
   .avatar-stage {
-    background: radial-gradient(circle at 50% 42%, rgba(255, 154, 60, 0.24), rgba(18, 19, 30, 0.96));
+    background: radial-gradient(circle at 50% 42%, rgba(110, 125, 165, 0.14), rgba(18, 19, 30, 0.96));
     border: 2px solid #555D75;
     border-radius: 12px;
     box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5);
@@ -995,6 +995,11 @@
     border-radius: 8px;
   }
   .roster-avatar svg { width: 100%; height: 100%; image-rendering: pixelated; }
+  .au-a { animation: auraSwap 1.1s steps(1, end) infinite; }
+  .au-b { animation: auraSwap 1.1s steps(1, end) -0.55s infinite; }
+  .roster-avatar .au-a, .roster-avatar .au-b { animation: none; }
+  @keyframes auraSwap { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .au-a, .au-b { animation: none; } }
   .roster-info {
     flex: 1 1 auto;
     min-width: 0;

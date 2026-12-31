@@ -159,12 +159,12 @@ export const AVATAR_OPTIONS = {
   ],
   auras: [
     { id: "none", label: "None" },
-    { id: "torch", label: "Warm Glow" },
+    { id: "torch", label: "Torchlight" },
     { id: "flame", label: "Embers" },
     { id: "frost", label: "Frost" },
     { id: "arcane", label: "Arcane" },
     { id: "holy", label: "Radiant" },
-    { id: "shadow", label: "Shadow Mist" },
+    { id: "shadow", label: "Shadow Lurker" },
     { id: "accent", label: "Accent Aura" },
     { id: "s1_gold", label: "Champion Sparkle", legacyTier: "podium" }
   ]
@@ -576,7 +576,7 @@ function applyOutline(grid, outlineColor = "#0A0912") {
   for (const [x, y] of out) grid.set(x, y, outlineColor);
 }
 
-function gridToSvg(grid, extraAttrs = "", extraSvg = "", viewBox = null) {
+function gridToSvg(grid, extraAttrs = "", extraSvg = "", viewBox = null, frontSvg = "") {
   const parts = [];
   for (let y = 0; y < grid.h; y++) {
     let x = 0;
@@ -593,88 +593,136 @@ function gridToSvg(grid, extraAttrs = "", extraSvg = "", viewBox = null) {
     }
   }
   const vb = viewBox || `0 0 ${grid.w} ${grid.h}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" shape-rendering="crispEdges"${extraAttrs ? ` ${extraAttrs}` : ""}>${extraSvg}${parts.join("")}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" shape-rendering="crispEdges"${extraAttrs ? ` ${extraAttrs}` : ""}>${extraSvg}${parts.join("")}${frontSvg}</svg>`;
 }
 
-function buildAuraSvg(aura, accentColor) {
-  if (!aura || aura === "none") return "";
-  if (aura === "torch") {
-    return (
-      `<rect x="3" y="4" width="12" height="14" fill="#FF9A3C" opacity="0.13"/>` +
-      `<rect x="5" y="3" width="8" height="15" fill="#FFD28E" opacity="0.10"/>`
-    );
+const AURAS = {
+  torch: {
+    rim: ["#FFD28E", "#FF9A3C", "#C2560C"],
+    floor: [[15, 18, 6, 1, "#8A94A8"], [16, 19, 4, 1, "#5D6478"]],
+    a: [[15, 16, 6, 2, "#FF6A1F"], [16, 14, 3, 2, "#FF9A1F"], [17, 13, 1, 1, "#FF9A1F"], [16, 16, 4, 2, "#FFE066"]],
+    b: [[15, 16, 6, 2, "#FF6A1F"], [17, 14, 3, 2, "#FF9A1F"], [19, 13, 1, 1, "#FF9A1F"], [16, 16, 4, 2, "#FFE066"]]
+  },
+  flame: {
+    rim: ["#FFD74A", "#FF7A1F", "#E6321E"],
+    floor: [[1, 18, 21, 2, "#9E1B14"]],
+    a: [[1, 15, 2, 5, "#E6321E"], [2, 17, 1, 3, "#FF9A1F"], [12, 16, 9, 4, "#E6321E"], [13, 13, 2, 4, "#E6321E"], [17, 12, 2, 5, "#E6321E"], [20, 15, 1, 2, "#E6321E"], [13, 16, 2, 4, "#FF9A1F"], [17, 15, 2, 5, "#FF9A1F"], [14, 18, 5, 2, "#FFE066"]],
+    b: [[1, 14, 1, 6, "#E6321E"], [2, 16, 1, 4, "#FF9A1F"], [12, 16, 9, 4, "#E6321E"], [12, 14, 2, 3, "#E6321E"], [15, 12, 2, 5, "#E6321E"], [19, 13, 2, 4, "#E6321E"], [15, 15, 2, 5, "#FF9A1F"], [19, 16, 1, 4, "#FF9A1F"], [13, 18, 6, 2, "#FFE066"]],
+    fa: [[4, 18, 2, 1, "#FFE066"], [10, 19, 2, 1, "#FF9A1F"]],
+    fb: [[7, 18, 2, 1, "#FFE066"], [3, 19, 2, 1, "#FF9A1F"]]
+  },
+  frost: {
+    rim: ["#FFFFFF", "#8FB8FF", "#2F6BFF"],
+    floor: [[1, 16, 1, 4, "#8FB8FF"], [13, 18, 10, 2, "#2F6BFF"], [13, 15, 2, 4, "#8FB8FF"], [13, 15, 1, 2, "#FFFFFF"], [16, 13, 2, 6, "#8FB8FF"], [16, 13, 1, 4, "#FFFFFF"], [20, 16, 2, 3, "#8FB8FF"], [20, 16, 1, 1, "#FFFFFF"]],
+    a: [[20, 13, 1, 3, "#FFFFFF"], [19, 14, 3, 1, "#FFFFFF"]],
+    b: [[20, 14, 1, 1, "#FFFFFF"], [14, 13, 1, 1, "#FFFFFF"]],
+    fa: [[3, 19, 3, 1, "#FFFFFF"]],
+    fb: [[8, 19, 3, 1, "#8FB8FF"]]
+  },
+  arcane: {
+    rim: ["#E8C7FF", "#A855F7", "#6D28D9"],
+    floor: [[1, 18, 22, 1, "#A855F7"], [2, 19, 20, 1, "#6D28D9"]],
+    a: [[17, 14, 1, 4, "#E8C7FF"], [16, 15, 3, 2, "#E8C7FF"], [17, 15, 1, 2, "#FFFFFF"], [21, 16, 1, 1, "#E8C7FF"]],
+    b: [[17, 13, 1, 4, "#E8C7FF"], [16, 14, 3, 2, "#E8C7FF"], [17, 14, 1, 2, "#FFFFFF"], [14, 16, 1, 1, "#E8C7FF"]],
+    fa: [[2, 19, 2, 1, "#F3E0FF"], [8, 19, 2, 1, "#F3E0FF"], [14, 19, 2, 1, "#F3E0FF"], [20, 19, 2, 1, "#F3E0FF"]],
+    fb: [[5, 19, 2, 1, "#F3E0FF"], [11, 19, 2, 1, "#F3E0FF"], [17, 19, 2, 1, "#F3E0FF"]]
+  },
+  holy: {
+    rim: ["#FFFFFF", "#FFF7C2", "#FFE9A0"],
+    floor: [[1, 18, 22, 1, "#FFFFFF"], [2, 19, 20, 1, "#FFE9A0"]],
+    a: [[16, 13, 1, 3, "#FFFFFF"], [15, 14, 3, 1, "#FFFFFF"], [16, 14, 1, 1, "#FFF7C2"], [21, 15, 1, 1, "#FFFFFF"], [13, 16, 1, 1, "#FFF7C2"]],
+    b: [[20, 13, 1, 3, "#FFFFFF"], [19, 14, 3, 1, "#FFFFFF"], [20, 14, 1, 1, "#FFF7C2"], [15, 16, 1, 1, "#FFFFFF"], [18, 12, 1, 1, "#FFF7C2"]],
+    fa: [[4, 18, 3, 1, "#FFF7C2"], [11, 19, 2, 1, "#FFFFFF"]],
+    fb: [[7, 18, 3, 1, "#FFF7C2"], [3, 19, 2, 1, "#FFFFFF"]]
+  },
+  shadow: {
+    rim: ["#B79CFF", "#8B6FD0", "#6A4BB0"],
+    floor: [[1, 18, 22, 1, "#6A4BB0"], [2, 19, 20, 1, "#3B2170"], [15, 13, 5, 1, "#B79CFF"], [14, 14, 7, 1, "#B79CFF"], [13, 15, 9, 3, "#B79CFF"], [15, 14, 5, 1, "#2A1450"], [14, 15, 7, 4, "#2A1450"]],
+    a: [[15, 15, 2, 2, "#FF3B5C"], [18, 15, 2, 2, "#FF3B5C"]],
+    b: [[15, 16, 2, 1, "#FF3B5C"], [18, 16, 2, 1, "#FF3B5C"]]
+  },
+  accent: {
+    rim: ["L", "C", "C"],
+    floor: [[1, 17, 1, 1, "C"], [22, 17, 1, 1, "C"], [1, 18, 22, 1, "C"], [2, 19, 20, 1, "L"]],
+    a: [[15, 15, 2, 2, "L"], [19, 14, 2, 2, "C"]],
+    b: [[15, 14, 2, 2, "C"], [19, 15, 2, 2, "L"]],
+    fa: [[4, 18, 3, 1, "L"]],
+    fb: [[9, 18, 3, 1, "L"]]
+  },
+  s1_gold: {
+    rim: ["#FFD74A", "#FFD74A", "#FF9A1F"],
+    glint: true,
+    floor: [
+      [1, 18, 22, 1, "#FFD74A"], [2, 19, 20, 1, "#C77700"],
+      [14, 17, 7, 1, "#0A0912"], [14, 15, 7, 2, "#FFD74A"],
+      [14, 13, 1, 2, "#FFD74A"], [17, 13, 1, 2, "#FFD74A"], [20, 13, 1, 2, "#FFD74A"],
+      [17, 15, 1, 1, "#E6321E"]
+    ],
+    a: [
+      [14, 13, 1, 1, "#FFFFFF"], [20, 13, 1, 1, "#FFFFFF"],
+      [1, 5, 3, 1, "#FFFFFF"], [2, 4, 1, 3, "#FFFFFF"], [2, 5, 1, 1, "#FFF7C2"]
+    ],
+    b: [
+      [17, 13, 1, 1, "#FFFFFF"], [21, 14, 2, 1, "#FFFFFF"],
+      [19, 10, 3, 1, "#FFFFFF"], [20, 9, 1, 3, "#FFFFFF"], [20, 10, 1, 1, "#FFF7C2"]
+    ],
+    fa: [[2, 18, 4, 1, "#FFFFFF"], [14, 18, 4, 1, "#FFFFFF"]],
+    fb: [[8, 18, 4, 1, "#FFFFFF"], [19, 18, 4, 1, "#FFFFFF"]]
   }
-  if (aura === "flame") {
-    return (
-      `<rect x="2" y="13" width="14" height="5" fill="#FF5924" opacity="0.24"/>` +
-      `<rect x="3" y="9" width="2" height="4" fill="#FF9A1F" opacity="0.55"/>` +
-      `<rect x="13" y="8" width="2" height="5" fill="#FF731C" opacity="0.55"/>` +
-      `<rect x="4" y="5" width="1" height="2" fill="#FFD74A" opacity="0.72"/>` +
-      `<rect x="12" y="4" width="1" height="2" fill="#FFD74A" opacity="0.72"/>` +
-      `<rect x="2" y="10" width="1" height="2" fill="#FF5924" opacity="0.65"/>`
-    );
+};
+
+function resolveAccentColors(accentColor) {
+  const hex = cleanHex(accentColor, "#4FD8EB");
+  const n = parseInt(hex.slice(1), 16);
+  const lum = 0.3 * ((n >> 16) & 255) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255);
+  const main = lum < 95 ? mixHex(hex, "#FFFFFF", 0.45) : hex;
+  return { C: main, L: mixHex(main, "#FFFFFF", 0.55) };
+}
+
+function auraRects(list, C, L) {
+  if (!list || !list.length) return "";
+  return list
+    .map(([x, y, w, h, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c === "C" ? C : c === "L" ? L : c}"/>`)
+    .join("");
+}
+
+function buildAuraLayers(grid, aura, accentColor) {
+  const def = aura && aura !== "none" ? AURAS[aura] : null;
+  if (!def) return { back: "", front: "" };
+  const { C, L } = resolveAccentColors(accentColor);
+  const rimBase = [];
+  const glintA = [];
+  const glintB = [];
+  for (let y = 2; y <= 19; y++) {
+    for (let x = 1; x <= 12; x++) {
+      if (grid.get(x, y)) continue;
+      if (!grid.get(x - 1, y) && !grid.get(x + 1, y) && !grid.get(x, y - 1) && !grid.get(x, y + 1)) continue;
+      const baseCol = def.rim[y < 8 ? 0 : y < 14 ? 1 : 2];
+      rimBase.push([x, y, 1, 1, baseCol]);
+      if (def.glint) {
+        const mod = (x + y) % 6;
+        if (mod === 0) glintA.push([x, y, 1, 1, "#FFFFFF"]);
+        else if (mod === 3) glintB.push([x, y, 1, 1, "#FFFFFF"]);
+      }
+    }
   }
-  if (aura === "frost") {
-    return (
-      `<rect x="3" y="5" width="12" height="13" fill="#4FD8EB" opacity="0.16"/>` +
-      `<rect x="2" y="6" width="2" height="1" fill="#CBE8FF" opacity="0.72"/>` +
-      `<rect x="13" y="5" width="1" height="2" fill="#E0F4FF" opacity="0.72"/>` +
-      `<rect x="3" y="13" width="1" height="2" fill="#80E5FF" opacity="0.65"/>` +
-      `<rect x="14" y="12" width="2" height="1" fill="#CBE8FF" opacity="0.65"/>`
-    );
-  }
-  if (aura === "arcane") {
-    return (
-      `<rect x="3" y="4" width="12" height="14" fill="#A855F7" opacity="0.19"/>` +
-      `<rect x="2" y="8" width="1" height="3" fill="#E8C7FF" opacity="0.7"/>` +
-      `<rect x="13" y="6" width="1" height="2" fill="#D8B4FE" opacity="0.75"/>` +
-      `<rect x="4" y="3" width="2" height="1" fill="#C084FC" opacity="0.72"/>` +
-      `<rect x="11" y="15" width="2" height="1" fill="#E8C7FF" opacity="0.6"/>`
-    );
-  }
-  if (aura === "holy") {
-    return (
-      `<rect x="4" y="3" width="10" height="15" fill="#FFD74A" opacity="0.15"/>` +
-      `<rect x="7" y="2" width="4" height="1" fill="#FFF7C2" opacity="0.65"/>` +
-      `<rect x="2" y="5" width="1" height="2" fill="#FFF7C2" opacity="0.7"/>` +
-      `<rect x="14" y="7" width="1" height="2" fill="#FFD74A" opacity="0.7"/>` +
-      `<rect x="3" y="11" width="1" height="1" fill="#FFF7C2" opacity="0.6"/>`
-    );
-  }
-  if (aura === "shadow") {
-    return (
-      `<rect x="2" y="12" width="14" height="6" fill="#2A1A40" opacity="0.48"/>` +
-      `<rect x="3" y="7" width="12" height="6" fill="#4C3575" opacity="0.24"/>` +
-      `<rect x="2" y="9" width="2" height="2" fill="#7B6B9E" opacity="0.5"/>` +
-      `<rect x="13" y="10" width="2" height="2" fill="#5D448A" opacity="0.5"/>`
-    );
-  }
-  if (aura === "s1_gold") {
-    return (
-      `<rect x="2" y="3" width="14" height="16" fill="#FFD74A" opacity="0.16"/>` +
-      `<rect x="4" y="2" width="10" height="18" fill="#FFF3A8" opacity="0.14"/>` +
-      `<rect x="1" y="5" width="3" height="1" fill="#FFF8CC" opacity="0.92"/>` +
-      `<rect x="2" y="4" width="1" height="3" fill="#FFD74A" opacity="0.95"/>` +
-      `<rect x="14" y="4" width="3" height="1" fill="#FFF8CC" opacity="0.92"/>` +
-      `<rect x="15" y="3" width="1" height="3" fill="#FFD74A" opacity="0.95"/>` +
-      `<rect x="1" y="13" width="2" height="1" fill="#FFD74A" opacity="0.88"/>` +
-      `<rect x="2" y="12" width="1" height="2" fill="#FF9A1F" opacity="0.85"/>` +
-      `<rect x="14" y="12" width="3" height="1" fill="#FFF8CC" opacity="0.9"/>` +
-      `<rect x="15" y="11" width="1" height="3" fill="#FF9A1F" opacity="0.85"/>` +
-      `<rect x="6" y="2" width="1" height="1" fill="#FFFFFF" opacity="0.95"/>` +
-      `<rect x="11" y="2" width="1" height="1" fill="#FFF8CC" opacity="0.9"/>` +
-      `<rect x="3" y="18" width="12" height="1" fill="#FFD74A" opacity="0.48"/>`
-    );
-  }
-  if (aura === "accent") {
-    return (
-      `<rect x="3" y="4" width="12" height="14" fill="${accentColor}" opacity="0.18"/>` +
-      `<rect x="2" y="7" width="1" height="2" fill="${accentColor}" opacity="0.7"/>` +
-      `<rect x="13" y="5" width="1" height="2" fill="${accentColor}" opacity="0.7"/>` +
-      `<rect x="4" y="16" width="10" height="1" fill="${accentColor}" opacity="0.42"/>`
-    );
-  }
-  return "";
+  const rimBaseSvg = auraRects(rimBase, C, L);
+  const rimGlintA = auraRects(glintA, C, L);
+  const rimGlintB = auraRects(glintB, C, L);
+  const floorSvg = auraRects(def.floor, C, L);
+  const aSvg = auraRects(def.a, C, L);
+  const bSvg = auraRects(def.b, C, L);
+  const faSvg = auraRects(def.fa, C, L);
+  const fbSvg = auraRects(def.fb, C, L);
+  const back =
+    rimBaseSvg +
+    (rimGlintA ? `<g class="au-a">${rimGlintA}</g>` : "") +
+    (rimGlintB ? `<g class="au-b" opacity="0">${rimGlintB}</g>` : "") +
+    `<g class="au-floor">${floorSvg}${aSvg ? `<g class="au-a">${aSvg}</g>` : ""}${bSvg ? `<g class="au-b" opacity="0">${bSvg}</g>` : ""}</g>`;
+  const front = faSvg || fbSvg
+    ? `<g class="au-floor">${faSvg ? `<g class="au-a">${faSvg}</g>` : ""}${fbSvg ? `<g class="au-b" opacity="0">${fbSvg}</g>` : ""}</g>`
+    : "";
+  return { back, front };
 }
 
 export function renderRingSvg(rarity = "uncommon") {
@@ -1142,7 +1190,7 @@ export function renderAvatarSvg(rawAvatar, weaponType = "greatsword", rarity = "
   applyOutline(g, "#0A0912");
   for (const [sx, sy, scol] of sparkles) g.set(sx, sy, scol);
 
-  const auraSvg = buildAuraSvg(av.aura, av.accentColor);
+  const auraLayers = buildAuraLayers(g, av.aura, av.accentColor);
   const shadow = `<rect x="4" y="19" width="12" height="1" fill="#080812" opacity="0.55"/>`;
-  return gridToSvg(g, "", `${auraSvg}${shadow}`, "1 2 22 18");
+  return gridToSvg(g, "", `${auraLayers.back}${shadow}`, "1 2 22 18", auraLayers.front);
 }
