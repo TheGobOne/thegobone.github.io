@@ -1187,6 +1187,25 @@
     line-height: 1.45;
   }
   .debut-banner b { color: var(--gold); }
+  .spoils-banner {
+    margin-bottom: 14px;
+    padding: 13px 16px;
+    border-radius: var(--radius);
+    background: linear-gradient(90deg, rgba(92, 232, 255, 0.14), rgba(255, 215, 74, 0.1));
+    border: 2px solid var(--cyan);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .spoils-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .spoils-title { font-weight: 800; color: var(--gold); }
+  .spoils-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
   .fusion-form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1398,7 +1417,7 @@
     gap: 4px;
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-47zbVS2boJTwHQ+BZfbqeRFDQJs1XrUBO1mD9yNthQo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-+MADW+BpdoRLCKvATGu5U4f/uimRIFHXK4RZp6UE9W8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1453,6 +1472,7 @@
   </section>
 
   <section id="appView" class="hidden">
+    <div id="bossSpoilsBanner" class="spoils-banner hidden"></div>
     <div id="fusionDebutBanner" class="debut-banner hidden"></div>
     <div id="myTrophyBanner" class="trophy-banner hidden" style="margin-bottom:14px"></div>
     <div id="starterPickerCard" class="card starter-picker-card hidden">
@@ -1837,6 +1857,7 @@
     discoveries: { discovered: [] },
     discoveredCombos: [],
     campaign: null,
+    bossSpoils: [],
     fuseConfirmKey: "",
     fuseConfirmTimer: null,
     newItemIds: new Set(),
@@ -2100,8 +2121,8 @@
           label: "Palace campaign and visuals",
           items: [
             "Battles now advance through all 8 Zelda II bosses in order, with 6 crystal palaces leading to the Great Palace (Thunderbird and Dark Link) and a live Palace Map on stream and on this site.",
-            "Losing keeps the party on the same boss, and repeated defeats on one boss gently lower its health (5% per extra try, up to 20% off) until you win.",
-            "Defeating Dark Link unlocks the new Dark Link hero aura (black and crimson pixel outline with a shadow cap and glowing eyes).",
+            "Boss health now carries over between battles, and deeper palaces grow tougher so leveling weapons, forging gear, and unlocking Tier 2 classes help break through to Dark Link. Chip battles pay Weapon XP and Shards. When a boss falls, everyone who helped damage it rolls for palace-tiered gear drops (even if offline), with bonus drop odds for fighting multiple attempts.",
+            "Everyone who helps battle Dark Link unlocks the new Dark Link hero aura when he falls (black and crimson pixel outline with a shadow cap and glowing eyes).",
             "Post-battle meters now use two screens so up to 6 players show on Damage, Healing, Blocked, and Buffs.",
             "Added this Changelog page so you can track every update.",
             "Forging a weapon now shows an Equip now button and waits to say Saved for next battle until you equip it.",
@@ -2137,7 +2158,7 @@
     const sub = document.createElement("div");
     sub.className = "campaign-sub";
     sub.textContent = p.isGreatPalace
-      ? "All 6 crystals placed. Clear the Great Palace to unlock the Dark Link aura."
+      ? "All 6 crystals placed. Help defeat Dark Link to unlock the Dark Link aura."
       : `Defeat all 6 crystal palaces to unseal the Great Palace (${camp.palaceIndex}/6 crystals lit).`;
     info.appendChild(title);
     info.appendChild(sub);
@@ -2164,8 +2185,11 @@
     if (camp.loop > 1) {
       right.appendChild(makeTag(`Loop ${camp.loop}`, "gold"));
     }
-    if (camp.bossHpCutPct > 0) {
-      right.appendChild(makeTag(`Boss HP -${camp.bossHpCutPct}%`, "blue"));
+    if (camp.hpBps < 10000) {
+      right.appendChild(makeTag(`Boss HP: ${camp.hpPctText}%`, "blue"));
+      right.appendChild(makeTag(`Attempt #${camp.attempts + 1}`, ""));
+    } else {
+      right.appendChild(makeTag("Boss HP: 100%", ""));
     }
     box.appendChild(info);
     box.appendChild(right);
@@ -2295,10 +2319,66 @@
     box.appendChild(pill);
   }
 
+  function renderBossSpoilsBanner() {
+    const box = el("bossSpoilsBanner");
+    if (!box) return;
+    const list = Array.isArray(state.bossSpoils) ? state.bossSpoils : [];
+    if (!list.length) {
+      box.classList.add("hidden");
+      clearChildren(box);
+      return;
+    }
+    clearChildren(box);
+    const head = document.createElement("div");
+    head.className = "spoils-head";
+    const title = document.createElement("span");
+    title.className = "spoils-title";
+    title.textContent = "Boss Kill Rewards";
+    const dismissBtn = document.createElement("button");
+    dismissBtn.type = "button";
+    dismissBtn.className = "btn";
+    dismissBtn.textContent = "Dismiss";
+    dismissBtn.addEventListener("click", async () => {
+      dismissBtn.disabled = true;
+      const maxAt = list.reduce((m, s) => Math.max(m, Number(s && s.at) || 0), 0);
+      try {
+        await api("/api/spoils/dismiss", { method: "POST", body: { upTo: maxAt || undefined } });
+        state.bossSpoils = [];
+        renderBossSpoilsBanner();
+      } catch {
+        dismissBtn.disabled = false;
+      }
+    });
+    head.appendChild(title);
+    head.appendChild(dismissBtn);
+    box.appendChild(head);
+
+    const ul = document.createElement("ul");
+    ul.className = "spoils-list";
+    for (const s of list) {
+      const li = document.createElement("li");
+      const n = Math.max(1, Number(s && s.attempts) || 1);
+      const bWord = n === 1 ? "battle" : "battles";
+      const pct = Math.max(25, Number(s && s.dropChancePct) || 25);
+      if (s && s.drop) {
+        const rInfo = state.catalog && state.catalog.rarities && state.catalog.rarities[s.drop.rarity];
+        const rLabel = (rInfo && rInfo.label) || s.drop.rarity;
+        li.textContent = `${s.bossName} defeated! You helped in ${n} ${bWord} (${pct}% drop odds) and won ${s.drop.name} (${rLabel}).`;
+      } else {
+        const sh = Math.max(1, Number(s && s.shards) || 2);
+        li.textContent = `${s.bossName} defeated! You helped in ${n} ${bWord} (${pct}% drop odds) and earned +${sh} bonus Weapon Shards.`;
+      }
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+    box.classList.remove("hidden");
+  }
+
   function renderApp() {
     el("userPill").classList.remove("hidden");
     el("logoutBtn").classList.remove("hidden");
     el("devBanner").classList.toggle("hidden", !state.health.devMode);
+    renderBossSpoilsBanner();
     renderTrophyBanner(el("myTrophyBanner"), getSeason1Honor(state.hero && state.hero.login), { showAuraHint: true });
     syncMainView();
 
@@ -4952,6 +5032,7 @@
       state.hero = data.hero;
       state.items = data.items;
       state.weaponSkills = data.weaponSkills;
+      state.bossSpoils = Array.isArray(data.bossSpoils) ? data.bossSpoils : [];
       state.discoveredCombos = Array.isArray(data.discoveredCombos) ? data.discoveredCombos : [];
       state.newItemIds = new Set();
       const visitNote = applyVisitSnapshot(data.hero, data.items, data.weaponSkills);
@@ -5029,6 +5110,7 @@
       state.hero = data.hero;
       state.items = data.items;
       state.weaponSkills = data.weaponSkills;
+      state.bossSpoils = Array.isArray(data.bossSpoils) ? data.bossSpoils : [];
       state.discoveredCombos = Array.isArray(data.discoveredCombos) ? data.discoveredCombos : [];
       const visitNote = applyVisitSnapshot(data.hero, data.items, data.weaponSkills);
       if (visitNote) showToast(visitNote);

@@ -86,7 +86,7 @@ export const RING_DEF = {
 
 export const RING_MODS = [
   { stat: "powerBonus", slot: "prefix", affix: "Fierce", min: 1, max: 2, unit: "flat", label: v => `+${v} Power` },
-  { stat: "bossMult", slot: "prefix", affix: "Sacred", min: 4, max: 10, unit: "pct", label: v => `+${v}% Boss Damage` },
+  { stat: "bossMult", slot: "prefix", affix: "Sacred", min: 4, max: 10, unit: "pct", label: v => `+${v}% Damage` },
   { stat: "critBonus", slot: "prefix", affix: "Shadow", min: 3, max: 8, unit: "pct", label: v => `+${v}% Crit Chance` },
   { stat: "blockBonus", slot: "prefix", affix: "Nayru's", min: 3, max: 8, unit: "pct", label: v => `+${v}% Block Chance` },
   { stat: "castHaste", slot: "suffix", affix: "of Pegasus", min: 3, max: 8, unit: "pct", label: v => `+${v}% Cast Speed` },
@@ -96,7 +96,7 @@ export const RING_MODS = [
 
 export const WEAPON_MODS = [
   { stat: "powerBonus", slot: "prefix", affix: "Fierce", min: 1, max: 4, unit: "flat", label: v => `+${v} Power`, weapons: STARTER_ORDER },
-  { stat: "bossMult", slot: "prefix", affix: "Sacred", min: 10, max: 24, unit: "pct", label: v => `+${v}% Boss Damage`, weapons: STARTER_ORDER },
+  { stat: "bossMult", slot: "prefix", affix: "Sacred", min: 10, max: 24, unit: "pct", label: v => `+${v}% Damage`, weapons: STARTER_ORDER },
   { stat: "critBonus", slot: "prefix", affix: "Shadow", min: 6, max: 16, unit: "pct", label: v => `+${v}% Crit Chance`, weapons: ["greatsword", "dagger", "staff", "bow", "flute"] },
   { stat: "dotMult", slot: "prefix", affix: "Din's", min: 12, max: 28, unit: "pct", label: v => `+${v}% Burn & Poison`, weapons: ["dagger", "staff"] },
   { stat: "healMult", slot: "prefix", affix: "Farore's", min: 10, max: 26, unit: "pct", label: v => `+${v}% Healing`, weapons: ["sceptre"] },
@@ -788,31 +788,85 @@ export function pickAutoStarterSkill(weaponType, joined) {
 }
 
 export const PALACES = [
-  { index: 0, num: 1, bossId: "horsehead", bossName: "Horsehead", palaceName: "Parapa Palace", shortLabel: "Palace 1", isGreatPalace: false, sprite: "Horsehead.gif", guardSprite: "Tinsuit.gif", level: 3 },
-  { index: 1, num: 2, bossId: "helmethead", bossName: "Helmethead", palaceName: "Midoro Palace", shortLabel: "Palace 2", isGreatPalace: false, sprite: "Helmethead.gif", guardSprite: "Red Stalfos.gif", level: 4 },
-  { index: 2, num: 3, bossId: "rebonack", bossName: "Rebonack", palaceName: "Island Palace", shortLabel: "Palace 3", isGreatPalace: false, sprite: "Rebonack.gif", guardSprite: "Orange Iron Knuckle.gif", level: 5 },
-  { index: 3, num: 4, bossId: "carock", bossName: "Carock", palaceName: "Maze Palace", shortLabel: "Palace 4", isGreatPalace: false, sprite: "Carock.gif", guardSprite: "Wizzrobe.gif", level: 5 },
-  { index: 4, num: 5, bossId: "gooma", bossName: "Gooma", palaceName: "Ocean Palace", shortLabel: "Palace 5", isGreatPalace: false, sprite: "Gooma.gif", guardSprite: "Red Daira.gif", level: 6 },
-  { index: 5, num: 6, bossId: "barba", bossName: "Barba", palaceName: "Three-Eye Rock", shortLabel: "Palace 6", isGreatPalace: false, sprite: "Barba.gif", guardSprite: "Red Fokka.gif", level: 7 },
-  { index: 6, num: 7, bossId: "thunderbird", bossName: "Thunderbird", palaceName: "Great Palace", shortLabel: "Great Palace", isGreatPalace: true, sprite: "Thunderbird.gif", guardSprite: "Blue Fokka.gif", level: 8 },
-  { index: 7, num: 8, bossId: "dark_link", bossName: "Dark Link", palaceName: "Great Palace", shortLabel: "Great Palace", isGreatPalace: true, sprite: "Dark Link.gif", guardSprite: "Blue Iron Knuckle.gif", level: 8 }
+  { index: 0, num: 1, bossId: "horsehead", bossName: "Horsehead", palaceName: "Parapa Palace", shortLabel: "Palace 1", isGreatPalace: false, sprite: "Horsehead.gif", guardSprite: "Tinsuit.gif", level: 3, hpMult: 4.5, minLv: 1.0, minGear: 0.00, minTier2: 0.00, atkMult: 1.06, dropWeights: [["uncommon", 75], ["rare", 25]] },
+  { index: 1, num: 2, bossId: "helmethead", bossName: "Helmethead", palaceName: "Midoro Palace", shortLabel: "Palace 2", isGreatPalace: false, sprite: "Helmethead.gif", guardSprite: "Red Stalfos.gif", level: 4, hpMult: 5.2, minLv: 3.0, minGear: 0.05, minTier2: 0.00, atkMult: 1.09, dropWeights: [["uncommon", 75], ["rare", 25]] },
+  { index: 2, num: 3, bossId: "rebonack", bossName: "Rebonack", palaceName: "Island Palace", shortLabel: "Palace 3", isGreatPalace: false, sprite: "Rebonack.gif", guardSprite: "Orange Iron Knuckle.gif", level: 5, hpMult: 6.0, minLv: 5.0, minGear: 0.12, minTier2: 0.00, atkMult: 1.12, dropWeights: [["uncommon", 60], ["rare", 35], ["epic", 5]] },
+  { index: 3, num: 4, bossId: "carock", bossName: "Carock", palaceName: "Maze Palace", shortLabel: "Palace 4", isGreatPalace: false, sprite: "Carock.gif", guardSprite: "Wizzrobe.gif", level: 5, hpMult: 6.5, minLv: 6.5, minGear: 0.18, minTier2: 0.00, atkMult: 1.14, dropWeights: [["uncommon", 60], ["rare", 35], ["epic", 5]] },
+  { index: 4, num: 5, bossId: "gooma", bossName: "Gooma", palaceName: "Ocean Palace", shortLabel: "Palace 5", isGreatPalace: false, sprite: "Gooma.gif", guardSprite: "Red Daira.gif", level: 6, hpMult: 7.0, minLv: 7.5, minGear: 0.25, minTier2: 0.05, atkMult: 1.16, dropWeights: [["uncommon", 50], ["rare", 38], ["epic", 12]] },
+  { index: 5, num: 6, bossId: "barba", bossName: "Barba", palaceName: "Three-Eye Rock", shortLabel: "Palace 6", isGreatPalace: false, sprite: "Barba.gif", guardSprite: "Red Fokka.gif", level: 7, hpMult: 7.0, minLv: 8.0, minGear: 0.30, minTier2: 0.15, atkMult: 1.16, dropWeights: [["uncommon", 50], ["rare", 38], ["epic", 12]] },
+  { index: 6, num: 7, bossId: "thunderbird", bossName: "Thunderbird", palaceName: "Great Palace", shortLabel: "Great Palace", isGreatPalace: true, sprite: "Thunderbird.gif", guardSprite: "Blue Fokka.gif", level: 8, hpMult: 7.0, minLv: 8.5, minGear: 0.38, minTier2: 0.28, atkMult: 1.17, dropWeights: [["uncommon", 35], ["rare", 45], ["epic", 20]] },
+  { index: 7, num: 8, bossId: "dark_link", bossName: "Dark Link", palaceName: "Great Palace", shortLabel: "Great Palace", isGreatPalace: true, sprite: "Dark Link.gif", guardSprite: "Blue Iron Knuckle.gif", level: 8, hpMult: 10.2, minLv: 9.5, minGear: 0.48, minTier2: 0.50, atkMult: 1.19, dropWeights: [["uncommon", 35], ["rare", 45], ["epic", 20]] }
 ];
+
+export function formatBossHpPct(bps) {
+  const clean = Math.max(0, Math.min(10000, Math.floor(Number(bps) || 0)));
+  if (clean <= 0) return "0";
+  if (clean < 1000) return (clean / 100).toFixed(1);
+  return String(Math.round(clean / 100));
+}
 
 export function campaignView(raw = null) {
   const stage = Math.max(0, Math.floor(Number(raw && raw.stage) || 0));
-  const wipes = Math.max(0, Math.floor(Number(raw && raw.wipes) || 0));
+  const rawBps = raw && raw.hpBps !== undefined && raw.hpBps !== null && Number.isFinite(Number(raw.hpBps))
+    ? Number(raw.hpBps)
+    : 10000;
+  const hpBps = Math.max(1, Math.min(10000, Math.floor(rawBps)));
+  const attempts = Math.max(0, Math.floor(Number(raw && (raw.attempts ?? raw.wipes)) || 0));
   const palaceIndex = stage % PALACES.length;
   const clears = Math.floor(stage / PALACES.length);
-  const bossHpMult = wipes >= 2 ? Math.max(0.80, Math.round((1 - (wipes - 1) * 0.05) * 100) / 100) : 1;
   return {
     stage,
-    wipes,
+    hpBps,
+    hpPct: Math.max(1, Math.round(hpBps / 100)),
+    hpPctText: formatBossHpPct(hpBps),
+    attempts,
     palaceIndex,
     clears,
     loop: clears + 1,
     palace: PALACES[palaceIndex],
-    bossHpMult,
-    bossHpCutPct: Math.round((1 - bossHpMult) * 100),
     updatedAt: Number(raw && raw.updatedAt) || 0
   };
+}
+
+export function bossKillDropChance(attemptsOnBoss = 1) {
+  const n = Math.max(1, Math.floor(Number(attemptsOnBoss) || 1));
+  return Math.min(0.5, 0.25 + 0.05 * (n - 1));
+}
+
+export function rollCampaignDrop({
+  weights = null,
+  preferredType = null,
+  allowedWeaponTypes = STARTER_ORDER,
+  ringChance = 0.25,
+  rng = Math.random,
+  idPrefix = "drop"
+} = {}) {
+  const table = Array.isArray(weights) && weights.length
+    ? weights
+    : [["uncommon", 60], ["rare", 30], ["epic", 10]];
+  const total = table.reduce((sum, pair) => sum + (Number(pair[1]) || 0), 0);
+  let chosenRarity = table[0][0];
+  let roll = rng() * (total || 1);
+  for (const [val, weight] of table) {
+    roll -= Number(weight) || 0;
+    if (roll <= 0) {
+      chosenRarity = val;
+      break;
+    }
+  }
+  if (rng() < ringChance) {
+    return createRolledRing({ rarity: chosenRarity, rng, idPrefix });
+  }
+  const pool = Array.isArray(allowedWeaponTypes) && allowedWeaponTypes.length
+    ? allowedWeaponTypes.filter(t => getWeaponType(t))
+    : STARTER_ORDER;
+  const validPool = pool.length ? pool : STARTER_ORDER;
+  let chosenType;
+  if (preferredType && validPool.includes(preferredType)) {
+    const others = validPool.filter(t => t !== preferredType);
+    chosenType = others.length && rng() >= 0.4 ? others[Math.floor(rng() * others.length)] : preferredType;
+  } else {
+    chosenType = validPool[Math.floor(rng() * validPool.length)];
+  }
+  return createRolledWeapon({ weaponType: chosenType, rarity: chosenRarity, rng, idPrefix });
 }
