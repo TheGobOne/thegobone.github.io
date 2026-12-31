@@ -165,7 +165,7 @@ export const AVATAR_OPTIONS = {
     { id: "arcane", label: "Arcane" },
     { id: "holy", label: "Radiant" },
     { id: "shadow", label: "Shadow Lurker" },
-    { id: "accent", label: "Accent Aura" },
+    { id: "accent", label: "Custom Aura" },
     { id: "s1_gold", label: "Champion Sparkle", legacyTier: "podium" }
   ]
 };
@@ -195,12 +195,14 @@ function hashSeed(seed) {
 
 export function defaultAvatar(seed = "hero") {
   const h = hashSeed(seed);
+  const accentColor = AVATAR_OPTIONS.accentColors[(h >>> 15) % AVATAR_OPTIONS.accentColors.length].hex;
   return {
     skin: AVATAR_OPTIONS.skins[h % 6].hex,
     hat: AVATAR_OPTIONS.hats[(h >>> 3) % 12].id,
     hairColor: AVATAR_OPTIONS.hairColors[(h >>> 7) % AVATAR_OPTIONS.hairColors.length].hex,
     armorColor: AVATAR_OPTIONS.armorColors[(h >>> 11) % AVATAR_OPTIONS.armorColors.length].hex,
-    accentColor: AVATAR_OPTIONS.accentColors[(h >>> 15) % AVATAR_OPTIONS.accentColors.length].hex,
+    accentColor,
+    capeColor: accentColor,
     eyeColor: "#14111E",
     cape: AVATAR_OPTIONS.capes[(h >>> 19) % 4].id,
     eyes: AVATAR_OPTIONS.eyes[(h >>> 22) % 5].id,
@@ -217,12 +219,14 @@ export function sanitizeAvatar(raw, fallbackSeed = "hero", opts = null) {
   if (opts && opts.enforceUnlocks && aura === "s1_gold" && !canUseChampionAura(opts.login || fallbackSeed)) {
     aura = "none";
   }
+  const accentColor = cleanHex(raw.accentColor, base.accentColor);
   return {
     skin: cleanHex(raw.skin, base.skin),
     hat: VALID_HATS.has(raw.hat) ? raw.hat : base.hat,
     hairColor: cleanHex(raw.hairColor, base.hairColor),
     armorColor: cleanHex(raw.armorColor, base.armorColor),
-    accentColor: cleanHex(raw.accentColor, base.accentColor),
+    accentColor,
+    capeColor: cleanHex(raw.capeColor, accentColor),
     eyeColor: cleanHex(raw.eyeColor, "#14111E"),
     cape: VALID_CAPES.has(raw.cape) ? raw.cape : base.cape,
     eyes: VALID_EYES.has(raw.eyes) ? raw.eyes : base.eyes,
@@ -820,7 +824,8 @@ export function renderAvatarSvg(rawAvatar, weaponType = "greatsword", rarity = "
   const hairShade = mixHex(av.hairColor, "#0B0A14", 0.3);
   const armorLight = mixHex(av.armorColor, "#FFFFFF", 0.16);
   const armorShade = mixHex(av.armorColor, "#0B0A14", 0.26);
-  const capeShade = mixHex(av.accentColor, "#0B0A14", 0.28);
+  const capeColor = av.capeColor || av.accentColor;
+  const capeShade = mixHex(capeColor, "#0B0A14", 0.28);
   const accentShade = mixHex(av.accentColor, "#0B0A14", 0.28);
   const skinShade = mixHex(av.skin, "#3A2218", 0.18);
   const skinBlush = mixHex(av.skin, "#FF6B7A", 0.45);
@@ -845,31 +850,31 @@ export function renderAvatarSvg(rawAvatar, weaponType = "greatsword", rarity = "
 
   // Back / cape rendered behind the hero body
   if (av.cape === "short") {
-    g.rect(1 + ox, 9 + yOff + oy, 2, 4, av.accentColor);
+    g.rect(1 + ox, 9 + yOff + oy, 2, 4, capeColor);
     g.rect(0 + ox, 10 + yOff + oy, 1, 3, capeShade);
     g.rect(1 + ox, 12 + yOff + oy, 2, 1, capeShade);
   } else if (av.cape === "long") {
     const ch = state === "low" ? 6 : 7;
-    g.rect(1 + ox, 9 + yOff + oy, 2, ch, av.accentColor);
+    g.rect(1 + ox, 9 + yOff + oy, 2, ch, capeColor);
     g.rect(0 + ox, 10 + yOff + oy, 1, ch - 1, capeShade);
     g.rect(1 + ox, 9 + yOff + ch - 1 + oy, 2, 1, "#2A2B36");
   } else if (av.cape === "royal") {
     const ch = state === "low" ? 6 : 7;
-    g.rect(0 + ox, 9 + yOff + oy, 3, ch, av.accentColor);
+    g.rect(0 + ox, 9 + yOff + oy, 3, ch, capeColor);
     g.rect(0 + ox, 11 + yOff + oy, 1, ch - 2, capeShade);
     g.rect(0 + ox, 9 + yOff + oy, 3, 1, "#F2F7EE");
     g.rect(0 + ox, 9 + yOff + ch - 1 + oy, 3, 1, "#FFD74A");
     g.rect(3 + ox, 9 + yOff + oy, 6, 1, "#FFD74A");
   } else if (av.cape === "tattered") {
     const ch = state === "low" ? 5 : 7;
-    g.rect(1 + ox, 9 + yOff + oy, 2, ch - 1, av.accentColor);
+    g.rect(1 + ox, 9 + yOff + oy, 2, ch - 1, capeColor);
     g.rect(0 + ox, 10 + yOff + oy, 1, ch - 2, capeShade);
     g.set(0 + ox, 9 + yOff + ch - 1 + oy, capeShade);
     g.set(2 + ox, 9 + yOff + ch - 1 + oy, capeShade);
   } else if (av.cape === "scarf") {
-    g.rect(1 + ox, 9 + yOff + oy, 2, 1, av.accentColor);
+    g.rect(1 + ox, 9 + yOff + oy, 2, 1, capeColor);
     g.rect(0 + ox, 10 + yOff + oy, 2, 1, capeShade);
-    g.rect(0 + ox, 11 + yOff + oy, 1, 2, av.accentColor);
+    g.rect(0 + ox, 11 + yOff + oy, 1, 2, capeColor);
   } else if (av.cape === "angel") {
     g.rect(0 + ox, 6 + yOff + oy, 2, 4, "#F2F7EE");
     g.rect(1 + ox, 5 + yOff + oy, 1, 6, "#FFFFFF");
@@ -883,7 +888,7 @@ export function renderAvatarSvg(rawAvatar, weaponType = "greatsword", rarity = "
     g.set(1 + ox, 11 + yOff + oy, "#24192B");
   } else if (av.cape === "fairy") {
     g.rect(0 + ox, 6 + yOff + oy, 2, 3, "#A8F0FF");
-    g.rect(1 + ox, 7 + yOff + oy, 2, 3, av.accentColor);
+    g.rect(1 + ox, 7 + yOff + oy, 2, 3, capeColor);
     g.set(0 + ox, 7 + yOff + oy, "#FFFFFF");
     g.rect(1 + ox, 11 + yOff + oy, 2, 2, "#D6F7FF");
   } else if (av.cape === "quiver") {
@@ -896,7 +901,7 @@ export function renderAvatarSvg(rawAvatar, weaponType = "greatsword", rarity = "
     const poleTop = state === "low" ? 2 : 1;
     g.rect(1 + ox, poleTop + yOff + oy, 1, 12 - poleTop, "#8B5E3C");
     g.set(1 + ox, poleTop + yOff + oy, "#FFD74A");
-    g.rect(0 + ox, poleTop + 1 + yOff + oy, 2, 4, av.accentColor);
+    g.rect(0 + ox, poleTop + 1 + yOff + oy, 2, 4, capeColor);
     g.rect(0 + ox, poleTop + 2 + yOff + oy, 1, 1, "#FFD74A");
     g.set(0 + ox, poleTop + 5 + yOff + oy, capeShade);
   }
@@ -1027,8 +1032,8 @@ export function renderAvatarSvg(rawAvatar, weaponType = "greatsword", rarity = "
 
   if (av.cape === "royal") g.rect(3 + ox, 9 + yOff + oy, 6, 1, "#FFD74A");
   if (av.cape === "scarf") {
-    g.rect(3 + ox, 9 + yOff + oy, 6, 1, av.accentColor);
-    g.rect(4 + ox, 10 + yOff + oy, 1, 2, av.accentColor);
+    g.rect(3 + ox, 9 + yOff + oy, 6, 1, capeColor);
+    g.rect(4 + ox, 10 + yOff + oy, 1, 2, capeColor);
   }
 
   // Reaching right arm

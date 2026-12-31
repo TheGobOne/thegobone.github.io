@@ -1280,7 +1280,7 @@
   .hat-btn.legacy-opt { border-color: rgba(255, 215, 74, 0.55); color: #FFE47A; }
   #inspectName { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-JjIBRMCtLZoEQ5nPoFjlEEwwn/EuC6H+ayTKFFJ27FE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-5vw/w1cLIcjlBbI309CT32TYXGYZjRZzjjxy9vImUzo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1422,7 +1422,8 @@
             <div class="av-row"><span class="av-label">Skin</span><div id="avSkin" class="av-opts"></div></div>
             <div class="av-row"><span class="av-label">Hair / Hat</span><div id="avHair" class="av-opts"></div></div>
             <div class="av-row"><span class="av-label">Armor</span><div id="avArmor" class="av-opts"></div></div>
-            <div class="av-row"><span class="av-label">Accent / Cape</span><div id="avAccent" class="av-opts"></div></div>
+            <div class="av-row"><span class="av-label">Cape</span><div id="avCapeColor" class="av-opts"></div></div>
+            <div class="av-row"><span class="av-label">Aura</span><div id="avAccent" class="av-opts"></div></div>
             <div class="av-row"><span class="av-label">Eye Color</span><div id="avEyeColor" class="av-opts"></div></div>
           </div>
         </div>
@@ -4250,7 +4251,7 @@
     const fillSwatches = (id, list, field) => {
       const box = el(id);
       clearChildren(box);
-      const curHex = String(cur[field] || "").toUpperCase();
+      const curHex = String(cur[field] || (field === "capeColor" ? cur.accentColor : "") || "").toUpperCase();
       for (const sw of list) {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -4297,6 +4298,7 @@
     fillSwatches("avSkin", AVATAR_OPTIONS.skins, "skin");
     fillSwatches("avHair", AVATAR_OPTIONS.hairColors, "hairColor");
     fillSwatches("avArmor", AVATAR_OPTIONS.armorColors, "armorColor");
+    fillSwatches("avCapeColor", AVATAR_OPTIONS.accentColors, "capeColor");
     fillSwatches("avAccent", AVATAR_OPTIONS.accentColors, "accentColor");
     fillSwatches("avEyeColor", AVATAR_OPTIONS.eyeColors, "eyeColor");
   }
@@ -4374,6 +4376,7 @@
       armorColor: pick(AVATAR_OPTIONS.armorColors).hex,
       skin: pick(AVATAR_OPTIONS.skins).hex,
       accentColor: pick(AVATAR_OPTIONS.accentColors).hex,
+      capeColor: pick(AVATAR_OPTIONS.accentColors).hex,
       eyeColor: pick(AVATAR_OPTIONS.eyeColors).hex
     });
   });
