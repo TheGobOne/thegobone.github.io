@@ -1575,7 +1575,7 @@
     gap: 6px;
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-/YJL9rFZyeKEWdfQL+btsoGuvLUj++Zekz71KnnYe08='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-c2VGDzoKcjexclnwr7rAFsgvbpYBFXTUkzbr+9CpRCM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -2017,7 +2017,7 @@
 <script type="module">
   import { AVATAR_OPTIONS, defaultAvatar, renderAvatarSvg, renderRingSvg, renderWeaponSvg, registerWeaponSprites } from "./shared/avatar.mjs";
   import { canUseChampionAura, getSeason1Honor, renderLegacyIconSvg } from "./shared/legacy.mjs";
-  import { DOUBLE_MASTERY_XP, FORMATION_ORDER, PALACES, campaignView, formatModLabel, getRegisteredTier2Order, isRingType, isTier2WeaponType, lowestRarity, registerTier2Catalog } from "./shared/catalog.mjs";
+  import { DOUBLE_MASTERY_XP, FORMATION_ORDER, PALACES, campaignView, formatModLabel, getRegisteredTier2Order, isRingType, isTier2WeaponType, lowestRarity, readableNameColor, registerTier2Catalog } from "./shared/catalog.mjs";
 
   // Set window.S2_API_BASE when hosting this page on GitHub Pages against a Cloudflare Worker.
   const API_BASE = (window.S2_API_BASE || "").replace(/\/$/, "");
@@ -3625,7 +3625,7 @@
         top.className = "trade-card-top";
         const who = document.createElement("span");
         who.textContent = `From ${tradePlayerLabel(offer.from)}`;
-        who.style.color = (offer.from && offer.from.color) || "#F4F5F8";
+        who.style.color = readableNameColor(offer.from && offer.from.color, "#F4F5F8");
         const right = document.createElement("div");
         right.className = "w-badges";
         if (!offer.requestedItemId) right.appendChild(makeTag("GIFT", "mastered"));
@@ -3698,7 +3698,7 @@
         top.className = "trade-card-top";
         const who = document.createElement("span");
         who.textContent = `To ${tradePlayerLabel(offer.to)}`;
-        who.style.color = (offer.to && offer.to.color) || "#F4F5F8";
+        who.style.color = readableNameColor(offer.to && offer.to.color, "#F4F5F8");
         const right = document.createElement("div");
         right.className = "w-badges";
         if (!offer.requestedItemId) right.appendChild(makeTag("GIFT", "mastered"));
@@ -4334,7 +4334,7 @@
       nameRow.className = "roster-name-row";
       const nm = document.createElement("span");
       nm.className = "roster-name";
-      nm.style.color = h.color || "#F4F5F8";
+      nm.style.color = readableNameColor(h.color, "#F4F5F8");
       nm.textContent = h.heroName || h.displayName || h.login;
       nameRow.appendChild(nm);
       if (honor && honor.rank <= 10) nameRow.appendChild(makeLegacyBadge(honor));
@@ -4532,7 +4532,7 @@
       inspName.appendChild(icon);
     }
     inspName.appendChild(document.createTextNode(hero.heroName || hero.displayName || hero.login));
-    inspName.style.color = hero.color || "#FFD74A";
+    inspName.style.color = readableNameColor(hero.color, "#FFD74A");
     renderTrophyBanner(el("inspectTrophyBanner"), honor);
     el("inspectSub").textContent = hero.heroName
       ? `Twitch: @${hero.login} · ${hero.battles} ${hero.battles === 1 ? "battle" : "battles"}`
@@ -5848,7 +5848,7 @@
       const top = document.createElement("div");
       top.className = "score-top";
       const name = document.createElement("span");
-      name.style.color = h.color;
+      name.style.color = readableNameColor(h.color, "#F4F5F8");
       name.textContent = h.displayName;
       top.appendChild(name);
       top.appendChild(makeTag(h.down ? "DOWN" : h.tag, h.down ? "loss" : ""));

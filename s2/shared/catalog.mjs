@@ -870,3 +870,34 @@ export function rollCampaignDrop({
   }
   return createRolledWeapon({ weaponType: chosenType, rarity: chosenRarity, rng, idPrefix });
 }
+
+export function readableNameColor(hex, fallback = "#F4F0E6") {
+  if (typeof hex !== "string") return fallback;
+  const clean = hex.trim().replace(/^#/, "");
+  const full = clean.length === 3
+    ? clean.replace(/(.)/g, "$1$1")
+    : clean.length === 6 ? clean : "";
+  if (!/^[0-9a-f]{6}$/i.test(full)) return fallback;
+  let r = parseInt(full.slice(0, 2), 16);
+  let g = parseInt(full.slice(2, 4), 16);
+  let b = parseInt(full.slice(4, 6), 16);
+  const minLum = 158;
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+  if (lum >= minLum) return `#${full.toUpperCase()}`;
+  const maxCh = Math.max(r, g, b);
+  if (maxCh > 0 && maxCh < 225) {
+    const boost = Math.min(225 / maxCh, minLum / Math.max(1, lum));
+    r = Math.min(255, Math.round(r * boost));
+    g = Math.min(255, Math.round(g * boost));
+    b = Math.min(255, Math.round(b * boost));
+  }
+  const lum2 = 0.299 * r + 0.587 * g + 0.114 * b;
+  if (lum2 < minLum) {
+    const t = (minLum - lum2) / Math.max(1, 255 - lum2);
+    r = Math.round(r + (255 - r) * t);
+    g = Math.round(g + (255 - g) * t);
+    b = Math.round(b + (255 - b) * t);
+  }
+  const toHex = v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, "0").toUpperCase();
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
