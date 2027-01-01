@@ -989,7 +989,19 @@
     justify-content: space-between;
     gap: 10px;
   }
-  .roster-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .roster-head-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+  .roster-count-pill {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    padding: 6px 14px;
+  }
   .roster-controls {
     display: flex;
     flex-wrap: wrap;
@@ -1010,26 +1022,29 @@
     grid-column: 1 / -1;
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-top: 8px;
-    padding-bottom: 4px;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding-bottom: 6px;
     border-bottom: 1px solid var(--border);
   }
   .roster-class-sep:first-child { margin-top: 0; }
   .roster-class-sep-title {
     font-family: "VT323", monospace;
-    font-size: 24px;
+    font-size: 28px;
+    font-weight: 700;
     line-height: 1;
     letter-spacing: 0.03em;
   }
   .roster-class-sep-count {
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 700;
-    color: var(--muted);
+    color: var(--text);
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 999px;
-    padding: 2px 9px;
+    padding: 4px 14px;
+    margin-left: auto;
   }
   .roster-card {
     text-align: left;
@@ -1803,11 +1818,11 @@
   <section id="rosterView" class="hidden">
     <div class="card">
       <div class="roster-head">
-        <div class="roster-title-row">
-          <h2 style="margin:0">Hero Roster</h2>
-          <span id="rosterCount" class="chip">0 heroes</span>
+        <h2 style="margin:0">Hero Roster</h2>
+        <div class="roster-head-right">
+          <span id="rosterCount" class="chip roster-count-pill">0 heroes</span>
+          <button id="rosterRefreshBtn" class="btn" type="button" style="padding:7px 14px;font-size:13px">Refresh roster</button>
         </div>
-        <button id="rosterRefreshBtn" class="btn" type="button" style="padding:6px 12px;font-size:12px">Refresh roster</button>
       </div>
       <p class="sub" style="margin-top:6px">Browse every Season 2 hero. Click any hero to view their equipped gear, skill, weapon mastery, and extra tradable items.</p>
       <div class="roster-controls">
