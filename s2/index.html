@@ -1435,7 +1435,7 @@
     gap: 4px;
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-/Z5jhtXUqUvHy96aGNWExpCJZyZA4/faL0IJIGcjrdY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-l7x3sHXfEaIGJ/8V54Csxw/AwMioQ5Ka6Ts16ys3Ii4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1858,7 +1858,7 @@
 <script type="module">
   import { AVATAR_OPTIONS, defaultAvatar, renderAvatarSvg, renderRingSvg, renderWeaponSvg, registerWeaponSprites } from "./shared/avatar.mjs";
   import { canUseChampionAura, getSeason1Honor, renderLegacyIconSvg } from "./shared/legacy.mjs";
-  import { DOUBLE_MASTERY_XP, PALACES, campaignView, formatModLabel, getRegisteredTier2Order, isRingType, isTier2WeaponType, lowestRarity, registerTier2Catalog } from "./shared/catalog.mjs";
+  import { DOUBLE_MASTERY_XP, FORMATION_ORDER, PALACES, campaignView, formatModLabel, getRegisteredTier2Order, isRingType, isTier2WeaponType, lowestRarity, registerTier2Catalog } from "./shared/catalog.mjs";
 
   // Set window.S2_API_BASE when hosting this page on GitHub Pages against a Cloudflare Worker.
   const API_BASE = (window.S2_API_BASE || "").replace(/\/$/, "");
@@ -3886,6 +3886,10 @@
     }
   }
 
+  function classFormationRank(type) {
+    return Object.prototype.hasOwnProperty.call(FORMATION_ORDER, type) ? FORMATION_ORDER[type] : -1;
+  }
+
   function populateRosterClassFilter() {
     const sel = el("rosterClassFilter");
     if (!sel || !state.catalog) return;
@@ -3895,7 +3899,10 @@
     allOpt.value = "all";
     allOpt.textContent = "All classes";
     sel.appendChild(allOpt);
-    for (const type of state.catalog.starterOrder) {
+    const starterByFormation = [...state.catalog.starterOrder].sort(
+      (a, b) => classFormationRank(b) - classFormationRank(a)
+    );
+    for (const type of starterByFormation) {
       const def = state.catalog.weapons[type];
       const opt = document.createElement("option");
       opt.value = type;
@@ -3903,10 +3910,15 @@
       sel.appendChild(opt);
     }
     const discSet = new Set(((state.discoveries && state.discoveries.discovered) || []).map(d => d.weaponType));
-    for (const type of getRegisteredTier2Order()) {
-      if (!discSet.has(type)) continue;
+    const tier2ByFormation = getRegisteredTier2Order()
+      .filter(type => discSet.has(type) && state.catalog.weapons[type])
+      .sort((a, b) => {
+        const aDef = state.catalog.weapons[a];
+        const bDef = state.catalog.weapons[b];
+        return classFormationRank(b) - classFormationRank(a) || aDef.className.localeCompare(bDef.className);
+      });
+    for (const type of tier2ByFormation) {
       const def = state.catalog.weapons[type];
-      if (!def) continue;
       const opt = document.createElement("option");
       opt.value = type;
       opt.textContent = `${def.className} (${def.weaponName}) [T2]`;
@@ -4009,11 +4021,18 @@
         return bLv - aLv || bXp - aXp || (b.battles || 0) - (a.battles || 0);
       }
       if (sortMode === "class") {
-        const aCls = heroWeaponDef(a.weapon).className;
-        const bCls = heroWeaponDef(b.weapon).className;
+        const aDef = heroWeaponDef(a.weapon);
+        const bDef = heroWeaponDef(b.weapon);
+        const aRank = classFormationRank(aDef.type);
+        const bRank = classFormationRank(bDef.type);
         const aName = (a.heroName || a.displayName || a.login || "").toLowerCase();
         const bName = (b.heroName || b.displayName || b.login || "").toLowerCase();
-        return aCls.localeCompare(bCls) || (b.battles || 0) - (a.battles || 0) || aName.localeCompare(bName);
+        return (
+          bRank - aRank ||
+          aDef.className.localeCompare(bDef.className) ||
+          (b.battles || 0) - (a.battles || 0) ||
+          aName.localeCompare(bName)
+        );
       }
       if (sortMode === "tradable") {
         const aBag = Number(a.bagCount) || 0;
