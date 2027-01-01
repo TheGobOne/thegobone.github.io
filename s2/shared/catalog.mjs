@@ -150,7 +150,7 @@ export const WEAPONS = {
       {
         id: "bastion_oath",
         name: "Bastion Oath",
-        unlockLevel: 10,
+        unlockLevel: 8,
         tags: ["Mastery", "Party"],
         castTime: 3.0,
         summary: "Slams the boss while activating Taunt, Block, and party Aegis at once."
@@ -200,7 +200,7 @@ export const WEAPONS = {
       {
         id: "titans_edge",
         name: "Titan's Edge",
-        unlockLevel: 10,
+        unlockLevel: 8,
         tags: ["Mastery", "Burst"],
         castTime: 3.1,
         summary: "Colossal two-handed strike with boosted crit chance and execute bonus."
@@ -250,7 +250,7 @@ export const WEAPONS = {
       {
         id: "venom_detonate",
         name: "Venom Detonate",
-        unlockLevel: 10,
+        unlockLevel: 8,
         tags: ["Mastery", "Poison"],
         castTime: 2.2,
         summary: "Adds poison and erupts for bonus damage per poison stack on the boss."
@@ -300,7 +300,7 @@ export const WEAPONS = {
       {
         id: "meteor_storm",
         name: "Meteor Storm",
-        unlockLevel: 10,
+        unlockLevel: 8,
         tags: ["Mastery", "Fire"],
         castTime: 3.1,
         summary: "Calls down three fiery meteors that inflict a heavy burn."
@@ -350,7 +350,7 @@ export const WEAPONS = {
       {
         id: "starfall_volley",
         name: "Starfall Volley",
-        unlockLevel: 10,
+        unlockLevel: 8,
         tags: ["Mastery", "Volley"],
         castTime: 2.8,
         summary: "Fires five rapid arrows with boosted critical chance on every shot."
@@ -400,7 +400,7 @@ export const WEAPONS = {
       {
         id: "divine_chorus",
         name: "Divine Chorus",
-        unlockLevel: 10,
+        unlockLevel: 8,
         tags: ["Mastery", "Heal"],
         castTime: 2.9,
         summary: "Radiant wave that heals up to five allies and wards the most hurt hero."
@@ -450,7 +450,7 @@ export const WEAPONS = {
       {
         id: "grand_finale",
         name: "Grand Finale",
-        unlockLevel: 10,
+        unlockLevel: 8,
         tags: ["Mastery", "Combo"],
         castTime: 3.2,
         summary: "Activates War Song and triggers two allies to fire their skills."

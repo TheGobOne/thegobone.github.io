@@ -1575,7 +1575,7 @@
     gap: 6px;
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-c2VGDzoKcjexclnwr7rAFsgvbpYBFXTUkzbr+9CpRCM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-sn+MUFHZFaFwpLq28BICk81IXAl8QgGvof0lTZUfQpA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1607,7 +1607,7 @@
     <div class="login-grid">
       <div class="card" style="margin-top:0">
         <h2>Log in to manage gear</h2>
-        <p class="sub">Every viewer starts with 7 weapons and 3 starter skills on each weapon, plus unlockable Lv 5 and Lv 10 skills. Your choices apply to your next battle automatically.</p>
+        <p class="sub">Every viewer starts with 7 weapons and 3 starter skills on each weapon, plus unlockable Lv 5 and Lv 8 skills. Your choices apply to your next battle automatically.</p>
         <div id="starterPreview" class="starter-chips"></div>
         <button id="twitchLoginBtn" class="btn btn-primary" type="button">Log in with Twitch</button>
         <p class="login-trust">You sign in on official Twitch.tv. We never see your password, and we ask for no account permissions (no email, chat, or account access). We only save your public Twitch name, ID, and chat color with your game progress. Disconnect anytime in Twitch Settings &gt; Connections.</p>
@@ -1774,7 +1774,7 @@
 
       <div class="card">
         <h2 id="skillHeading">Main skill</h2>
-        <p class="sub">3 starter skills are unlocked at Lv 1. Reach Lv 5 and Lv 10 on this weapon to unlock more. Click a skill to equip it.</p>
+        <p class="sub">3 starter skills are unlocked at Lv 1. Reach Lv 5 and Lv 8 on this weapon to unlock more. Click a skill to equip it.</p>
         <div id="skillList" class="skill-list"></div>
       </div>
     </div>
@@ -2706,11 +2706,23 @@
     el("statSkill").textContent = skill.name;
     el("statSkillTags").textContent = skill.tags.join(" · ");
 
-    el("statMastery").textContent = m.mastered ? "MASTERED" : `LV ${m.level} / ${state.catalog.maxWeaponLevel}`;
-    el("statMastery").style.color = m.mastered ? "#FFD700" : "#F2F7EE";
-    el("statMasteryBar").classList.toggle("mastered", m.mastered);
-    el("statMasteryBar").firstElementChild.style.width = `${m.pct}%`;
-    el("statMasteryMeta").textContent = m.mastered ? `${m.xp} weapon XP` : `${m.xp} / ${m.next} weapon XP`;
+    const isStarterEquipped = state.catalog.starterOrder.includes(active.weaponType);
+    el("statMastery").textContent = m.doubleMastered && isStarterEquipped
+      ? "PURE READY"
+      : m.mastered
+        ? "MASTERED"
+        : `LV ${m.level} / ${state.catalog.maxWeaponLevel}`;
+    el("statMastery").style.color = m.doubleMastered && isStarterEquipped ? "#5CE8FF" : m.mastered ? "#FFD700" : "#F2F7EE";
+    el("statMasteryBar").classList.toggle("mastered", m.mastered && !(m.doubleMastered && isStarterEquipped));
+    el("statMasteryBar").classList.toggle("pure", m.doubleMastered && isStarterEquipped);
+    el("statMasteryBar").firstElementChild.style.width = `${m.mastered && isStarterEquipped ? (m.doubleMastered ? 100 : m.rank2Pct) : m.pct}%`;
+    el("statMasteryMeta").textContent = !m.mastered
+      ? `${m.xp} / ${m.next} weapon XP`
+      : isStarterEquipped
+        ? (m.doubleMastered
+            ? `${m.xp} XP · Pure Fusion ready! Visit Weapon Fusion below.`
+            : `${m.xp} / ${m.dblXp} XP · Keep playing to 1,080 XP for a Pure Fusion, or master a 2nd weapon for a Hybrid Fusion.`)
+        : `${m.xp} weapon XP · Max Mastery`;
 
     const shards = Math.max(0, Math.floor(Number(state.hero.shards) || 0));
     el("heroStatsText").textContent = `${state.hero.battles} ${state.hero.battles === 1 ? "battle" : "battles"} · ${shards} Weapon Shard${shards === 1 ? "" : "s"}`;
@@ -2937,9 +2949,9 @@
       const tags = document.createElement("div");
       tags.className = "s-tags";
       if (!unlocked) {
-        tags.appendChild(makeTag(`Unlocks Lv ${reqLv}`, reqLv >= 10 ? "mastered" : "mod"));
+        tags.appendChild(makeTag(`Unlocks Lv ${reqLv}`, reqLv >= 8 ? "mastered" : "mod"));
       } else if (reqLv >= 5) {
-        tags.appendChild(makeTag(`Lv ${reqLv}`, reqLv >= 10 ? "mastered" : "mod"));
+        tags.appendChild(makeTag(`Lv ${reqLv}`, reqLv >= 8 ? "mastered" : "mod"));
       }
       if (typeof s.castTime === "number") tags.appendChild(makeTag(`${s.castTime.toFixed(1)}s cast`));
       for (const t of s.tags) tags.appendChild(makeTag(t));
