@@ -1575,7 +1575,7 @@
     gap: 6px;
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-sn+MUFHZFaFwpLq28BICk81IXAl8QgGvof0lTZUfQpA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-jzlbFXXDil12THOVhxP4xWX2IrB6vASTWdI2uAZGNI8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -2309,6 +2309,44 @@
   }
 
   const CHANGELOG = [
+    {
+      title: "Season 2 Day 2 Update",
+      date: "Jan 1, 2027",
+      groups: [
+        {
+          label: "Combat and progression",
+          items: [
+            "Tier 1 Mastery skills now unlock at Level 8 (350 XP) instead of Level 10, giving you several battles to enjoy your top skill before hitting Level 10 Mastery (540 XP) for Fusion.",
+            "Both your Hero card and the stream's MASTERED! banner now explain your two Level 10 paths: keep playing to 1,080 XP for a Pure Fusion, or master a second weapon for a Hybrid Fusion.",
+            "Campaign wipes that deal 25% or more boss HP in one battle now earn the top wipe tier (48 base Weapon XP and 3 Weapon Shards), even if the party falls before 75 seconds.",
+            "Capped campaign boss attack scaling at 24 heroes so large prime-time raids (25 to 40 heroes) no longer get punished with lethal boss damage spikes.",
+            "Underleveled Level 1 and Level 2 heroes now survive their first lethal hit at 1 HP once per campaign battle so healers can save them and newcomers get to act.",
+            "Buffed Warden skills: Taunt Slam pulls boss hits more reliably in large raids and adds brief extra damage reduction, and Reflect Guard now draws boss hits so you block and reflect more often.",
+            "Made small balance trims to a few undiscovered Tier 2 skills ahead of the first fusions."
+          ]
+        },
+        {
+          label: "Battle overlay and stream",
+          items: [
+            "Expanded the battle screen from 28 to all 40 heroes so everyone who joins is visible during combat.",
+            "Grouped the pre-battle join screen into battle formation rows with a class count bar at the bottom.",
+            "Started the 15-minute next-battle countdown when the current battle begins instead of after it finishes (with a 30-minute startup countdown at the start of stream).",
+            "Made the in-battle fight timer larger and higher contrast.",
+            "Dark Twitch chat colors now brighten automatically on both the stream overlay and the website so every name is easy to read."
+          ]
+        },
+        {
+          label: "Website and cosmetics",
+          items: [
+            "Hero Roster now defaults to battle formation order (Priest, Bard, Mage, Marksman, Rogue, Fighter, Warden), adds class separator headers with larger hero count badges, and shows each hero's active main skill on their card.",
+            "Replaced the small bottom Since your last visit toast with a centered popup and an OK button so you do not miss offline rewards or drops.",
+            "Increased Changelog font sizes and added text size controls (A- and A+).",
+            "Fixed Mohawk hair to use your Hair color instead of Accent color, and made Demon Horns larger and brighter so auras no longer hide them.",
+            "Trade Board offers now require picking an item on purpose, and clicking Refresh trades now updates your inventory too."
+          ]
+        }
+      ]
+    },
     {
       title: "Season 2 Day 1 Launch",
       date: "Dec 31, 2026",
