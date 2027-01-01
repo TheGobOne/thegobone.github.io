@@ -1079,6 +1079,12 @@
     font-weight: 600;
     overflow-wrap: anywhere;
   }
+  .roster-skill-line {
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
   /* Hero inspection modal */
   .modal-backdrop {
     position: fixed;
@@ -1446,7 +1452,7 @@
     gap: 6px;
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-C69ApbMrJgURTvtu1q4S6L8huUzIOyg2eT8nv2tUcRo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-nH00glBwjbUb32Hpgv/G7V0EDW+AkYuNS/wzmdYpywg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -4020,6 +4026,12 @@
     return state.catalog.weapons[wType] || state.catalog.weapons[state.catalog.starterOrder[0]];
   }
 
+  function resolveHeroSkill(wDef, equippedSkillId, weaponLevel = 1) {
+    const skills = (wDef && Array.isArray(wDef.skills) && wDef.skills) || [];
+    const raw = skills.find(s => s.id === equippedSkillId);
+    return raw && (raw.unlockLevel || 1) <= (weaponLevel || 1) ? raw : skills[0] || null;
+  }
+
   function appendModBadges(container, mods) {
     if (!Array.isArray(mods)) return;
     for (const mod of mods) {
@@ -4045,12 +4057,15 @@
       const wType = (h.weapon && h.weapon.weaponType) || "greatsword";
       if (cls !== "all" && wType !== cls) return false;
       if (!q) return true;
+      const wDef = heroWeaponDef(h.weapon);
+      const activeSkill = resolveHeroSkill(wDef, h.equippedSkillId, (h.weaponSkill && h.weaponSkill.level) || 1);
       const hay = [
         h.heroName || "",
         h.displayName || "",
         h.login || "",
         h.weapon ? h.weapon.name : "",
-        h.ring ? h.ring.name : ""
+        h.ring ? h.ring.name : "",
+        activeSkill ? activeSkill.name : ""
       ].join(" ").toLowerCase();
       return hay.includes(q);
     });
@@ -4185,6 +4200,14 @@
       wLine.style.color = wRarity.color;
       wLine.textContent = h.weapon ? h.weapon.name : wDef.starterName;
       info.appendChild(wLine);
+
+      const activeSkill = resolveHeroSkill(wDef, h.equippedSkillId, ws.level || 1);
+      if (activeSkill) {
+        const sLine = document.createElement("div");
+        sLine.className = "roster-skill-line";
+        sLine.textContent = `Skill: ${activeSkill.name}`;
+        info.appendChild(sLine);
+      }
 
       const extraRow = document.createElement("div");
       extraRow.className = "w-badges";
@@ -4439,8 +4462,7 @@
     const activeWm = weaponSkills
       ? masteryStatsFor(weaponSkills, wType)
       : { level: (hero.weaponSkill && hero.weaponSkill.level) || 1 };
-    const rawSkill = wDef.skills.find(s => s.id === hero.equippedSkillId);
-    const skill = rawSkill && (rawSkill.unlockLevel || 1) <= activeWm.level ? rawSkill : wDef.skills[0];
+    const skill = resolveHeroSkill(wDef, hero.equippedSkillId, activeWm.level);
     const sName = document.createElement("div");
     sName.className = "inspect-item-name";
     sName.style.color = "#FFD74A";
