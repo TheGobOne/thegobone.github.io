@@ -1006,6 +1006,31 @@
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 12px;
   }
+  .roster-class-sep {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .roster-class-sep:first-child { margin-top: 0; }
+  .roster-class-sep-title {
+    font-family: "VT323", monospace;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: 0.03em;
+  }
+  .roster-class-sep-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 9px;
+  }
   .roster-card {
     text-align: left;
     display: flex;
@@ -1452,7 +1477,7 @@
     gap: 6px;
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-nH00glBwjbUb32Hpgv/G7V0EDW+AkYuNS/wzmdYpywg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-C8uC//BtjeA88Ahc7Lrwzex5WcoDlpJhWZbDvqC6Vts='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1786,14 +1811,14 @@
       </div>
       <p class="sub" style="margin-top:6px">Browse every Season 2 hero. Click any hero to view their equipped gear, skill, weapon mastery, and extra tradable items.</p>
       <div class="roster-controls">
-        <input id="rosterSearch" class="trade-input" type="search" maxlength="40" placeholder="Search hero, Twitch name, weapon, or ring">
+        <input id="rosterSearch" class="trade-input" type="search" maxlength="40" placeholder="Search hero, Twitch name, weapon, ring, or skill">
         <select id="rosterClassFilter" class="trade-select" aria-label="Filter by class">
           <option value="all">All classes</option>
         </select>
         <select id="rosterSort" class="trade-select" aria-label="Sort heroes">
+          <option value="class" selected>Sort: Class</option>
           <option value="battles">Sort: Most battles</option>
           <option value="level">Sort: Highest weapon Lv</option>
-          <option value="class">Sort: Class</option>
           <option value="tradable">Sort: Tradable items</option>
           <option value="recent">Sort: Recently active</option>
           <option value="name">Sort: Name (A-Z)</option>
@@ -1924,7 +1949,7 @@
     roster: { loaded: false, loading: false, fetchedAt: 0, heroes: [], error: "" },
     rosterQuery: "",
     rosterClass: "all",
-    rosterSort: "battles",
+    rosterSort: "class",
     inspect: { open: false, loading: false, hero: null, weapon: null, ring: null, weaponSkills: null, bagItems: [], error: "" }
   };
   let avatarSaveTimer = null;
@@ -4145,8 +4170,40 @@
       return;
     }
 
+    const totalByClass = new Map();
+    for (const h of all) {
+      const t = heroWeaponDef(h.weapon).type;
+      totalByClass.set(t, (totalByClass.get(t) || 0) + 1);
+    }
+    const shownByClass = new Map();
+    for (const h of filtered) {
+      const t = heroWeaponDef(h.weapon).type;
+      shownByClass.set(t, (shownByClass.get(t) || 0) + 1);
+    }
+    const showClassHeaders = sortMode === "class" || cls !== "all";
+    let lastHeaderType = null;
+
     for (const h of filtered) {
       const wDef = heroWeaponDef(h.weapon);
+      if (showClassHeaders && wDef.type !== lastHeaderType) {
+        lastHeaderType = wDef.type;
+        const total = totalByClass.get(wDef.type) || 0;
+        const shown = shownByClass.get(wDef.type) || 0;
+        const sep = document.createElement("div");
+        sep.className = "roster-class-sep";
+        const title = document.createElement("span");
+        title.className = "roster-class-sep-title";
+        title.style.color = wDef.color;
+        title.textContent = `${wDef.className} [${wDef.tag}]`;
+        const count = document.createElement("span");
+        count.className = "roster-class-sep-count";
+        count.textContent = shown === total
+          ? `${total} ${total === 1 ? "hero" : "heroes"}`
+          : `${shown} of ${total} ${total === 1 ? "hero" : "heroes"}`;
+        sep.appendChild(title);
+        sep.appendChild(count);
+        grid.appendChild(sep);
+      }
       const wRarity = (h.weapon && state.catalog.rarities[h.weapon.rarity]) || state.catalog.rarities.starter;
       const wType = (h.weapon && h.weapon.weaponType) || state.catalog.starterOrder[0];
       const wRarityId = (h.weapon && h.weapon.rarity) || "starter";
