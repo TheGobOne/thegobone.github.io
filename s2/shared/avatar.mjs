@@ -443,9 +443,9 @@ const HAT_GRIDS = {
     ".m......m."
   ],
   demon: [
-    ".R......R.",
-    ".rR.HH.Rr.",
-    "..HHHHHH..",
+    "R........R",
+    "RR......RR",
+    ".rRHHHHRr.",
     ".HHhHHhHH.",
     ".h......h."
   ],
@@ -953,8 +953,8 @@ export function renderAvatarSvg(rawAvatar, weaponType = "greatsword", rarity = "
     g: "#C98E12",
     D: "#1A1826",
     B: "#F0EAD6",
-    R: "#D93838",
-    r: "#7F1D1D",
+    R: "#FF4242",
+    r: "#9E1B1B",
     P: "#F7A1C4",
     T: "#4FD8EB",
     S: av.skin
