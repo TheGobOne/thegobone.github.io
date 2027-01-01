@@ -1394,12 +1394,22 @@
   .pmap-div { width: 2px; height: 15px; background: #6B5C3E; margin: 0 2px; display: inline-block; flex: none; }
   .pmap-div.open { background: #FFD74A; }
   #inspectName { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-  .changelog-list { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+  .changelog-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .changelog-size-ctrl { display: inline-flex; align-items: center; gap: 6px; }
+  .changelog-size-ctrl .btn { padding: 5px 10px; font-size: 13px; min-width: 34px; }
+  .changelog-size-val { font-size: 12px; color: var(--dim); font-weight: 700; min-width: 40px; text-align: center; }
+  .changelog-list { --cl-scale: 1; display: flex; flex-direction: column; gap: 16px; margin-top: 12px; }
   .changelog-entry {
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 14px 16px;
+    padding: 16px 18px;
   }
   .changelog-head {
     display: flex;
@@ -1412,30 +1422,31 @@
   }
   .changelog-title {
     font-family: "VT323", monospace;
-    font-size: 26px;
-    line-height: 1;
+    font-size: calc(30px * var(--cl-scale, 1));
+    line-height: 1.05;
     color: var(--gold);
   }
-  .changelog-date { font-size: 12px; color: var(--dim); font-weight: 700; }
-  .changelog-group { margin-top: 10px; }
+  .changelog-date { font-size: calc(14px * var(--cl-scale, 1)); color: var(--dim); font-weight: 700; }
+  .changelog-group { margin-top: 12px; }
   .changelog-group h3 {
-    margin: 0 0 4px;
-    font-size: 11px;
+    margin: 0 0 6px;
+    font-size: calc(13px * var(--cl-scale, 1));
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--green);
   }
   .changelog-bullets {
     margin: 0;
-    padding-left: 18px;
-    font-size: 13px;
+    padding-left: 20px;
+    font-size: calc(16px * var(--cl-scale, 1));
+    line-height: 1.55;
     color: var(--text);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-l7x3sHXfEaIGJ/8V54Csxw/AwMioQ5Ka6Ts16ys3Ii4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-C69ApbMrJgURTvtu1q4S6L8huUzIOyg2eT8nv2tUcRo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1799,8 +1810,17 @@
 
   <section id="changelogView" class="hidden">
     <div class="card">
-      <h2>Changelog</h2>
-      <p class="sub">Balance updates, new features, and bug fixes for Battle Season 2.</p>
+      <div class="changelog-bar">
+        <div>
+          <h2 style="margin:0">Changelog</h2>
+          <p class="sub" style="margin-top:4px">Balance updates, new features, and bug fixes for Battle Season 2.</p>
+        </div>
+        <div class="changelog-size-ctrl" role="group" aria-label="Changelog text size">
+          <button id="clFontDown" class="btn" type="button" aria-label="Decrease changelog text size">A-</button>
+          <span id="clFontPct" class="changelog-size-val">100%</span>
+          <button id="clFontUp" class="btn" type="button" aria-label="Increase changelog text size">A+</button>
+        </div>
+      </div>
       <div id="changelogList" class="changelog-list"></div>
     </div>
   </section>
@@ -2258,6 +2278,30 @@
     box.appendChild(info);
     box.appendChild(right);
     box.classList.remove("hidden");
+  }
+
+  const CHANGELOG_FONT_KEY = "s2ChangelogFontPct";
+  let changelogFontPct = 100;
+  function applyChangelogFontPct(pct, persist = true) {
+    changelogFontPct = Math.max(85, Math.min(150, Math.round(pct / 5) * 5));
+    const list = el("changelogList");
+    if (list) list.style.setProperty("--cl-scale", String(changelogFontPct / 100));
+    const val = el("clFontPct");
+    if (val) val.textContent = `${changelogFontPct}%`;
+    const down = el("clFontDown");
+    const up = el("clFontUp");
+    if (down) down.disabled = changelogFontPct <= 85;
+    if (up) up.disabled = changelogFontPct >= 150;
+    if (persist) {
+      try { localStorage.setItem(CHANGELOG_FONT_KEY, String(changelogFontPct)); } catch {}
+    }
+  }
+  {
+    let savedClPct = 100;
+    try { savedClPct = Number(localStorage.getItem(CHANGELOG_FONT_KEY)) || 100; } catch {}
+    applyChangelogFontPct(savedClPct, false);
+    if (el("clFontDown")) el("clFontDown").addEventListener("click", () => applyChangelogFontPct(changelogFontPct - 10));
+    if (el("clFontUp")) el("clFontUp").addEventListener("click", () => applyChangelogFontPct(changelogFontPct + 10));
   }
 
   function renderChangelog() {
