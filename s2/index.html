@@ -1147,6 +1147,89 @@
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
     margin: auto 0;
   }
+  #visitModal {
+    z-index: 55;
+    align-items: center;
+  }
+  .visit-modal-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface);
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    padding: 22px 24px 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-align: center;
+    margin: auto 0;
+  }
+  .visit-modal-title {
+    margin: 0;
+    font-family: "VT323", monospace;
+    font-size: 36px;
+    line-height: 1;
+    color: var(--gold);
+    letter-spacing: 0.03em;
+  }
+  .visit-modal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .visit-stat {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .visit-stat.shards { color: var(--blue); border-color: rgba(77, 166, 255, 0.45); }
+  .visit-stat.xp { color: var(--green); border-color: rgba(96, 190, 32, 0.45); }
+  .visit-stat.level { color: var(--gold); border-color: rgba(255, 215, 74, 0.55); }
+  .visit-drops {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+    margin-top: 2px;
+  }
+  .visit-drops-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-align: center;
+  }
+  .visit-drop-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .visit-drop-mods {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .visit-modal-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .visit-modal-actions .btn {
+    min-width: 140px;
+    padding: 10px 24px;
+    font-size: 16px;
+    font-weight: 700;
+  }
   .modal-head {
     display: flex;
     flex-wrap: wrap;
@@ -1492,7 +1575,7 @@
     gap: 6px;
   }
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-C8uC//BtjeA88Ahc7Lrwzex5WcoDlpJhWZbDvqC6Vts='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPfNxqDpmC7j+PhDY884VYkEy0Bg66w+rPKCaqRAAg8=' 'sha256-/YJL9rFZyeKEWdfQL+btsoGuvLUj++Zekz71KnnYe08='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://thegobone-battle-s2.thegobone.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
 </head>
 <body>
 <div class="shell">
@@ -1916,6 +1999,16 @@
         <h3 id="inspectBagHeading">Extra tradable gear</h3>
         <div id="inspectBagGrid" class="inspect-bag-grid"></div>
       </div>
+    </div>
+  </div>
+</div>
+
+<div id="visitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="visitModalTitle">
+  <div class="visit-modal-card">
+    <h2 id="visitModalTitle" class="visit-modal-title">Since Your Last Visit</h2>
+    <div id="visitModalBody" class="visit-modal-list"></div>
+    <div class="visit-modal-actions">
+      <button id="visitModalOkBtn" class="btn btn-green" type="button">OK</button>
     </div>
   </div>
 </div>
@@ -4322,10 +4415,8 @@
       bagItems: [],
       error: ""
     };
-    const shell = document.querySelector(".shell");
-    if (shell) shell.inert = true;
     el("heroModal").classList.remove("hidden");
-    document.body.style.overflow = "hidden";
+    syncModalLocks();
     el("inspectCloseBtn").focus();
     if (updateHash && login) {
       history.replaceState(null, "", `${window.location.pathname}${window.location.search}#hero/${encodeURIComponent(login)}`);
@@ -4364,9 +4455,7 @@
     inspectSeq++;
     state.inspect.open = false;
     el("heroModal").classList.add("hidden");
-    const shell = document.querySelector(".shell");
-    if (shell) shell.inert = false;
-    document.body.style.overflow = "";
+    syncModalLocks();
     if (updateHash && state.view === "roster") {
       history.replaceState(null, "", `${window.location.pathname}${window.location.search}#roster`);
     }
@@ -4733,7 +4822,10 @@
     if (ev.target === el("heroModal")) closeHeroInspect();
   });
   document.addEventListener("keydown", ev => {
-    if (ev.key === "Escape" && state.inspect.open) closeHeroInspect();
+    if (ev.key === "Escape") {
+      if (visitModalOpen) closeVisitModal();
+      else if (state.inspect.open) closeHeroInspect();
+    }
   });
   window.addEventListener("hashchange", () => {
     if (state.catalog) applyRouteFromHash();
@@ -5391,8 +5483,119 @@
     } catch {}
   }
 
+  let visitModalOpen = false;
+  let visitSummaryState = null;
+  let visitReturnFocusEl = null;
+
+  function syncModalLocks() {
+    const anyOpen = Boolean(state.inspect.open || visitModalOpen);
+    const shell = document.querySelector(".shell");
+    if (shell) shell.inert = anyOpen;
+    document.body.style.overflow = anyOpen ? "hidden" : "";
+  }
+
+  function closeVisitModal() {
+    if (!visitModalOpen) return;
+    visitModalOpen = false;
+    visitSummaryState = null;
+    const modal = el("visitModal");
+    if (modal) modal.classList.add("hidden");
+    syncModalLocks();
+    if (visitReturnFocusEl && visitReturnFocusEl.isConnected) {
+      visitReturnFocusEl.focus();
+    }
+    visitReturnFocusEl = null;
+  }
+
+  function showVisitModal(summary) {
+    if (!summary) return;
+    const modal = el("visitModal");
+    const body = el("visitModalBody");
+    if (!modal || !body) return;
+    if (visitModalOpen && visitSummaryState) {
+      visitSummaryState.battles += summary.battles || 0;
+      visitSummaryState.shards += summary.shards || 0;
+      visitSummaryState.xpGain += summary.xpGain || 0;
+      visitSummaryState.lvUps += summary.lvUps || 0;
+      const seenIds = new Set(visitSummaryState.addedDrops.map(d => d.id));
+      for (const d of summary.addedDrops || []) {
+        if (d && !seenIds.has(d.id)) {
+          seenIds.add(d.id);
+          visitSummaryState.addedDrops.push(d);
+        }
+      }
+    } else {
+      visitSummaryState = {
+        battles: summary.battles || 0,
+        shards: summary.shards || 0,
+        xpGain: summary.xpGain || 0,
+        lvUps: summary.lvUps || 0,
+        addedDrops: [...(summary.addedDrops || [])]
+      };
+      visitReturnFocusEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+
+    clearChildren(body);
+    const addStat = (text, cls = "") => {
+      const row = document.createElement("div");
+      row.className = `visit-stat${cls ? ` ${cls}` : ""}`;
+      row.textContent = text;
+      body.appendChild(row);
+    };
+    if (visitSummaryState.battles > 0) {
+      addStat(`+${visitSummaryState.battles} ${visitSummaryState.battles === 1 ? "Battle" : "Battles"}`);
+    }
+    if (visitSummaryState.shards > 0) {
+      addStat(`+${visitSummaryState.shards} Weapon ${visitSummaryState.shards === 1 ? "Shard" : "Shards"}`, "shards");
+    }
+    if (visitSummaryState.xpGain > 0) {
+      addStat(`+${visitSummaryState.xpGain} Weapon XP`, "xp");
+    }
+    if (visitSummaryState.lvUps > 0) {
+      addStat(`${visitSummaryState.lvUps} Weapon ${visitSummaryState.lvUps === 1 ? "Level-Up!" : "Level-Ups!"}`, "level");
+    }
+    if (visitSummaryState.addedDrops.length > 0) {
+      const wrap = document.createElement("div");
+      wrap.className = "visit-drops";
+      const lbl = document.createElement("div");
+      lbl.className = "visit-drops-label";
+      lbl.textContent = `${visitSummaryState.addedDrops.length} New ${visitSummaryState.addedDrops.length === 1 ? "Item" : "Items"}`;
+      wrap.appendChild(lbl);
+      const rarities = (state.catalog && state.catalog.rarities) || {};
+      for (const item of visitSummaryState.addedDrops) {
+        const rInfo = rarities[item.rarity] || { color: "#F4F5F8" };
+        const box = document.createElement("div");
+        box.className = "visit-drop-item";
+        box.style.color = rInfo.color;
+        box.style.borderColor = rInfo.color;
+        box.textContent = item.name;
+        if (Array.isArray(item.mods) && item.mods.length) {
+          const modsEl = document.createElement("div");
+          modsEl.className = "visit-drop-mods";
+          modsEl.textContent = item.mods.map(formatModLabel).join(" · ");
+          box.appendChild(modsEl);
+        }
+        wrap.appendChild(box);
+      }
+      body.appendChild(wrap);
+    }
+
+    visitModalOpen = true;
+    modal.classList.remove("hidden");
+    syncModalLocks();
+    const okBtn = el("visitModalOkBtn");
+    if (okBtn) okBtn.focus();
+  }
+
+  if (el("visitModalOkBtn")) el("visitModalOkBtn").addEventListener("click", closeVisitModal);
+  if (el("visitModal")) {
+    el("visitModal").addEventListener("click", ev => {
+      if (ev.target === el("visitModal")) closeVisitModal();
+    });
+  }
+
   function applyVisitSnapshot(hero, items, weaponSkills) {
-    if (!hero || !hero.twitchId) return "";
+    if (!hero || !hero.twitchId) return null;
     const key = snapshotKeyFor(hero.twitchId);
     let prev = null;
     try {
@@ -5405,33 +5608,28 @@
       const prevIds = new Set(Array.isArray(prev.itemIds) ? prev.itemIds : []);
       const addedDrops = (Array.isArray(items) ? items : []).filter(i => i && i.tradable && !prevIds.has(i.id));
       for (const d of addedDrops) state.newItemIds.add(d.id);
-      const parts = [];
-      const bDiff = next.battles - (Number(prev.battles) || 0);
-      const sDiff = next.shards - (Number(prev.shards) || 0);
-      if (bDiff > 0) parts.push(`+${bDiff} battle${bDiff === 1 ? "" : "s"}`);
-      if (sDiff > 0) parts.push(`+${sDiff} shard${sDiff === 1 ? "" : "s"}`);
-      if (addedDrops.length > 0) parts.push(`${addedDrops.length} new item${addedDrops.length === 1 ? "" : "s"}`);
+      const bDiff = Math.max(0, next.battles - (Number(prev.battles) || 0));
+      const sDiff = Math.max(0, next.shards - (Number(prev.shards) || 0));
+      let xpGain = 0;
+      let lvUps = 0;
       if (prev.skills && typeof prev.skills === "object") {
-        let xpGain = 0;
-        let lvUps = 0;
         for (const [k, sk] of Object.entries(next.skills)) {
           const oldSk = prev.skills[k] || { level: 1, xp: 0 };
           const dXp = sk.xp - (Number(oldSk.xp) || 0);
           if (dXp > 0) xpGain += dXp;
           if (sk.level > (Number(oldSk.level) || 1)) lvUps++;
         }
-        if (xpGain > 0) parts.push(`+${xpGain} weapon XP`);
-        if (lvUps > 0) parts.push(`${lvUps} level-up${lvUps === 1 ? "" : "s"}`);
       }
       try {
         localStorage.setItem(key, JSON.stringify(next));
       } catch {}
-      return parts.length ? `Since your last visit: ${parts.join(" · ")}` : "";
+      const hasAny = bDiff > 0 || sDiff > 0 || addedDrops.length > 0 || xpGain > 0 || lvUps > 0;
+      return hasAny ? { battles: bDiff, shards: sDiff, xpGain, lvUps, addedDrops } : null;
     }
     try {
       localStorage.setItem(key, JSON.stringify(next));
     } catch {}
-    return "";
+    return null;
   }
 
   async function loadMe() {
@@ -5452,9 +5650,9 @@
       state.bossSpoils = Array.isArray(data.bossSpoils) ? data.bossSpoils : [];
       state.discoveredCombos = Array.isArray(data.discoveredCombos) ? data.discoveredCombos : [];
       state.newItemIds = new Set();
-      const visitNote = applyVisitSnapshot(data.hero, data.items, data.weaponSkills);
-      if (visitNote) showToast(visitNote);
+      const visitSummary = applyVisitSnapshot(data.hero, data.items, data.weaponSkills);
       renderApp();
+      if (visitSummary) showVisitModal(visitSummary);
       loadTrades(true);
       return true;
     } catch (err) {
@@ -5531,9 +5729,9 @@
       state.weaponSkills = data.weaponSkills;
       state.bossSpoils = Array.isArray(data.bossSpoils) ? data.bossSpoils : [];
       state.discoveredCombos = Array.isArray(data.discoveredCombos) ? data.discoveredCombos : [];
-      const visitNote = applyVisitSnapshot(data.hero, data.items, data.weaponSkills);
-      if (visitNote) showToast(visitNote);
+      const visitSummary = applyVisitSnapshot(data.hero, data.items, data.weaponSkills);
       renderApp();
+      if (visitSummary) showVisitModal(visitSummary);
       if (!skipTrades) loadTrades(true);
     } catch (err) {
       if (err && err.status === 401) {
