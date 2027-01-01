@@ -145,7 +145,7 @@ export const WEAPONS = {
         unlockLevel: 5,
         tags: ["Block", "Counter"],
         castTime: 2.6,
-        summary: "Strikes the boss, raises your block chance, and reflects damage when hit."
+        summary: "Draws boss hits, raises your block chance, and reflects damage when hit."
       },
       {
         id: "bastion_oath",
