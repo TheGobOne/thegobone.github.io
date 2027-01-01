@@ -464,9 +464,9 @@ const HAT_GRIDS = {
     "h........."
   ],
   mohawk: [
-    "...CCCC...",
-    "...cCCc...",
-    "...CCCC...",
+    "...HHHH...",
+    "...hHHh...",
+    "...HHHH...",
     "..SSSSSS..",
     ".........."
   ],
